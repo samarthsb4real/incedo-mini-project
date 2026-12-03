@@ -1,0 +1,5002 @@
+[
+  {
+    "call_id": "CDR-20261202-001915",
+    "timestamp": "2026-12-02T00:06:34Z",
+    "source": "+919826244964",
+    "destination": "+919779769403",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 103.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000570",
+    "timestamp": "2026-12-02T00:28:45Z",
+    "source": "+919837040091",
+    "destination": "+919727514010",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 92.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002139",
+    "timestamp": "2026-12-02T00:31:56Z",
+    "source": "+919836898109",
+    "destination": "+919733094634",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 54.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003283",
+    "timestamp": "2026-12-02T00:35:13Z",
+    "source": "+919872253115",
+    "destination": "+919724657555",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 38.1,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-001125",
+    "timestamp": "2026-12-02T00:40:36Z",
+    "source": "+919819489004",
+    "destination": "+919761657620",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001378",
+    "timestamp": "2026-12-02T00:50:13Z",
+    "source": "+919856794869",
+    "destination": "+919719068358",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 188.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000691",
+    "timestamp": "2026-12-02T00:51:32Z",
+    "source": "+919895048563",
+    "destination": "+919749189370",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 170.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002090",
+    "timestamp": "2026-12-02T00:56:50Z",
+    "source": "+919839050549",
+    "destination": "+919722259214",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-003320",
+    "timestamp": "2026-12-02T01:00:16Z",
+    "source": "+919826919017",
+    "destination": "+919714218828",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 192.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001570",
+    "timestamp": "2026-12-02T01:01:04Z",
+    "source": "+919863929804",
+    "destination": "+919728637880",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 70.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000022",
+    "timestamp": "2026-12-02T01:02:39Z",
+    "source": "+919845351479",
+    "destination": "+919777187530",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 224.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003249",
+    "timestamp": "2026-12-02T01:05:08Z",
+    "source": "+919854214537",
+    "destination": "+919788963818",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 354.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002477",
+    "timestamp": "2026-12-02T01:08:09Z",
+    "source": "+919841282897",
+    "destination": "+919738215122",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 53.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002571",
+    "timestamp": "2026-12-02T01:09:54Z",
+    "source": "+919899206059",
+    "destination": "+919732105914",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 294.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001544",
+    "timestamp": "2026-12-02T01:11:06Z",
+    "source": "+919860232033",
+    "destination": "+919775961801",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 187.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002913",
+    "timestamp": "2026-12-02T01:17:26Z",
+    "source": "+919870053039",
+    "destination": "+919736047525",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 116.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000795",
+    "timestamp": "2026-12-02T01:19:59Z",
+    "source": "+919829505652",
+    "destination": "+919773306295",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-000084",
+    "timestamp": "2026-12-02T01:21:53Z",
+    "source": "+919867062156",
+    "destination": "+919739372360",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 403.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003030",
+    "timestamp": "2026-12-02T01:22:04Z",
+    "source": "+919874495536",
+    "destination": "+919714535123",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 274.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002082",
+    "timestamp": "2026-12-02T01:22:19Z",
+    "source": "+919835189235",
+    "destination": "+919736745249",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 236.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002428",
+    "timestamp": "2026-12-02T01:24:29Z",
+    "source": "+919885525880",
+    "destination": "+919717840669",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 327.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003447",
+    "timestamp": "2026-12-02T01:27:23Z",
+    "source": "+919852312851",
+    "destination": "+919740751318",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 400.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000005",
+    "timestamp": "2026-12-02T01:28:39Z",
+    "source": "+919866722344",
+    "destination": "+919755667651",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 107.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000900",
+    "timestamp": "2026-12-02T01:29:08Z",
+    "source": "+919838833029",
+    "destination": "+919752265790",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 349.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001452",
+    "timestamp": "2026-12-02T01:30:11Z",
+    "source": "+919819896028",
+    "destination": "+919758034735",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 67.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000364",
+    "timestamp": "2026-12-02T01:30:53Z",
+    "source": "+919841611127",
+    "destination": "+919769959826",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 401.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001660",
+    "timestamp": "2026-12-02T01:31:25Z",
+    "source": "+919843572518",
+    "destination": "+919740345988",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 171.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002536",
+    "timestamp": "2026-12-02T01:34:17Z",
+    "source": "+919893589707",
+    "destination": "+919747771170",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 171.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001036",
+    "timestamp": "2026-12-02T01:34:48Z",
+    "source": "+919841776042",
+    "destination": "+919777340900",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 390.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000503",
+    "timestamp": "2026-12-02T01:38:45Z",
+    "source": "+919826185823",
+    "destination": "+919766682016",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 212.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003039",
+    "timestamp": "2026-12-02T01:39:04Z",
+    "source": "+919879738269",
+    "destination": "+919742849585",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 216.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001753",
+    "timestamp": "2026-12-02T01:41:16Z",
+    "source": "+919847903378",
+    "destination": "+919763436961",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 147.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001476",
+    "timestamp": "2026-12-02T01:41:35Z",
+    "source": "+919847828631",
+    "destination": "+919756524207",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 182.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001986",
+    "timestamp": "2026-12-02T01:43:35Z",
+    "source": "+919858147073",
+    "destination": "+919774452414",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 243.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003194",
+    "timestamp": "2026-12-02T01:45:14Z",
+    "source": "+919867109058",
+    "destination": "+919731510288",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 69.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001640",
+    "timestamp": "2026-12-02T01:47:10Z",
+    "source": "+919830869686",
+    "destination": "+919798256603",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 172.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000475",
+    "timestamp": "2026-12-02T01:47:39Z",
+    "source": "+919836189702",
+    "destination": "+919761532114",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002231",
+    "timestamp": "2026-12-02T01:47:46Z",
+    "source": "+919824968484",
+    "destination": "+919769410378",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 99.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003304",
+    "timestamp": "2026-12-02T01:48:30Z",
+    "source": "+919882590604",
+    "destination": "+919754735640",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002081",
+    "timestamp": "2026-12-02T01:48:59Z",
+    "source": "+919834055277",
+    "destination": "+919730179511",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 417.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001188",
+    "timestamp": "2026-12-02T01:51:28Z",
+    "source": "+919826615289",
+    "destination": "+919790771151",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 380.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003520",
+    "timestamp": "2026-12-02T01:53:47Z",
+    "source": "+919829058172",
+    "destination": "+919774208166",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 160.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000741",
+    "timestamp": "2026-12-02T01:56:08Z",
+    "source": "+919828974879",
+    "destination": "+919726540343",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 249.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000582",
+    "timestamp": "2026-12-02T01:57:24Z",
+    "source": "+919843492807",
+    "destination": "+919719099261",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 335.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003142",
+    "timestamp": "2026-12-02T01:58:06Z",
+    "source": "+919818283177",
+    "destination": "+919713448448",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 40.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001812",
+    "timestamp": "2026-12-02T01:58:08Z",
+    "source": "+919830541837",
+    "destination": "+919713733713",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 238.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003156",
+    "timestamp": "2026-12-02T01:58:31Z",
+    "source": "+919855367996",
+    "destination": "+919723718350",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 85.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000822",
+    "timestamp": "2026-12-02T01:59:34Z",
+    "source": "+919860925964",
+    "destination": "+919787981603",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 165.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000552",
+    "timestamp": "2026-12-02T02:00:15Z",
+    "source": "+919827544302",
+    "destination": "+919736592965",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 170.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001061",
+    "timestamp": "2026-12-02T02:00:17Z",
+    "source": "+919880499776",
+    "destination": "+919723946199",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 161.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000678",
+    "timestamp": "2026-12-02T02:02:16Z",
+    "source": "+919880439867",
+    "destination": "+919787396519",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 111.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000707",
+    "timestamp": "2026-12-02T02:04:17Z",
+    "source": "+919813391969",
+    "destination": "+919761119548",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 288.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003326",
+    "timestamp": "2026-12-02T02:05:37Z",
+    "source": "+919863389592",
+    "destination": "+919786664221",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 385.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001317",
+    "timestamp": "2026-12-02T02:06:51Z",
+    "source": "+919874037945",
+    "destination": "+919771762034",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 367.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001682",
+    "timestamp": "2026-12-02T02:08:32Z",
+    "source": "+919827489655",
+    "destination": "+919754454486",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 344.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002111",
+    "timestamp": "2026-12-02T02:10:55Z",
+    "source": "+919864112975",
+    "destination": "+919765885406",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 288.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001786",
+    "timestamp": "2026-12-02T02:10:59Z",
+    "source": "+919829795314",
+    "destination": "+919777034462",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 67.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000040",
+    "timestamp": "2026-12-02T02:13:36Z",
+    "source": "+919841726318",
+    "destination": "+919732321899",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 213.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003255",
+    "timestamp": "2026-12-02T02:14:53Z",
+    "source": "+919836125123",
+    "destination": "+919767699732",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 102.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003336",
+    "timestamp": "2026-12-02T02:15:44Z",
+    "source": "+919886680961",
+    "destination": "+919715346404",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 377.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001003",
+    "timestamp": "2026-12-02T02:15:50Z",
+    "source": "+919885111698",
+    "destination": "+919778996054",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 237.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001409",
+    "timestamp": "2026-12-02T02:18:34Z",
+    "source": "+919827948365",
+    "destination": "+919796764149",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002675",
+    "timestamp": "2026-12-02T02:19:17Z",
+    "source": "+919895691801",
+    "destination": "+919729752845",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 257.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000406",
+    "timestamp": "2026-12-02T02:20:04Z",
+    "source": "+919888387434",
+    "destination": "+919787731247",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 139.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001312",
+    "timestamp": "2026-12-02T02:20:16Z",
+    "source": "+919898795539",
+    "destination": "+919772126560",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 94.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002745",
+    "timestamp": "2026-12-02T02:20:36Z",
+    "source": "+919895901983",
+    "destination": "+919751098021",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 286.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002677",
+    "timestamp": "2026-12-02T02:20:45Z",
+    "source": "+919868925077",
+    "destination": "+919743946341",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 207.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002496",
+    "timestamp": "2026-12-02T02:20:47Z",
+    "source": "+919830119214",
+    "destination": "+919746358251",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 30.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002804",
+    "timestamp": "2026-12-02T02:24:00Z",
+    "source": "+919896600010",
+    "destination": "+919775216738",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 414.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001182",
+    "timestamp": "2026-12-02T02:24:59Z",
+    "source": "+919851818682",
+    "destination": "+919758663129",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 197.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003553",
+    "timestamp": "2026-12-02T02:25:38Z",
+    "source": "+919863602194",
+    "destination": "+919756880867",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 78.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001172",
+    "timestamp": "2026-12-02T02:25:40Z",
+    "source": "+919831856985",
+    "destination": "+919788068345",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 149.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001337",
+    "timestamp": "2026-12-02T02:28:05Z",
+    "source": "+919857921617",
+    "destination": "+919731287665",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 364.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000230",
+    "timestamp": "2026-12-02T02:30:33Z",
+    "source": "+919852018286",
+    "destination": "+919787277086",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 183.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001975",
+    "timestamp": "2026-12-02T02:30:59Z",
+    "source": "+919861628627",
+    "destination": "+919769595320",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 103.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000613",
+    "timestamp": "2026-12-02T02:36:26Z",
+    "source": "+919851734908",
+    "destination": "+919747627490",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 363.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000031",
+    "timestamp": "2026-12-02T02:39:30Z",
+    "source": "+919840885476",
+    "destination": "+919788979095",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 50.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001253",
+    "timestamp": "2026-12-02T02:39:39Z",
+    "source": "+919814672042",
+    "destination": "+919798882124",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 43.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001668",
+    "timestamp": "2026-12-02T02:39:57Z",
+    "source": "+919856187078",
+    "destination": "+919777108989",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 294.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000376",
+    "timestamp": "2026-12-02T02:42:16Z",
+    "source": "+919810404729",
+    "destination": "+919739246218",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 40.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003166",
+    "timestamp": "2026-12-02T02:42:52Z",
+    "source": "+919858360819",
+    "destination": "+919747368451",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 219.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000175",
+    "timestamp": "2026-12-02T02:42:54Z",
+    "source": "+919863124147",
+    "destination": "+919746840133",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 366.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002953",
+    "timestamp": "2026-12-02T02:45:49Z",
+    "source": "+919881609993",
+    "destination": "+919745272295",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 99.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002194",
+    "timestamp": "2026-12-02T02:46:11Z",
+    "source": "+919843546480",
+    "destination": "+919732341731",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 209.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001778",
+    "timestamp": "2026-12-02T02:46:35Z",
+    "source": "+919866763408",
+    "destination": "+919746218400",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 92.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002472",
+    "timestamp": "2026-12-02T02:46:49Z",
+    "source": "+919824367955",
+    "destination": "+919742609677",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 170.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001612",
+    "timestamp": "2026-12-02T02:46:53Z",
+    "source": "+919886857173",
+    "destination": "+919774357181",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 318.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002399",
+    "timestamp": "2026-12-02T02:49:47Z",
+    "source": "+919853152945",
+    "destination": "+919785330101",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 176.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000537",
+    "timestamp": "2026-12-02T02:50:03Z",
+    "source": "+919856496201",
+    "destination": "+919795354668",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 371.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002530",
+    "timestamp": "2026-12-02T02:51:10Z",
+    "source": "+919840268764",
+    "destination": "+919774249118",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 109.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001384",
+    "timestamp": "2026-12-02T02:53:12Z",
+    "source": "+919851452887",
+    "destination": "+919785302098",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 278.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002066",
+    "timestamp": "2026-12-02T02:53:31Z",
+    "source": "+919870006771",
+    "destination": "+919759636618",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 65.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000958",
+    "timestamp": "2026-12-02T02:53:35Z",
+    "source": "+919889230801",
+    "destination": "+919737102854",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 57.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003006",
+    "timestamp": "2026-12-02T02:56:10Z",
+    "source": "+919875717309",
+    "destination": "+919779650275",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 175.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000296",
+    "timestamp": "2026-12-02T02:57:02Z",
+    "source": "+919876980546",
+    "destination": "+919779490594",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 245.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002359",
+    "timestamp": "2026-12-02T02:58:33Z",
+    "source": "+919839390348",
+    "destination": "+919742930552",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 197.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002899",
+    "timestamp": "2026-12-02T02:58:37Z",
+    "source": "+919864664065",
+    "destination": "+919736132987",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 309.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001167",
+    "timestamp": "2026-12-02T03:00:10Z",
+    "source": "+919830672747",
+    "destination": "+919745255913",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 276.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001393",
+    "timestamp": "2026-12-02T03:01:17Z",
+    "source": "+919850000149",
+    "destination": "+919762336822",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 78.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001906",
+    "timestamp": "2026-12-02T03:02:57Z",
+    "source": "+919813546316",
+    "destination": "+919766494741",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 78.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002291",
+    "timestamp": "2026-12-02T03:05:39Z",
+    "source": "+919814593302",
+    "destination": "+919729373095",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002517",
+    "timestamp": "2026-12-02T03:06:42Z",
+    "source": "+919866562468",
+    "destination": "+919720564233",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 330.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001397",
+    "timestamp": "2026-12-02T03:06:59Z",
+    "source": "+919841372112",
+    "destination": "+919712499514",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 405.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003373",
+    "timestamp": "2026-12-02T03:07:50Z",
+    "source": "+919882640278",
+    "destination": "+919747031436",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 176.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002556",
+    "timestamp": "2026-12-02T03:10:10Z",
+    "source": "+919868047492",
+    "destination": "+919772505408",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 409.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001481",
+    "timestamp": "2026-12-02T03:10:49Z",
+    "source": "+919887511871",
+    "destination": "+919727226260",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 315.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002553",
+    "timestamp": "2026-12-02T03:11:39Z",
+    "source": "+919833431904",
+    "destination": "+919711925224",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 310.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002105",
+    "timestamp": "2026-12-02T03:11:50Z",
+    "source": "+919873190952",
+    "destination": "+919791543479",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 217.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003107",
+    "timestamp": "2026-12-02T03:12:01Z",
+    "source": "+919824519890",
+    "destination": "+919755998964",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 206.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002198",
+    "timestamp": "2026-12-02T03:13:17Z",
+    "source": "+919871898476",
+    "destination": "+919771631831",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 262.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002616",
+    "timestamp": "2026-12-02T03:13:22Z",
+    "source": "+919885388309",
+    "destination": "+919721387389",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 331.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001029",
+    "timestamp": "2026-12-02T03:14:13Z",
+    "source": "+919889210454",
+    "destination": "+919762917798",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 305.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000338",
+    "timestamp": "2026-12-02T03:15:24Z",
+    "source": "+919824749927",
+    "destination": "+919735606639",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 146.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001578",
+    "timestamp": "2026-12-02T03:15:57Z",
+    "source": "+919821689007",
+    "destination": "+919750446284",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 418.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001488",
+    "timestamp": "2026-12-02T03:16:55Z",
+    "source": "+919890982133",
+    "destination": "+919775580570",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 101.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000970",
+    "timestamp": "2026-12-02T03:18:03Z",
+    "source": "+919890971604",
+    "destination": "+919750056146",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 56.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001373",
+    "timestamp": "2026-12-02T03:18:35Z",
+    "source": "+919885031292",
+    "destination": "+919759570909",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001799",
+    "timestamp": "2026-12-02T03:18:41Z",
+    "source": "+919866457460",
+    "destination": "+919738436861",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 202.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000478",
+    "timestamp": "2026-12-02T03:18:51Z",
+    "source": "+919882156607",
+    "destination": "+919748744673",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 204.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002222",
+    "timestamp": "2026-12-02T03:19:18Z",
+    "source": "+919823266082",
+    "destination": "+919754226765",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 130.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001050",
+    "timestamp": "2026-12-02T03:20:03Z",
+    "source": "+919829470999",
+    "destination": "+919789932574",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-003325",
+    "timestamp": "2026-12-02T03:20:34Z",
+    "source": "+919875349641",
+    "destination": "+919786422833",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-003392",
+    "timestamp": "2026-12-02T03:24:58Z",
+    "source": "+919842331122",
+    "destination": "+919720408360",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 354.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002418",
+    "timestamp": "2026-12-02T03:27:47Z",
+    "source": "+919824675889",
+    "destination": "+919724952744",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 353.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000973",
+    "timestamp": "2026-12-02T03:28:12Z",
+    "source": "+919853328415",
+    "destination": "+919759468550",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001287",
+    "timestamp": "2026-12-02T03:28:16Z",
+    "source": "+919831951974",
+    "destination": "+919772697508",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 418.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002534",
+    "timestamp": "2026-12-02T03:28:41Z",
+    "source": "+919888213929",
+    "destination": "+919775963322",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 301.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003421",
+    "timestamp": "2026-12-02T03:29:44Z",
+    "source": "+919874940567",
+    "destination": "+919733915102",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 48.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001789",
+    "timestamp": "2026-12-02T03:30:04Z",
+    "source": "+919835186888",
+    "destination": "+919766395082",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 330.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000189",
+    "timestamp": "2026-12-02T03:32:09Z",
+    "source": "+919825585427",
+    "destination": "+919723044889",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 235.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001936",
+    "timestamp": "2026-12-02T03:32:44Z",
+    "source": "+919819782015",
+    "destination": "+919769260945",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 263.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000257",
+    "timestamp": "2026-12-02T03:33:40Z",
+    "source": "+919892950779",
+    "destination": "+919727589104",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 83.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002981",
+    "timestamp": "2026-12-02T03:33:47Z",
+    "source": "+919814551461",
+    "destination": "+919791224076",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 113.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000569",
+    "timestamp": "2026-12-02T03:34:17Z",
+    "source": "+919841222178",
+    "destination": "+919790753812",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 231.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003435",
+    "timestamp": "2026-12-02T03:36:00Z",
+    "source": "+919875953544",
+    "destination": "+919726734439",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 61.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002286",
+    "timestamp": "2026-12-02T03:37:10Z",
+    "source": "+919838162314",
+    "destination": "+919798711501",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 267.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002888",
+    "timestamp": "2026-12-02T03:37:46Z",
+    "source": "+919814665068",
+    "destination": "+919720313372",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-000953",
+    "timestamp": "2026-12-02T03:37:53Z",
+    "source": "+919879273350",
+    "destination": "+919794644215",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002737",
+    "timestamp": "2026-12-02T03:38:22Z",
+    "source": "+919889319341",
+    "destination": "+919783433630",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 418.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000669",
+    "timestamp": "2026-12-02T03:38:25Z",
+    "source": "+919858347193",
+    "destination": "+919751970837",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 68.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002272",
+    "timestamp": "2026-12-02T03:38:27Z",
+    "source": "+919882487807",
+    "destination": "+919756777508",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-000399",
+    "timestamp": "2026-12-02T03:38:42Z",
+    "source": "+919835254849",
+    "destination": "+919788864147",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 244.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000516",
+    "timestamp": "2026-12-02T03:39:29Z",
+    "source": "+919863415303",
+    "destination": "+919777996124",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 305.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000139",
+    "timestamp": "2026-12-02T03:39:34Z",
+    "source": "+919853261270",
+    "destination": "+919791029073",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 58.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002341",
+    "timestamp": "2026-12-02T03:39:35Z",
+    "source": "+919869088694",
+    "destination": "+919771839874",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 230.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000102",
+    "timestamp": "2026-12-02T03:40:40Z",
+    "source": "+919843189803",
+    "destination": "+919736757737",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 269.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003372",
+    "timestamp": "2026-12-02T03:42:21Z",
+    "source": "+919888120126",
+    "destination": "+919781254303",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 397.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002330",
+    "timestamp": "2026-12-02T03:42:37Z",
+    "source": "+919825144802",
+    "destination": "+919794140870",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 254.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003366",
+    "timestamp": "2026-12-02T03:43:51Z",
+    "source": "+919877556899",
+    "destination": "+919722554330",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 374.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001566",
+    "timestamp": "2026-12-02T03:45:00Z",
+    "source": "+919880106555",
+    "destination": "+919710974683",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 229.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002862",
+    "timestamp": "2026-12-02T03:45:03Z",
+    "source": "+919815284956",
+    "destination": "+919793888349",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 183.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002023",
+    "timestamp": "2026-12-02T03:45:13Z",
+    "source": "+919838277083",
+    "destination": "+919767785785",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 250.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002906",
+    "timestamp": "2026-12-02T03:45:49Z",
+    "source": "+919817433978",
+    "destination": "+919779827653",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 165.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002668",
+    "timestamp": "2026-12-02T03:46:07Z",
+    "source": "+919828240760",
+    "destination": "+919710076959",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 232.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000763",
+    "timestamp": "2026-12-02T03:47:33Z",
+    "source": "+919879509378",
+    "destination": "+919758486337",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 387.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002612",
+    "timestamp": "2026-12-02T03:47:49Z",
+    "source": "+919862966186",
+    "destination": "+919713713165",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 311.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002962",
+    "timestamp": "2026-12-02T03:48:03Z",
+    "source": "+919867869281",
+    "destination": "+919746962459",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 43.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000203",
+    "timestamp": "2026-12-02T03:49:01Z",
+    "source": "+919879987997",
+    "destination": "+919750484137",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 405.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000925",
+    "timestamp": "2026-12-02T03:49:20Z",
+    "source": "+919818067834",
+    "destination": "+919748119652",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 299.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003562",
+    "timestamp": "2026-12-02T03:49:40Z",
+    "source": "+919881730341",
+    "destination": "+919740125106",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 84.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002560",
+    "timestamp": "2026-12-02T03:51:01Z",
+    "source": "+919868430949",
+    "destination": "+919785020246",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002148",
+    "timestamp": "2026-12-02T03:51:20Z",
+    "source": "+919868438483",
+    "destination": "+919722462163",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 282.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000455",
+    "timestamp": "2026-12-02T03:51:28Z",
+    "source": "+919896804457",
+    "destination": "+919763635785",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 92.2,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_HANDOVER_FAIL"
+  },
+  {
+    "call_id": "CDR-20261202-001717",
+    "timestamp": "2026-12-02T03:52:04Z",
+    "source": "+919849827566",
+    "destination": "+919723766187",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 354.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001389",
+    "timestamp": "2026-12-02T03:53:15Z",
+    "source": "+919855628196",
+    "destination": "+919768655485",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 31.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003273",
+    "timestamp": "2026-12-02T03:54:15Z",
+    "source": "+919877887006",
+    "destination": "+919726967677",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 252.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001691",
+    "timestamp": "2026-12-02T03:54:27Z",
+    "source": "+919818159550",
+    "destination": "+919735526992",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 180.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000982",
+    "timestamp": "2026-12-02T03:54:34Z",
+    "source": "+919885217695",
+    "destination": "+919795564277",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 277.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003469",
+    "timestamp": "2026-12-02T03:55:03Z",
+    "source": "+919888664139",
+    "destination": "+919719294991",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 31.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000533",
+    "timestamp": "2026-12-02T03:55:42Z",
+    "source": "+919819251149",
+    "destination": "+919772423883",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 329.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002292",
+    "timestamp": "2026-12-02T03:57:09Z",
+    "source": "+919890330313",
+    "destination": "+919780491768",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 61.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003536",
+    "timestamp": "2026-12-02T03:58:48Z",
+    "source": "+919871456902",
+    "destination": "+919778922513",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 299.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001363",
+    "timestamp": "2026-12-02T04:00:17Z",
+    "source": "+919826743635",
+    "destination": "+919770228445",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 315.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000284",
+    "timestamp": "2026-12-02T04:00:27Z",
+    "source": "+919854550177",
+    "destination": "+919746670512",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 168.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002402",
+    "timestamp": "2026-12-02T04:00:50Z",
+    "source": "+919816336089",
+    "destination": "+919750660713",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 162.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002261",
+    "timestamp": "2026-12-02T04:01:02Z",
+    "source": "+919818091497",
+    "destination": "+919778754597",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 247.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002021",
+    "timestamp": "2026-12-02T04:01:40Z",
+    "source": "+919880490297",
+    "destination": "+919787823224",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 391.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000969",
+    "timestamp": "2026-12-02T04:03:15Z",
+    "source": "+919817390556",
+    "destination": "+919797681338",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 79.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003238",
+    "timestamp": "2026-12-02T04:04:23Z",
+    "source": "+919884765427",
+    "destination": "+919738466389",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 70.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001088",
+    "timestamp": "2026-12-02T04:05:49Z",
+    "source": "+919823058343",
+    "destination": "+919771228059",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 354.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003187",
+    "timestamp": "2026-12-02T04:05:55Z",
+    "source": "+919845182600",
+    "destination": "+919731720358",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 336.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003354",
+    "timestamp": "2026-12-02T04:06:46Z",
+    "source": "+919841720102",
+    "destination": "+919774256765",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 343.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000556",
+    "timestamp": "2026-12-02T04:07:29Z",
+    "source": "+919868137264",
+    "destination": "+919763015826",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 174.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003364",
+    "timestamp": "2026-12-02T04:07:39Z",
+    "source": "+919830034371",
+    "destination": "+919739396033",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 74.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001676",
+    "timestamp": "2026-12-02T04:08:15Z",
+    "source": "+919880460439",
+    "destination": "+919751130478",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 412.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001946",
+    "timestamp": "2026-12-02T04:09:32Z",
+    "source": "+919854415303",
+    "destination": "+919713025600",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 396.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001669",
+    "timestamp": "2026-12-02T04:10:53Z",
+    "source": "+919867668666",
+    "destination": "+919790139636",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 194.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000101",
+    "timestamp": "2026-12-02T04:11:00Z",
+    "source": "+919840094589",
+    "destination": "+919797260863",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 403.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002521",
+    "timestamp": "2026-12-02T04:11:48Z",
+    "source": "+919884165377",
+    "destination": "+919774035481",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 147.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003046",
+    "timestamp": "2026-12-02T04:13:25Z",
+    "source": "+919868993592",
+    "destination": "+919726230918",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 91.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001462",
+    "timestamp": "2026-12-02T04:13:48Z",
+    "source": "+919826972976",
+    "destination": "+919778218774",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 29.4,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_HANDOVER_FAIL"
+  },
+  {
+    "call_id": "CDR-20261202-003076",
+    "timestamp": "2026-12-02T04:14:23Z",
+    "source": "+919821977132",
+    "destination": "+919725560384",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 182.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002840",
+    "timestamp": "2026-12-02T04:15:04Z",
+    "source": "+919881610914",
+    "destination": "+919725188734",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 179.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001104",
+    "timestamp": "2026-12-02T04:15:38Z",
+    "source": "+919848260712",
+    "destination": "+919738130660",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 155.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001532",
+    "timestamp": "2026-12-02T04:15:44Z",
+    "source": "+919843331368",
+    "destination": "+919739855935",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 173.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001110",
+    "timestamp": "2026-12-02T04:16:22Z",
+    "source": "+919829453688",
+    "destination": "+919739013196",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002542",
+    "timestamp": "2026-12-02T04:16:26Z",
+    "source": "+919840844582",
+    "destination": "+919786080861",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-000592",
+    "timestamp": "2026-12-02T04:16:45Z",
+    "source": "+919867392300",
+    "destination": "+919721761279",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 285.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000124",
+    "timestamp": "2026-12-02T04:16:48Z",
+    "source": "+919826948946",
+    "destination": "+919795613415",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 217.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001716",
+    "timestamp": "2026-12-02T04:19:58Z",
+    "source": "+919845897422",
+    "destination": "+919794219725",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 30.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000864",
+    "timestamp": "2026-12-02T04:20:21Z",
+    "source": "+919819581091",
+    "destination": "+919782905989",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 98.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003522",
+    "timestamp": "2026-12-02T04:20:22Z",
+    "source": "+919840981524",
+    "destination": "+919788077298",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 124.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001084",
+    "timestamp": "2026-12-02T04:20:23Z",
+    "source": "+919815746469",
+    "destination": "+919764426343",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 343.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001605",
+    "timestamp": "2026-12-02T04:21:01Z",
+    "source": "+919873602527",
+    "destination": "+919734109916",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002423",
+    "timestamp": "2026-12-02T04:21:15Z",
+    "source": "+919830548400",
+    "destination": "+919749165484",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 111.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000242",
+    "timestamp": "2026-12-02T04:22:19Z",
+    "source": "+919820298660",
+    "destination": "+919796525668",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 362.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001445",
+    "timestamp": "2026-12-02T04:23:18Z",
+    "source": "+919885088096",
+    "destination": "+919717329266",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 99.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002882",
+    "timestamp": "2026-12-02T04:23:46Z",
+    "source": "+919842053489",
+    "destination": "+919737466298",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-000044",
+    "timestamp": "2026-12-02T04:25:58Z",
+    "source": "+919882772208",
+    "destination": "+919718181586",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 44.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002322",
+    "timestamp": "2026-12-02T04:27:38Z",
+    "source": "+919828831186",
+    "destination": "+919729299377",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 85.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001113",
+    "timestamp": "2026-12-02T04:28:36Z",
+    "source": "+919824912833",
+    "destination": "+919772482955",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 90.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002636",
+    "timestamp": "2026-12-02T04:29:07Z",
+    "source": "+919855312695",
+    "destination": "+919793800183",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 135.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001442",
+    "timestamp": "2026-12-02T04:30:29Z",
+    "source": "+919888453254",
+    "destination": "+919768498545",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 281.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002515",
+    "timestamp": "2026-12-02T04:30:39Z",
+    "source": "+919880263274",
+    "destination": "+919777663082",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 336.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001992",
+    "timestamp": "2026-12-02T04:31:12Z",
+    "source": "+919844769739",
+    "destination": "+919744553693",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 358.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000204",
+    "timestamp": "2026-12-02T04:31:14Z",
+    "source": "+919863904155",
+    "destination": "+919767213476",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 217.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002383",
+    "timestamp": "2026-12-02T04:31:24Z",
+    "source": "+919817938468",
+    "destination": "+919760082940",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 22.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001218",
+    "timestamp": "2026-12-02T04:32:34Z",
+    "source": "+919816055696",
+    "destination": "+919727206452",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 160.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001022",
+    "timestamp": "2026-12-02T04:32:42Z",
+    "source": "+919828645088",
+    "destination": "+919787949346",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001068",
+    "timestamp": "2026-12-02T04:34:42Z",
+    "source": "+919854648162",
+    "destination": "+919718060935",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 345.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002486",
+    "timestamp": "2026-12-02T04:35:34Z",
+    "source": "+919818107284",
+    "destination": "+919793194239",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 193.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003420",
+    "timestamp": "2026-12-02T04:35:47Z",
+    "source": "+919853685675",
+    "destination": "+919797117661",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 413.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002621",
+    "timestamp": "2026-12-02T04:35:54Z",
+    "source": "+919845998754",
+    "destination": "+919746406719",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 258.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003240",
+    "timestamp": "2026-12-02T04:36:07Z",
+    "source": "+919861799965",
+    "destination": "+919771915863",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 67.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000281",
+    "timestamp": "2026-12-02T04:36:16Z",
+    "source": "+919814963880",
+    "destination": "+919749385195",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 336.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001090",
+    "timestamp": "2026-12-02T04:36:17Z",
+    "source": "+919867205134",
+    "destination": "+919755277425",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 412.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000494",
+    "timestamp": "2026-12-02T04:36:46Z",
+    "source": "+919863380520",
+    "destination": "+919739236638",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 53.1,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-001089",
+    "timestamp": "2026-12-02T04:38:08Z",
+    "source": "+919825324937",
+    "destination": "+919776725470",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 267.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001564",
+    "timestamp": "2026-12-02T04:38:48Z",
+    "source": "+919888604129",
+    "destination": "+919741511655",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 289.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002369",
+    "timestamp": "2026-12-02T04:39:39Z",
+    "source": "+919812968249",
+    "destination": "+919785156388",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 280.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002112",
+    "timestamp": "2026-12-02T04:40:18Z",
+    "source": "+919829798986",
+    "destination": "+919745787268",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 198.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001434",
+    "timestamp": "2026-12-02T04:40:27Z",
+    "source": "+919818321798",
+    "destination": "+919769313284",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 265.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001421",
+    "timestamp": "2026-12-02T04:40:30Z",
+    "source": "+919886491124",
+    "destination": "+919740596967",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 312.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001459",
+    "timestamp": "2026-12-02T04:41:12Z",
+    "source": "+919827554964",
+    "destination": "+919735453201",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 172.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002237",
+    "timestamp": "2026-12-02T04:41:36Z",
+    "source": "+919850888220",
+    "destination": "+919722692698",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001633",
+    "timestamp": "2026-12-02T04:42:27Z",
+    "source": "+919821941909",
+    "destination": "+919758696806",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002753",
+    "timestamp": "2026-12-02T04:42:30Z",
+    "source": "+919834021010",
+    "destination": "+919725216365",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 156.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003086",
+    "timestamp": "2026-12-02T04:42:35Z",
+    "source": "+919897933602",
+    "destination": "+919710165903",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 107.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000015",
+    "timestamp": "2026-12-02T04:42:57Z",
+    "source": "+919852235350",
+    "destination": "+919738538251",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 179.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001501",
+    "timestamp": "2026-12-02T04:44:08Z",
+    "source": "+919839159454",
+    "destination": "+919776234781",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 325.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002603",
+    "timestamp": "2026-12-02T04:44:17Z",
+    "source": "+919834898755",
+    "destination": "+919788130892",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 244.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002761",
+    "timestamp": "2026-12-02T04:44:28Z",
+    "source": "+919840434030",
+    "destination": "+919798184498",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-000413",
+    "timestamp": "2026-12-02T04:46:43Z",
+    "source": "+919811226946",
+    "destination": "+919739356057",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 170.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000721",
+    "timestamp": "2026-12-02T04:47:10Z",
+    "source": "+919831390345",
+    "destination": "+919765825346",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 182.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001864",
+    "timestamp": "2026-12-02T04:48:08Z",
+    "source": "+919832038057",
+    "destination": "+919751224542",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-003295",
+    "timestamp": "2026-12-02T04:48:18Z",
+    "source": "+919838633439",
+    "destination": "+919758310738",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 230.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000378",
+    "timestamp": "2026-12-02T04:48:56Z",
+    "source": "+919814259382",
+    "destination": "+919748532662",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 328.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002527",
+    "timestamp": "2026-12-02T04:50:06Z",
+    "source": "+919883163611",
+    "destination": "+919718341692",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 277.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003036",
+    "timestamp": "2026-12-02T04:50:08Z",
+    "source": "+919833202743",
+    "destination": "+919782929177",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 64.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001405",
+    "timestamp": "2026-12-02T04:50:50Z",
+    "source": "+919863056925",
+    "destination": "+919726505688",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 310.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001490",
+    "timestamp": "2026-12-02T04:50:56Z",
+    "source": "+919859479669",
+    "destination": "+919779596144",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 152.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002202",
+    "timestamp": "2026-12-02T04:51:44Z",
+    "source": "+919844900534",
+    "destination": "+919782120748",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 331.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003286",
+    "timestamp": "2026-12-02T04:52:48Z",
+    "source": "+919889678144",
+    "destination": "+919752132300",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 23.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002609",
+    "timestamp": "2026-12-02T04:52:53Z",
+    "source": "+919827039689",
+    "destination": "+919778433310",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 324.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003549",
+    "timestamp": "2026-12-02T04:53:49Z",
+    "source": "+919835429761",
+    "destination": "+919770155720",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 270.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003449",
+    "timestamp": "2026-12-02T04:54:34Z",
+    "source": "+919833422977",
+    "destination": "+919763860585",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 224.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001086",
+    "timestamp": "2026-12-02T04:55:10Z",
+    "source": "+919829003951",
+    "destination": "+919775618337",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 209.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002908",
+    "timestamp": "2026-12-02T04:56:29Z",
+    "source": "+919838568706",
+    "destination": "+919723414490",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002977",
+    "timestamp": "2026-12-02T04:56:52Z",
+    "source": "+919833382705",
+    "destination": "+919719764779",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 39.2,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-000720",
+    "timestamp": "2026-12-02T04:56:54Z",
+    "source": "+919852662313",
+    "destination": "+919780517332",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 95.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001504",
+    "timestamp": "2026-12-02T04:57:33Z",
+    "source": "+919871995701",
+    "destination": "+919761157834",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 180.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000451",
+    "timestamp": "2026-12-02T04:59:06Z",
+    "source": "+919874321792",
+    "destination": "+919788147469",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 223.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000127",
+    "timestamp": "2026-12-02T04:59:20Z",
+    "source": "+919817195288",
+    "destination": "+919730364454",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 246.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002960",
+    "timestamp": "2026-12-02T04:59:51Z",
+    "source": "+919883174001",
+    "destination": "+919749826179",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 257.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000424",
+    "timestamp": "2026-12-02T04:59:53Z",
+    "source": "+919882884346",
+    "destination": "+919785633013",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 93.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000554",
+    "timestamp": "2026-12-02T05:01:10Z",
+    "source": "+919836541600",
+    "destination": "+919796702893",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 73.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001761",
+    "timestamp": "2026-12-02T05:01:11Z",
+    "source": "+919886088145",
+    "destination": "+919794260499",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "FAILED",
+    "failure_code": "SIP_503"
+  },
+  {
+    "call_id": "CDR-20261202-002965",
+    "timestamp": "2026-12-02T05:01:33Z",
+    "source": "+919895773512",
+    "destination": "+919722384073",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 377.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000491",
+    "timestamp": "2026-12-02T05:02:13Z",
+    "source": "+919864069715",
+    "destination": "+919779204468",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 298.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002752",
+    "timestamp": "2026-12-02T05:03:38Z",
+    "source": "+919826299519",
+    "destination": "+919710446705",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-001966",
+    "timestamp": "2026-12-02T05:03:57Z",
+    "source": "+919837630190",
+    "destination": "+919776428279",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 345.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002007",
+    "timestamp": "2026-12-02T05:04:04Z",
+    "source": "+919897688458",
+    "destination": "+919774982119",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 200.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001175",
+    "timestamp": "2026-12-02T05:04:50Z",
+    "source": "+919894292753",
+    "destination": "+919734595062",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 260.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000256",
+    "timestamp": "2026-12-02T05:05:30Z",
+    "source": "+919878140959",
+    "destination": "+919782446804",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 373.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001412",
+    "timestamp": "2026-12-02T05:06:13Z",
+    "source": "+919869750614",
+    "destination": "+919726564560",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 345.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000767",
+    "timestamp": "2026-12-02T05:06:50Z",
+    "source": "+919860509993",
+    "destination": "+919739917031",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 162.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001859",
+    "timestamp": "2026-12-02T05:07:11Z",
+    "source": "+919818088890",
+    "destination": "+919738517975",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 108.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001041",
+    "timestamp": "2026-12-02T05:07:19Z",
+    "source": "+919882369824",
+    "destination": "+919787796412",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 43.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000027",
+    "timestamp": "2026-12-02T05:08:38Z",
+    "source": "+919875228535",
+    "destination": "+919719289546",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 22.7,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-000008",
+    "timestamp": "2026-12-02T05:08:43Z",
+    "source": "+919894374605",
+    "destination": "+919793016315",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 165.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000287",
+    "timestamp": "2026-12-02T05:08:58Z",
+    "source": "+919834220459",
+    "destination": "+919783212334",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 62.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002032",
+    "timestamp": "2026-12-02T05:09:15Z",
+    "source": "+919819979132",
+    "destination": "+919753904728",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 155.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000270",
+    "timestamp": "2026-12-02T05:09:33Z",
+    "source": "+919838944689",
+    "destination": "+919730068183",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 311.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001847",
+    "timestamp": "2026-12-02T05:10:37Z",
+    "source": "+919876279210",
+    "destination": "+919792184286",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 140.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000010",
+    "timestamp": "2026-12-02T05:10:40Z",
+    "source": "+919823556182",
+    "destination": "+919761019678",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 275.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002157",
+    "timestamp": "2026-12-02T05:11:05Z",
+    "source": "+919855246901",
+    "destination": "+919789208997",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 226.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003303",
+    "timestamp": "2026-12-02T05:11:11Z",
+    "source": "+919831401790",
+    "destination": "+919737647507",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 312.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001463",
+    "timestamp": "2026-12-02T05:13:47Z",
+    "source": "+919899053757",
+    "destination": "+919792528662",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 224.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002382",
+    "timestamp": "2026-12-02T05:14:06Z",
+    "source": "+919822620209",
+    "destination": "+919780312275",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 372.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002644",
+    "timestamp": "2026-12-02T05:14:55Z",
+    "source": "+919869610531",
+    "destination": "+919769395043",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 375.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000433",
+    "timestamp": "2026-12-02T05:15:00Z",
+    "source": "+919861002735",
+    "destination": "+919795080736",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 177.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001541",
+    "timestamp": "2026-12-02T05:17:17Z",
+    "source": "+919889884158",
+    "destination": "+919782101452",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 311.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001826",
+    "timestamp": "2026-12-02T05:17:41Z",
+    "source": "+919826989313",
+    "destination": "+919745915393",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 101.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000098",
+    "timestamp": "2026-12-02T05:18:39Z",
+    "source": "+919828213276",
+    "destination": "+919771968116",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 125.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001307",
+    "timestamp": "2026-12-02T05:18:41Z",
+    "source": "+919868700864",
+    "destination": "+919720627779",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002163",
+    "timestamp": "2026-12-02T05:18:50Z",
+    "source": "+919826918765",
+    "destination": "+919729413831",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 193.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003378",
+    "timestamp": "2026-12-02T05:18:58Z",
+    "source": "+919862843719",
+    "destination": "+919758593635",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 142.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001081",
+    "timestamp": "2026-12-02T05:20:23Z",
+    "source": "+919868785183",
+    "destination": "+919735429494",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 98.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003245",
+    "timestamp": "2026-12-02T05:20:44Z",
+    "source": "+919816357179",
+    "destination": "+919774771844",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 333.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001385",
+    "timestamp": "2026-12-02T05:20:56Z",
+    "source": "+919882723772",
+    "destination": "+919787424245",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 403.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001433",
+    "timestamp": "2026-12-02T05:21:39Z",
+    "source": "+919814475312",
+    "destination": "+919760653117",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 359.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000598",
+    "timestamp": "2026-12-02T05:21:58Z",
+    "source": "+919882672055",
+    "destination": "+919765564347",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 57.9,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-002449",
+    "timestamp": "2026-12-02T05:22:03Z",
+    "source": "+919817080348",
+    "destination": "+919754494335",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 146.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000920",
+    "timestamp": "2026-12-02T05:22:10Z",
+    "source": "+919817319968",
+    "destination": "+919742621391",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002757",
+    "timestamp": "2026-12-02T05:23:19Z",
+    "source": "+919831782481",
+    "destination": "+919729570681",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 229.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000113",
+    "timestamp": "2026-12-02T05:23:46Z",
+    "source": "+919842730796",
+    "destination": "+919772372114",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 287.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003432",
+    "timestamp": "2026-12-02T05:24:35Z",
+    "source": "+919814665196",
+    "destination": "+919773020918",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 383.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003017",
+    "timestamp": "2026-12-02T05:24:39Z",
+    "source": "+919833800125",
+    "destination": "+919771288240",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 232.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002600",
+    "timestamp": "2026-12-02T05:24:51Z",
+    "source": "+919858001975",
+    "destination": "+919773703158",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 387.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000685",
+    "timestamp": "2026-12-02T05:26:17Z",
+    "source": "+919870004467",
+    "destination": "+919752421060",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 220.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002116",
+    "timestamp": "2026-12-02T05:26:33Z",
+    "source": "+919834494865",
+    "destination": "+919721598781",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 257.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001040",
+    "timestamp": "2026-12-02T05:27:04Z",
+    "source": "+919894646134",
+    "destination": "+919799085263",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-001588",
+    "timestamp": "2026-12-02T05:28:21Z",
+    "source": "+919889483803",
+    "destination": "+919735253920",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 68.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002401",
+    "timestamp": "2026-12-02T05:28:27Z",
+    "source": "+919886675220",
+    "destination": "+919782851642",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 146.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001797",
+    "timestamp": "2026-12-02T05:29:16Z",
+    "source": "+919892713066",
+    "destination": "+919765201022",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 320.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000180",
+    "timestamp": "2026-12-02T05:30:11Z",
+    "source": "+919853851498",
+    "destination": "+919765767881",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 74.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003177",
+    "timestamp": "2026-12-02T05:30:29Z",
+    "source": "+919888967294",
+    "destination": "+919745060203",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 21.2,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-001078",
+    "timestamp": "2026-12-02T05:31:09Z",
+    "source": "+919855642455",
+    "destination": "+919720798726",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 324.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003347",
+    "timestamp": "2026-12-02T05:31:28Z",
+    "source": "+919831757048",
+    "destination": "+919740286199",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 241.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002195",
+    "timestamp": "2026-12-02T05:31:42Z",
+    "source": "+919813049361",
+    "destination": "+919790710835",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 282.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002640",
+    "timestamp": "2026-12-02T05:32:05Z",
+    "source": "+919892427437",
+    "destination": "+919746202434",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 71.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001827",
+    "timestamp": "2026-12-02T05:33:32Z",
+    "source": "+919884020689",
+    "destination": "+919797499829",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 318.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002951",
+    "timestamp": "2026-12-02T05:33:42Z",
+    "source": "+919893938382",
+    "destination": "+919773637906",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002656",
+    "timestamp": "2026-12-02T05:34:16Z",
+    "source": "+919884198784",
+    "destination": "+919716719620",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 231.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002122",
+    "timestamp": "2026-12-02T05:34:20Z",
+    "source": "+919887671284",
+    "destination": "+919758803337",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 277.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000588",
+    "timestamp": "2026-12-02T05:35:35Z",
+    "source": "+919892362000",
+    "destination": "+919774791834",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 193.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000151",
+    "timestamp": "2026-12-02T05:35:46Z",
+    "source": "+919871934487",
+    "destination": "+919725766039",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 83.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001772",
+    "timestamp": "2026-12-02T05:36:18Z",
+    "source": "+919872879488",
+    "destination": "+919796232807",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 347.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002844",
+    "timestamp": "2026-12-02T05:36:21Z",
+    "source": "+919854570467",
+    "destination": "+919783673108",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 93.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003135",
+    "timestamp": "2026-12-02T05:39:07Z",
+    "source": "+919821232457",
+    "destination": "+919741569450",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 301.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002774",
+    "timestamp": "2026-12-02T05:39:15Z",
+    "source": "+919854799885",
+    "destination": "+919752723076",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 94.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001101",
+    "timestamp": "2026-12-02T05:40:12Z",
+    "source": "+919882440371",
+    "destination": "+919778120967",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 328.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002380",
+    "timestamp": "2026-12-02T05:40:31Z",
+    "source": "+919833811694",
+    "destination": "+919767762060",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 220.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002905",
+    "timestamp": "2026-12-02T05:40:44Z",
+    "source": "+919827285424",
+    "destination": "+919767246006",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 29.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001904",
+    "timestamp": "2026-12-02T05:40:50Z",
+    "source": "+919869310992",
+    "destination": "+919752045107",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 294.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000212",
+    "timestamp": "2026-12-02T05:41:45Z",
+    "source": "+919860015814",
+    "destination": "+919727463800",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 255.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001429",
+    "timestamp": "2026-12-02T05:42:03Z",
+    "source": "+919867975205",
+    "destination": "+919713224383",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 271.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003172",
+    "timestamp": "2026-12-02T05:42:21Z",
+    "source": "+919869438450",
+    "destination": "+919746355566",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 359.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002387",
+    "timestamp": "2026-12-02T05:42:28Z",
+    "source": "+919830759612",
+    "destination": "+919790492828",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 92.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002185",
+    "timestamp": "2026-12-02T05:42:29Z",
+    "source": "+919838360899",
+    "destination": "+919724848878",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 93.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003015",
+    "timestamp": "2026-12-02T05:43:12Z",
+    "source": "+919870039194",
+    "destination": "+919752590001",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 404.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000461",
+    "timestamp": "2026-12-02T05:43:37Z",
+    "source": "+919870726434",
+    "destination": "+919752803305",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 39.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000429",
+    "timestamp": "2026-12-02T05:43:44Z",
+    "source": "+919820202996",
+    "destination": "+919755713584",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 266.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003062",
+    "timestamp": "2026-12-02T05:45:16Z",
+    "source": "+919863302112",
+    "destination": "+919717286763",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 91.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001686",
+    "timestamp": "2026-12-02T05:45:24Z",
+    "source": "+919893082165",
+    "destination": "+919756022986",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 210.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002344",
+    "timestamp": "2026-12-02T05:45:42Z",
+    "source": "+919813808371",
+    "destination": "+919771286924",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 122.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001624",
+    "timestamp": "2026-12-02T05:46:03Z",
+    "source": "+919841823071",
+    "destination": "+919714930347",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 141.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002608",
+    "timestamp": "2026-12-02T05:46:07Z",
+    "source": "+919884226771",
+    "destination": "+919795013047",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 363.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001208",
+    "timestamp": "2026-12-02T05:47:06Z",
+    "source": "+919819157497",
+    "destination": "+919776858535",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 408.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003307",
+    "timestamp": "2026-12-02T05:47:59Z",
+    "source": "+919862063088",
+    "destination": "+919722717763",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 295.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000508",
+    "timestamp": "2026-12-02T05:48:35Z",
+    "source": "+919889131271",
+    "destination": "+919761543890",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 192.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000352",
+    "timestamp": "2026-12-02T05:48:44Z",
+    "source": "+919810695441",
+    "destination": "+919783867070",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 45.8,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-001565",
+    "timestamp": "2026-12-02T05:49:11Z",
+    "source": "+919845712753",
+    "destination": "+919710969945",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 336.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003005",
+    "timestamp": "2026-12-02T05:51:37Z",
+    "source": "+919824255348",
+    "destination": "+919785153004",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 169.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000435",
+    "timestamp": "2026-12-02T05:51:38Z",
+    "source": "+919835151299",
+    "destination": "+919767845091",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 242.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001179",
+    "timestamp": "2026-12-02T05:51:58Z",
+    "source": "+919877562908",
+    "destination": "+919739677351",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 338.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001849",
+    "timestamp": "2026-12-02T05:52:31Z",
+    "source": "+919816420202",
+    "destination": "+919711395331",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 417.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000528",
+    "timestamp": "2026-12-02T05:52:48Z",
+    "source": "+919825479814",
+    "destination": "+919740655922",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 23.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002240",
+    "timestamp": "2026-12-02T05:52:49Z",
+    "source": "+919891809287",
+    "destination": "+919738224904",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 83.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001015",
+    "timestamp": "2026-12-02T05:52:51Z",
+    "source": "+919824358786",
+    "destination": "+919753737494",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 50.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001817",
+    "timestamp": "2026-12-02T05:53:41Z",
+    "source": "+919889979598",
+    "destination": "+919726466411",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 134.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000539",
+    "timestamp": "2026-12-02T05:54:35Z",
+    "source": "+919841966313",
+    "destination": "+919766346728",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 45.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002337",
+    "timestamp": "2026-12-02T05:54:37Z",
+    "source": "+919875479724",
+    "destination": "+919785251955",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 247.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000459",
+    "timestamp": "2026-12-02T05:55:36Z",
+    "source": "+919821523236",
+    "destination": "+919725578562",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 312.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003173",
+    "timestamp": "2026-12-02T05:55:40Z",
+    "source": "+919853815113",
+    "destination": "+919793556913",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 179.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003272",
+    "timestamp": "2026-12-02T05:56:46Z",
+    "source": "+919856521400",
+    "destination": "+919749412831",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 353.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001294",
+    "timestamp": "2026-12-02T05:58:11Z",
+    "source": "+919830639394",
+    "destination": "+919713875470",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 352.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000692",
+    "timestamp": "2026-12-02T05:58:36Z",
+    "source": "+919876091781",
+    "destination": "+919728850770",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 317.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000023",
+    "timestamp": "2026-12-02T05:58:45Z",
+    "source": "+919850056581",
+    "destination": "+919795758349",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 101.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002151",
+    "timestamp": "2026-12-02T05:58:47Z",
+    "source": "+919856477836",
+    "destination": "+919723610361",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 183.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000806",
+    "timestamp": "2026-12-02T05:58:51Z",
+    "source": "+919877534222",
+    "destination": "+919749493811",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 68.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001592",
+    "timestamp": "2026-12-02T05:59:03Z",
+    "source": "+919882248455",
+    "destination": "+919771821057",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 346.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002780",
+    "timestamp": "2026-12-02T05:59:28Z",
+    "source": "+919815707588",
+    "destination": "+919772978060",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 183.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002781",
+    "timestamp": "2026-12-02T05:59:34Z",
+    "source": "+919889303061",
+    "destination": "+919785321709",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002794",
+    "timestamp": "2026-12-02T05:59:40Z",
+    "source": "+919870005324",
+    "destination": "+919729378852",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 279.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000442",
+    "timestamp": "2026-12-02T05:59:42Z",
+    "source": "+919810908300",
+    "destination": "+919763108878",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 268.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000417",
+    "timestamp": "2026-12-02T05:59:47Z",
+    "source": "+919880381817",
+    "destination": "+919729984682",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 268.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003096",
+    "timestamp": "2026-12-02T05:59:49Z",
+    "source": "+919845039128",
+    "destination": "+919731286722",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 294.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001922",
+    "timestamp": "2026-12-02T06:00:19Z",
+    "source": "+919867020114",
+    "destination": "+919729886575",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 203.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002390",
+    "timestamp": "2026-12-02T06:01:03Z",
+    "source": "+919834215127",
+    "destination": "+919789202730",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 380.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002925",
+    "timestamp": "2026-12-02T06:02:01Z",
+    "source": "+919849517947",
+    "destination": "+919728963920",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 193.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001748",
+    "timestamp": "2026-12-02T06:02:06Z",
+    "source": "+919858680988",
+    "destination": "+919790958813",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 155.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002956",
+    "timestamp": "2026-12-02T06:02:37Z",
+    "source": "+919820623444",
+    "destination": "+919772311256",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 360.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000753",
+    "timestamp": "2026-12-02T06:02:49Z",
+    "source": "+919891420187",
+    "destination": "+919721002322",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 363.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000971",
+    "timestamp": "2026-12-02T06:02:55Z",
+    "source": "+919831654047",
+    "destination": "+919748168910",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 297.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001773",
+    "timestamp": "2026-12-02T06:03:18Z",
+    "source": "+919824542266",
+    "destination": "+919763277039",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 101.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000454",
+    "timestamp": "2026-12-02T06:03:43Z",
+    "source": "+919898261798",
+    "destination": "+919799213703",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 279.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002593",
+    "timestamp": "2026-12-02T06:04:13Z",
+    "source": "+919820310693",
+    "destination": "+919736725847",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 121.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001733",
+    "timestamp": "2026-12-02T06:05:01Z",
+    "source": "+919858433612",
+    "destination": "+919728703143",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 79.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001362",
+    "timestamp": "2026-12-02T06:05:29Z",
+    "source": "+919860060376",
+    "destination": "+919744863921",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 163.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003600",
+    "timestamp": "2026-12-02T06:05:52Z",
+    "source": "+919866237127",
+    "destination": "+919787786608",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 278.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001950",
+    "timestamp": "2026-12-02T06:06:12Z",
+    "source": "+919845306385",
+    "destination": "+919797675315",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 156.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003579",
+    "timestamp": "2026-12-02T06:06:14Z",
+    "source": "+919812671254",
+    "destination": "+919717652163",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 193.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003418",
+    "timestamp": "2026-12-02T06:07:12Z",
+    "source": "+919896665124",
+    "destination": "+919716260094",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001048",
+    "timestamp": "2026-12-02T06:07:19Z",
+    "source": "+919889426041",
+    "destination": "+919730285078",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 169.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002156",
+    "timestamp": "2026-12-02T06:07:31Z",
+    "source": "+919866917057",
+    "destination": "+919781365126",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 368.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002162",
+    "timestamp": "2026-12-02T06:07:32Z",
+    "source": "+919814914026",
+    "destination": "+919781305655",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 121.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002280",
+    "timestamp": "2026-12-02T06:08:03Z",
+    "source": "+919812167007",
+    "destination": "+919710973829",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 189.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000994",
+    "timestamp": "2026-12-02T06:08:26Z",
+    "source": "+919837125189",
+    "destination": "+919722429114",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 31.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002264",
+    "timestamp": "2026-12-02T06:08:37Z",
+    "source": "+919878920851",
+    "destination": "+919721774955",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 208.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002043",
+    "timestamp": "2026-12-02T06:08:40Z",
+    "source": "+919866316956",
+    "destination": "+919770018532",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 285.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002958",
+    "timestamp": "2026-12-02T06:09:05Z",
+    "source": "+919841940192",
+    "destination": "+919778893211",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 23.0,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_HANDOVER_FAIL"
+  },
+  {
+    "call_id": "CDR-20261202-000870",
+    "timestamp": "2026-12-02T06:09:35Z",
+    "source": "+919868272190",
+    "destination": "+919753555463",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 338.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000677",
+    "timestamp": "2026-12-02T06:09:36Z",
+    "source": "+919869148126",
+    "destination": "+919716170301",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 282.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000674",
+    "timestamp": "2026-12-02T06:09:47Z",
+    "source": "+919817871385",
+    "destination": "+919731393688",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 384.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001794",
+    "timestamp": "2026-12-02T06:10:19Z",
+    "source": "+919871582256",
+    "destination": "+919767496675",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 242.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003180",
+    "timestamp": "2026-12-02T06:10:20Z",
+    "source": "+919820550362",
+    "destination": "+919766704595",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 46.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003111",
+    "timestamp": "2026-12-02T06:11:40Z",
+    "source": "+919813327277",
+    "destination": "+919712339362",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 94.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001973",
+    "timestamp": "2026-12-02T06:11:43Z",
+    "source": "+919814530678",
+    "destination": "+919746278860",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 174.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000105",
+    "timestamp": "2026-12-02T06:12:12Z",
+    "source": "+919851746937",
+    "destination": "+919724508768",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 391.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000724",
+    "timestamp": "2026-12-02T06:12:30Z",
+    "source": "+919869816445",
+    "destination": "+919742258945",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-001396",
+    "timestamp": "2026-12-02T06:13:05Z",
+    "source": "+919852726394",
+    "destination": "+919772387558",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 48.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000183",
+    "timestamp": "2026-12-02T06:13:14Z",
+    "source": "+919828892086",
+    "destination": "+919740281491",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 310.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001872",
+    "timestamp": "2026-12-02T06:13:16Z",
+    "source": "+919887206131",
+    "destination": "+919745725839",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 233.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002529",
+    "timestamp": "2026-12-02T06:13:22Z",
+    "source": "+919840520595",
+    "destination": "+919742113655",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 294.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002044",
+    "timestamp": "2026-12-02T06:14:17Z",
+    "source": "+919852802832",
+    "destination": "+919798665957",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 299.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002747",
+    "timestamp": "2026-12-02T06:14:22Z",
+    "source": "+919862214255",
+    "destination": "+919785263223",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 92.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000522",
+    "timestamp": "2026-12-02T06:14:33Z",
+    "source": "+919891716102",
+    "destination": "+919717385816",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 317.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003119",
+    "timestamp": "2026-12-02T06:15:21Z",
+    "source": "+919888989050",
+    "destination": "+919775183333",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 71.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001611",
+    "timestamp": "2026-12-02T06:15:35Z",
+    "source": "+919875661787",
+    "destination": "+919796088502",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 224.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002327",
+    "timestamp": "2026-12-02T06:16:39Z",
+    "source": "+919880362430",
+    "destination": "+919723772377",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 260.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001606",
+    "timestamp": "2026-12-02T06:16:45Z",
+    "source": "+919897254650",
+    "destination": "+919755430797",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 408.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003383",
+    "timestamp": "2026-12-02T06:16:57Z",
+    "source": "+919829710954",
+    "destination": "+919744323019",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 185.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002829",
+    "timestamp": "2026-12-02T06:17:35Z",
+    "source": "+919837402375",
+    "destination": "+919759209911",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 372.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001810",
+    "timestamp": "2026-12-02T06:18:23Z",
+    "source": "+919862614983",
+    "destination": "+919794197247",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-000940",
+    "timestamp": "2026-12-02T06:18:25Z",
+    "source": "+919829531743",
+    "destination": "+919713957187",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 372.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001374",
+    "timestamp": "2026-12-02T06:19:01Z",
+    "source": "+919824809069",
+    "destination": "+919726222417",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 137.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001202",
+    "timestamp": "2026-12-02T06:19:44Z",
+    "source": "+919863770881",
+    "destination": "+919789263249",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 17.4,
+    "call_status": "DROPPED",
+    "failure_code": "ERR_RTP_TIMEOUT"
+  },
+  {
+    "call_id": "CDR-20261202-000532",
+    "timestamp": "2026-12-02T06:20:02Z",
+    "source": "+919817069536",
+    "destination": "+919734071191",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 227.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002108",
+    "timestamp": "2026-12-02T06:20:04Z",
+    "source": "+919895560869",
+    "destination": "+919718365183",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 363.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002378",
+    "timestamp": "2026-12-02T06:20:11Z",
+    "source": "+919822638132",
+    "destination": "+919764164273",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 399.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002429",
+    "timestamp": "2026-12-02T06:20:25Z",
+    "source": "+919894327199",
+    "destination": "+919714723822",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 51.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000047",
+    "timestamp": "2026-12-02T06:20:48Z",
+    "source": "+919843046464",
+    "destination": "+919787701200",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 268.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001064",
+    "timestamp": "2026-12-02T06:20:56Z",
+    "source": "+919827435856",
+    "destination": "+919760460287",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 380.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003009",
+    "timestamp": "2026-12-02T06:20:57Z",
+    "source": "+919878761110",
+    "destination": "+919787438875",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 353.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001685",
+    "timestamp": "2026-12-02T06:21:32Z",
+    "source": "+919897826062",
+    "destination": "+919735559565",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 199.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002578",
+    "timestamp": "2026-12-02T06:22:41Z",
+    "source": "+919819574576",
+    "destination": "+919718995520",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 400.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001502",
+    "timestamp": "2026-12-02T06:22:56Z",
+    "source": "+919820272170",
+    "destination": "+919724123001",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 332.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000086",
+    "timestamp": "2026-12-02T06:23:08Z",
+    "source": "+919872363359",
+    "destination": "+919799600766",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 244.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001824",
+    "timestamp": "2026-12-02T06:23:30Z",
+    "source": "+919813966837",
+    "destination": "+919781934552",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 225.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003410",
+    "timestamp": "2026-12-02T06:24:07Z",
+    "source": "+919857817462",
+    "destination": "+919732415998",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 69.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001207",
+    "timestamp": "2026-12-02T06:24:26Z",
+    "source": "+919876742957",
+    "destination": "+919740980376",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 75.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002724",
+    "timestamp": "2026-12-02T06:25:07Z",
+    "source": "+919899693592",
+    "destination": "+919784104323",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 142.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003519",
+    "timestamp": "2026-12-02T06:25:29Z",
+    "source": "+919871242777",
+    "destination": "+919759016327",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-001346",
+    "timestamp": "2026-12-02T06:25:41Z",
+    "source": "+919868936139",
+    "destination": "+919765800998",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 24.6,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001619",
+    "timestamp": "2026-12-02T06:25:47Z",
+    "source": "+919887186069",
+    "destination": "+919737679708",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 57.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002795",
+    "timestamp": "2026-12-02T06:26:06Z",
+    "source": "+919853635741",
+    "destination": "+919765180510",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 228.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002686",
+    "timestamp": "2026-12-02T06:26:11Z",
+    "source": "+919875433400",
+    "destination": "+919768171060",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 36.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000621",
+    "timestamp": "2026-12-02T06:27:05Z",
+    "source": "+919842472381",
+    "destination": "+919759991642",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 199.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001766",
+    "timestamp": "2026-12-02T06:27:13Z",
+    "source": "+919875533013",
+    "destination": "+919715314034",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 136.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002482",
+    "timestamp": "2026-12-02T06:27:17Z",
+    "source": "+919835259577",
+    "destination": "+919735105164",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 323.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002277",
+    "timestamp": "2026-12-02T06:28:17Z",
+    "source": "+919878008569",
+    "destination": "+919787618586",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 70.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003158",
+    "timestamp": "2026-12-02T06:28:55Z",
+    "source": "+919887023573",
+    "destination": "+919739796682",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 181.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001959",
+    "timestamp": "2026-12-02T06:29:12Z",
+    "source": "+919867288633",
+    "destination": "+919783758671",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 196.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003329",
+    "timestamp": "2026-12-02T06:29:19Z",
+    "source": "+919898880638",
+    "destination": "+919736017491",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 137.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001535",
+    "timestamp": "2026-12-02T06:29:42Z",
+    "source": "+919889541539",
+    "destination": "+919783665010",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 392.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003274",
+    "timestamp": "2026-12-02T06:30:54Z",
+    "source": "+919876698823",
+    "destination": "+919710008169",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 29.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000846",
+    "timestamp": "2026-12-02T06:31:01Z",
+    "source": "+919832898616",
+    "destination": "+919713834774",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 164.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003399",
+    "timestamp": "2026-12-02T06:31:07Z",
+    "source": "+919856071248",
+    "destination": "+919748325967",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 235.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003095",
+    "timestamp": "2026-12-02T06:31:08Z",
+    "source": "+919881275948",
+    "destination": "+919797254175",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002088",
+    "timestamp": "2026-12-02T06:31:29Z",
+    "source": "+919888828361",
+    "destination": "+919796547634",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 153.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002074",
+    "timestamp": "2026-12-02T06:32:22Z",
+    "source": "+919831755769",
+    "destination": "+919779785033",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 88.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000061",
+    "timestamp": "2026-12-02T06:32:37Z",
+    "source": "+919858942697",
+    "destination": "+919715354599",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 0.0,
+    "call_status": "BUSY",
+    "failure_code": "SIP_486"
+  },
+  {
+    "call_id": "CDR-20261202-002893",
+    "timestamp": "2026-12-02T06:33:20Z",
+    "source": "+919880312606",
+    "destination": "+919711760963",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 172.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002296",
+    "timestamp": "2026-12-02T06:33:47Z",
+    "source": "+919882475706",
+    "destination": "+919759067682",
+    "cell_tower_id": "TOWER-CHN-01",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-001626",
+    "timestamp": "2026-12-02T06:34:14Z",
+    "source": "+919866641896",
+    "destination": "+919719980384",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 125.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000307",
+    "timestamp": "2026-12-02T06:35:03Z",
+    "source": "+919817437386",
+    "destination": "+919726664623",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 143.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000648",
+    "timestamp": "2026-12-02T06:35:38Z",
+    "source": "+919895025258",
+    "destination": "+919767634397",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 406.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001931",
+    "timestamp": "2026-12-02T06:35:39Z",
+    "source": "+919889034390",
+    "destination": "+919787943552",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 267.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003077",
+    "timestamp": "2026-12-02T06:35:46Z",
+    "source": "+919815617162",
+    "destination": "+919726234545",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 34.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000884",
+    "timestamp": "2026-12-02T06:36:11Z",
+    "source": "+919837122588",
+    "destination": "+919724368701",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 61.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002983",
+    "timestamp": "2026-12-02T06:36:31Z",
+    "source": "+919855328139",
+    "destination": "+919791836571",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 272.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000717",
+    "timestamp": "2026-12-02T06:36:38Z",
+    "source": "+919844227688",
+    "destination": "+919710757677",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 304.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002447",
+    "timestamp": "2026-12-02T06:37:23Z",
+    "source": "+919852441605",
+    "destination": "+919791920869",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-001142",
+    "timestamp": "2026-12-02T06:39:30Z",
+    "source": "+919833050166",
+    "destination": "+919744897610",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 170.0,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000514",
+    "timestamp": "2026-12-02T06:39:33Z",
+    "source": "+919866487347",
+    "destination": "+919759044830",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 90.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000912",
+    "timestamp": "2026-12-02T06:39:52Z",
+    "source": "+919873868130",
+    "destination": "+919786697457",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 240.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003234",
+    "timestamp": "2026-12-02T06:39:53Z",
+    "source": "+919884725325",
+    "destination": "+919797066702",
+    "cell_tower_id": "TOWER-DEL-01",
+    "call_duration": 200.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000779",
+    "timestamp": "2026-12-02T06:39:54Z",
+    "source": "+919837158762",
+    "destination": "+919780157128",
+    "cell_tower_id": "TOWER-MUM-01",
+    "call_duration": 222.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002227",
+    "timestamp": "2026-12-02T06:40:24Z",
+    "source": "+919818169177",
+    "destination": "+919737881323",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 255.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003262",
+    "timestamp": "2026-12-02T06:40:38Z",
+    "source": "+919858117953",
+    "destination": "+919771008953",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 273.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001652",
+    "timestamp": "2026-12-02T06:41:34Z",
+    "source": "+919816832563",
+    "destination": "+919766736822",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 89.9,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003037",
+    "timestamp": "2026-12-02T06:42:11Z",
+    "source": "+919826951084",
+    "destination": "+919736867851",
+    "cell_tower_id": "TOWER-MUM-02",
+    "call_duration": 371.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000945",
+    "timestamp": "2026-12-02T06:42:43Z",
+    "source": "+919872916371",
+    "destination": "+919797183615",
+    "cell_tower_id": "TOWER-HYD-02",
+    "call_duration": 361.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002365",
+    "timestamp": "2026-12-02T06:43:20Z",
+    "source": "+919843137733",
+    "destination": "+919782246104",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 60.5,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002018",
+    "timestamp": "2026-12-02T06:43:30Z",
+    "source": "+919889129152",
+    "destination": "+919778367019",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 378.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000773",
+    "timestamp": "2026-12-02T06:43:41Z",
+    "source": "+919815260108",
+    "destination": "+919786808685",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 88.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000914",
+    "timestamp": "2026-12-02T06:43:54Z",
+    "source": "+919836589676",
+    "destination": "+919775479608",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 249.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000848",
+    "timestamp": "2026-12-02T06:44:16Z",
+    "source": "+919882381952",
+    "destination": "+919733761455",
+    "cell_tower_id": "TOWER-PUN-03",
+    "call_duration": 203.7,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001902",
+    "timestamp": "2026-12-02T06:45:07Z",
+    "source": "+919836779547",
+    "destination": "+919750407893",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 140.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-003078",
+    "timestamp": "2026-12-02T06:45:34Z",
+    "source": "+919898814242",
+    "destination": "+919781022010",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 393.1,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002320",
+    "timestamp": "2026-12-02T06:45:46Z",
+    "source": "+919810047461",
+    "destination": "+919720048946",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 243.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000739",
+    "timestamp": "2026-12-02T06:46:09Z",
+    "source": "+919883245898",
+    "destination": "+919749591339",
+    "cell_tower_id": "TOWER-BLR-03",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-001648",
+    "timestamp": "2026-12-02T06:46:13Z",
+    "source": "+919879123671",
+    "destination": "+919781458772",
+    "cell_tower_id": "TOWER-BLR-07",
+    "call_duration": 183.4,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000574",
+    "timestamp": "2026-12-02T06:46:15Z",
+    "source": "+919868635481",
+    "destination": "+919795800828",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 0.0,
+    "call_status": "NO_ANSWER",
+    "failure_code": "SIP_480"
+  },
+  {
+    "call_id": "CDR-20261202-002770",
+    "timestamp": "2026-12-02T06:46:57Z",
+    "source": "+919860946520",
+    "destination": "+919730540246",
+    "cell_tower_id": "TOWER-DEL-02",
+    "call_duration": 360.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-001165",
+    "timestamp": "2026-12-02T06:46:58Z",
+    "source": "+919861240239",
+    "destination": "+919748851088",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 38.8,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000330",
+    "timestamp": "2026-12-02T06:47:07Z",
+    "source": "+919873584863",
+    "destination": "+919779703656",
+    "cell_tower_id": "TOWER-DEL-05",
+    "call_duration": 263.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-000505",
+    "timestamp": "2026-12-02T06:47:16Z",
+    "source": "+919896110892",
+    "destination": "+919729173414",
+    "cell_tower_id": "TOWER-MUM-04",
+    "call_duration": 246.2,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  },
+  {
+    "call_id": "CDR-20261202-002773",
+    "timestamp": "2026-12-02T06:47:42Z",
+    "source": "+919890920728",
+    "destination": "+919790469693",
+    "cell_tower_id": "TOWER-HYD-01",
+    "call_duration": 166.3,
+    "call_status": "COMPLETED",
+    "failure_code": "NONE"
+  }
+]

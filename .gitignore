@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.a
+*.o
+c_lib/build/
+c_lib/calllog_cli
+c_lib/test_calllog
+data/telecomops.db
+*.db
+.env
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+.pytest_cache/
