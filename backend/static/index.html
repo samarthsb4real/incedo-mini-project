@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TelecomOps AI — NOC Operations Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-shell: #161616;
+      --bg-canvas: #f4f4f4;
+      --bg-tile: #ffffff;
+      --bg-hover: #e8e8e8;
+      --border-subtle: #e0e0e0;
+      --border-strong: #8d8d8d;
+      --ink-primary: #161616;
+      --ink-secondary: #525252;
+      --ink-inverse: #ffffff;
+      --blue-60: #0f62fe;
+      --blue-70: #0043ce;
+      --red-60: #da1e28;
+      --amber-30: #f1c21b;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 2px solid var(--blue-60); outline-offset: 2px; }
+
+    .shell-header { background: var(--bg-shell); color: var(--ink-inverse); border-bottom: 1px solid #393939; }
+    .shell-bar { max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+    .brand-prefix { font-weight: 400; color: #c6c6c6; }
+    .shell-meta { display: flex; align-items: center; gap: 16px; font-size: 12px; color: #c6c6c6; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #8d8d8d; }
+    .dot.ok { background: #42be65; }
+    .dot.warn { background: var(--amber-30); }
+
+    .nav-bar { background: var(--bg-tile); border-bottom: 1px solid var(--border-subtle); }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; overflow-x: auto; }
+    .tab { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 12px 16px; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink-secondary); cursor: pointer; white-space: nowrap; }
+    .tab:hover { color: var(--ink-primary); background: var(--bg-canvas); }
+    .tab[aria-selected="true"] { color: var(--ink-primary); font-weight: 600; border-bottom-color: var(--blue-60); }
+    .upload-group { display: flex; gap: 8px; padding: 6px 0; align-items: center; }
+
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 500; border: 1px solid transparent; border-radius: 0; cursor: pointer; text-decoration: none; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--blue-60); color: var(--ink-inverse); }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-70); }
+    .btn-secondary { background: var(--bg-tile); color: var(--ink-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .input { border: 1px solid var(--border-strong); padding: 6px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink-primary); border-radius: 0; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .page-title { margin: 0; font-size: 22px; font-weight: 400; }
+    .page-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-secondary); }
+
+    .banner { background: #edf5ff; border-left: 3px solid var(--blue-60); padding: 10px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .banner.error { background: #fff1f1; border-left-color: var(--red-60); }
+    .banner.hidden { display: none; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .tile { background: var(--bg-tile); border: 1px solid var(--border-subtle); padding: 16px; margin-bottom: 16px; }
+    .grid-4 .tile, .grid-2 .tile { margin-bottom: 0; }
+
+    .kpi-label { font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px; }
+    .kpi-value { font-size: 26px; font-weight: 400; line-height: 1.2; }
+    .kpi-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 6px; }
+    .tile-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tile-title { margin: 0; font-size: 15px; font-weight: 600; }
+
+    .tag { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 500; border-radius: 10px; }
+    .tag-crit { background: #ffd7d9; color: #a2191f; }
+    .tag-high { background: #fff1c7; color: #8e6a00; }
+    .tag-ok { background: #defbe6; color: #0e6027; }
+    .tag-info { background: #d0e2ff; color: #0043ce; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    thead th { background: #e0e0e0; font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); }
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr:hover { background: var(--bg-canvas); }
+
+    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .strip-cell { border: 1px solid var(--border-subtle); padding: 8px 10px; background: var(--bg-canvas); }
+    .strip-cell.down { border-left: 3px solid var(--red-60); background: #fff1f1; }
+    .strip-cell.deg { border-left: 3px solid var(--amber-30); }
+    .strip-cell.ok { border-left: 3px solid #24a148; }
+
+    .action-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--border-subtle); padding: 12px; margin-bottom: 8px; }
+    .action-row:last-child { margin-bottom: 0; }
+
+    pre.report-body { background: var(--bg-canvas); border: 1px solid var(--border-subtle); padding: 14px; margin: 12px 0 0; white-space: pre-wrap; font-size: 12px; line-height: 1.55; max-height: 420px; overflow-y: auto; }
+
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <header class="shell-header">
+    <div class="shell-bar">
+      <div class="brand">
+        <span class="brand-prefix">IBM Carbon NOC</span>
+        <span>TelecomOps AI</span>
+      </div>
+      <div class="shell-meta mono">
+        <span><span id="dot-c" class="dot"></span><span id="txt-c">C99 Engine</span></span>
+        <span><span id="dot-ai" class="dot"></span><span id="txt-ai">Local AI</span></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <nav class="tabs" role="tablist" aria-label="Workspace sections">
+        <button class="tab" role="tab" id="tab-overview" aria-selected="true" onclick="setTab('overview')">Overview</button>
+        <button class="tab" role="tab" id="tab-calls" aria-selected="false" onclick="setTab('calls')">Call Log Triage</button>
+        <button class="tab" role="tab" id="tab-network" aria-selected="false" onclick="setTab('network')">Network Telemetry</button>
+        <button class="tab" role="tab" id="tab-reports" aria-selected="false" onclick="setTab('reports')">AI Reports</button>
+      </nav>
+      <div class="upload-group">
+        <label class="btn btn-secondary btn-sm">Upload CDR CSV <input type="file" accept=".csv" hidden onchange="uploadFile('cdrs', this)" /></label>
+        <label class="btn btn-secondary btn-sm">Upload KPI CSV <input type="file" accept=".csv" hidden onchange="uploadFile('network', this)" /></label>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="banner" class="banner hidden" role="status" aria-live="polite">
+      <span id="banner-text"></span>
+      <button class="btn btn-secondary btn-sm" onclick="showBanner('')">Dismiss</button>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <script>
+    const state = { tab: 'overview', busy: false, nodeFilter: '', callSearch: '', reportSearch: '', status: null, calls: null, network: null, reports: [], zoom: null };
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    function showBanner(msg, isError = false) {
+      const box = document.getElementById('banner');
+      document.getElementById('banner-text').textContent = msg;
+      box.className = 'banner' + (isError ? ' error' : '') + (msg ? '' : ' hidden');
+    }
+
+    function sevTag(sev) {
+      const s = String(sev || '').toUpperCase();
+      if (s === 'CRITICAL' || s === 'DOWN') return `<span class="tag tag-crit">${esc(s)}</span>`;
+      if (s === 'HIGH' || s === 'WARNING' || s === 'DEGRADED') return `<span class="tag tag-high">${esc(s)}</span>`;
+      return `<span class="tag tag-ok">${esc(s || 'HEALTHY')}</span>`;
+    }
+
+    async function refresh() {
+      const q = state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : '';
+      const [status, calls, network, reports] = await Promise.all([
+        fetch('/api/v1/status').then((r) => r.json()),
+        fetch('/api/v1/calls' + q).then((r) => r.json()),
+        fetch('/api/v1/network' + q).then((r) => r.json()),
+        fetch('/api/v1/reports').then((r) => r.json()),
+      ]);
+      Object.assign(state, { status, calls, network, reports });
+      document.getElementById('dot-c').className = 'dot ' + (status.c_library_available ? 'ok' : 'warn');
+      document.getElementById('txt-c').textContent = `C99: ${status.c_library_available ? (calls.c_elapsed_ms ?? 0) + ' ms' : 'offline'}`;
+      document.getElementById('dot-ai').className = 'dot ' + (status.ollama_available ? 'ok' : 'warn');
+      document.getElementById('txt-ai').textContent = `AI: ${status.ollama_available ? status.ollama_model : 'fallback'}`;
+      document.getElementById('tab-reports').textContent = `AI Reports (${reports.length})`;
+      render();
+    }
+
+    function setTab(t) {
+      state.tab = t;
+      document.querySelectorAll('.tab').forEach((el) => el.setAttribute('aria-selected', el.id === 'tab-' + t ? 'true' : 'false'));
+      render();
+    }
+
+    function setFilter(nodeId) {
+      state.nodeFilter = nodeId || '';
+      state.zoom = null;
+      refresh();
+    }
+
+    async function inspectWindow(nodeId, startStep, endStep, switchTab = false) {
+      const res = await fetch(`/api/v1/network/window?node_id=${encodeURIComponent(nodeId)}&start_step=${startStep}&end_step=${endStep}`);
+      state.zoom = await res.json();
+      if (switchTab) setTab('network'); else render();
+    }
+
+    async function uploadFile(kind, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      showBanner(`Uploading ${file.name}…`);
+      try {
+        const fd = new FormData(); fd.append('file', file);
+        const res = await fetch(`/api/v1/upload/${kind}`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        showBanner(`Ingested ${file.name} (${data.rows ?? data.ingested_rows ?? 0} rows).`);
+        await refresh();
+      } catch (e) { showBanner(e.message, true); } finally { input.value = ''; }
+    }
+
+    async function runRca(nodeId) {
+      state.busy = true; render();
+      showBanner('Running C99 analysis and AI root cause investigation…');
+      try {
+        const res = await fetch('/api/v1/calls/investigate', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ollama: true }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'RCA failed');
+        showBanner(`Investigation Report #${data.id} saved (${data.ai_provider}).`);
+        state.busy = false; await refresh(); setTab('reports');
+      } catch (e) { state.busy = false; showBanner(e.message, true); render(); }
+    }
+
+    async function runNetReport(nodeId) {
+      state.busy = true; render();
+      showBanner('Analyzing network counters and generating AI report…');
+      try {
+        const res = await fetch('/api/v1/network/report', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ollama: true }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Report generation failed');
+        showBanner(`Network Report #${data.id} saved (${data.ai_provider}).`);
+        state.busy = false; await refresh(); setTab('reports');
+      } catch (e) { state.busy = false; showBanner(e.message, true); render(); }
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).then(() => showBanner('Report markdown copied to clipboard.')).catch(() => {});
+    }
+
+    function kpiCard(label, value, sub) {
+      return `<div class="tile"><div class="kpi-label">${esc(label)}</div><div class="kpi-value mono">${esc(value)}</div><div class="kpi-sub">${esc(sub)}</div></div>`;
+    }
+
+    function lineChart(title, points, labelKey, valKey, highlightRange = null) {
+      const clean = points.filter((p) => p[valKey] !== undefined && p[valKey] !== null);
+      if (!clean.length) return `<div class="tile"><div class="tile-head"><h3 class="tile-title">${esc(title)}</h3></div><p class="kpi-sub">No points for current filter.</p></div>`;
+      const vals = clean.map((p) => Number(p[valKey]) || 0);
+      const max = Math.max(...vals, 1), min = Math.min(...vals, 0), span = Math.max(max - min, 1);
+      const w = 540, h = 140, pad = 26, pw = w - pad * 2, ph = 92;
+      const xy = clean.map((p, i) => [pad + (i / Math.max(clean.length - 1, 1)) * pw, 112 - ((Number(p[valKey]) - min) / span) * ph]);
+      const path = xy.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ');
+      let shade = '';
+      if (highlightRange) {
+        const idx0 = clean.findIndex((p) => p.step >= highlightRange[0]);
+        const idx1 = clean.findLastIndex((p) => p.step <= highlightRange[1]);
+        if (idx0 >= 0 && idx1 >= idx0) {
+          const x0 = xy[idx0][0], x1 = Math.max(xy[idx1][0], x0 + 4);
+          shade = `<rect x="${x0}" y="18" width="${x1 - x0}" height="94" fill="#da1e28" opacity="0.16" />`;
+        }
+      }
+      return `
+        <div class="tile">
+          <div class="tile-head"><h3 class="tile-title">${esc(title)}</h3><span class="kpi-sub mono">${min.toFixed(0)}..${max.toFixed(0)}</span></div>
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;">
+            <line x1="${pad}" y1="20" x2="${w - pad}" y2="20" stroke="#e0e0e0" />
+            <line x1="${pad}" y1="112" x2="${w - pad}" y2="112" stroke="#8d8d8d" />
+            ${shade}
+            <path d="${path}" fill="none" stroke="#0f62fe" stroke-width="2" />
+            <text x="${pad}" y="132" font-size="10" fill="#525252" class="mono">${esc(String(clean[0][labelKey]).slice(0, 16))}</text>
+            <text x="${w - pad - 80}" y="132" font-size="10" fill="#525252" class="mono">${esc(String(clean[clean.length - 1][labelKey]).slice(0, 16))}</text>
+          </svg>
+        </div>`;
+    }
+
+    function filterChip() {
+      if (!state.nodeFilter) return '';
+      return `<span class="tag tag-info" style="margin-left:8px;">Filter: ${esc(state.nodeFilter)}</span>
+              <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="setFilter('')">Clear</button>`;
+    }
+
+    function render() {
+      const view = document.getElementById('view');
+      const { status, calls, network, reports, busy, zoom } = state;
+      if (!status) return;
+
+      if (state.tab === 'overview') {
+        const ck = calls?.kpis || {}, tr = calls?.triage || {};
+        const fams = network?.kpi_families || [];
+        const coInc = network?.co_incidents || [];
+        const downNodes = (network?.sessions_health || []).filter((s) => s.status === 'DOWN');
+        const topFinding = (calls?.findings || [])[0];
+        view.innerHTML = `
+          <div class="page-head">
+            <div><h1 class="page-title">NOC Operations Overview ${filterChip()}</h1><p class="page-sub">Prioritized operator queue across VoIP SBC calls and network KPI counters.</p></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">${busy ? 'Running…' : 'Run Call RCA'}</button>
+              <button class="btn btn-secondary" ${busy ? 'disabled' : ''} onclick="runNetReport()">Generate Network Report</button>
+            </div>
+          </div>
+          <div class="grid-4">
+            ${kpiCard('Routing / Signaling Errors', tr.routing_signaling_errors ?? 0, `True ASR ${ck.success_rate ?? 0}% (vs raw ${ck.raw_answered_rate ?? 0}%)`)}
+            ${kpiCard('Media-Degraded Calls', tr.media_degraded_answered ?? 0, `Clean MOS ${ck.avg_mos ?? 0} · ${ck.total_rtp_lost ?? 0} RTP lost`)}
+            ${kpiCard('Operator Nodes Down', downNodes.length, downNodes.map((d) => d.node_id).join(', ') || 'All session nodes online')}
+            ${kpiCard('Multi-Node Outages', coInc.length, `${reports.length} saved AI reports`)}
+          </div>
+          <section class="tile" style="border-left:3px solid var(--red-60);">
+            <div class="tile-head"><h2 class="tile-title">Needs Attention Now (Operator Action Queue)</h2></div>
+            ${topFinding ? `
+              <div class="action-row">
+                <div><strong>1. VoIP SBC Routing/Termination: ${esc(topFinding.node_id)} (${esc(topFinding.top_code)})</strong><div class="kpi-sub">${esc(topFinding.probable_cause)}</div></div>
+                <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runRca('${esc(topFinding.node_id)}')">Investigate SBC</button>
+              </div>` : ''}
+            ${downNodes.length ? `
+              <div class="action-row">
+                <div><strong>2. Session Collector Flatline: ${esc(downNodes.map((d) => d.node_id).join(', '))} at 0.0</strong><div class="kpi-sub">Node(s) remained at zero through end of telemetry window.</div></div>
+                <button class="btn btn-secondary btn-sm" onclick="inspectWindow('${esc(downNodes[0].node_id)}', 2550, 2700, true)">Zoom Incident</button>
+              </div>` : ''}
+            ${coInc[0] ? `
+              <div class="action-row">
+                <div><strong>3. Simultaneous ${esc(coInc[0].kpi_name)} Disruption (steps ${coInc[0].start_step}–${coInc[0].end_step})</strong><div class="kpi-sub mono">${coInc[0].nodes.length} nodes impacted together: ${esc(coInc[0].nodes.join(', '))}</div></div>
+                <button class="btn btn-secondary btn-sm" onclick="inspectWindow('${esc(coInc[0].nodes[0])}', ${coInc[0].start_step}, ${coInc[0].end_step}, true)">Inspect Co-Incident</button>
+              </div>` : ''}
+          </section>
+          <div class="grid-2">
+            <section class="tile">
+              <div class="tile-head"><h2 class="tile-title">Operator KPI Families</h2><button class="btn btn-secondary btn-sm" onclick="setTab('network')">Open Telemetry</button></div>
+              <table>
+                <thead><tr><th>KPI Family</th><th>Nodes</th><th>Median</th><th>Min–Max</th></tr></thead>
+                <tbody class="mono">${fams.map((f) => `<tr><td><strong>${esc(f.kpi_name)}</strong></td><td>${f.nodes}</td><td>${f.median}</td><td>${f.min}–${f.max}</td></tr>`).join('')}</tbody>
+              </table>
+            </section>
+            <section class="tile">
+              <div class="tile-head"><h2 class="tile-title">Top SBC Sites by Problem Rate</h2><button class="btn btn-secondary btn-sm" onclick="setTab('calls')">Open Call Triage</button></div>
+              <table>
+                <thead><tr><th>SBC Site</th><th>Calls</th><th>Problem %</th><th>Avg PDD</th><th>Primary Code</th></tr></thead>
+                <tbody class="mono">${(calls?.nodes || []).map((n) => `<tr class="clickable" onclick="setFilter('${esc(n.node_id)}');setTab('calls')"><td><strong>${esc(n.node_id)}</strong></td><td>${n.total_calls}</td><td>${n.problem_rate}%</td><td>${n.avg_pdd_ms} ms</td><td>${esc(n.top_code)}</td></tr>`).join('')}</tbody>
+              </table>
+            </section>
+          </div>`;
+      } else if (state.tab === 'calls') {
+        const ck = calls?.kpis || {}, tr = calls?.triage || {}, eda = calls?.eda_diff || {};
+        const q = state.callSearch.trim().toLowerCase();
+        const routes = (calls.routes || []).filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
+        const worst = (calls.worst_calls || []).filter((w) => !q || JSON.stringify(w).toLowerCase().includes(q));
+        view.innerHTML = `
+          <div class="page-head">
+            <div><h1 class="page-title">Call Log Triage & EDA Impact ${filterChip()}</h1><p class="page-sub mono">${esc(calls.source_file || '')} · C99 analyzed in ${calls.c_elapsed_ms ?? 0} ms</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="input" placeholder="Filter routes/calls (e.g. 404, eu-trunk)" value="${esc(state.callSearch)}" oninput="state.callSearch=this.value;render()" />
+              <a class="btn btn-secondary" href="/api/v1/calls/export-problems${state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : ''}">Export Problem CDRs .csv</a>
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">${busy ? 'Investigating…' : 'Run AI Root Cause Analysis'}</button>
+            </div>
+          </div>
+          <div class="grid-4">
+            ${kpiCard('1. Routing & Signaling', tr.routing_signaling_errors ?? 0, 'SIP 404/487/500 & Q.850')}
+            ${kpiCard('2. Media Degraded (Answered)', tr.media_degraded_answered ?? 0, `Clean MOS ${eda.clean_mos_mean ?? ck.avg_mos ?? 0} · R-Factor ${eda.clean_r_factor_mean ?? ck.avg_r_factor ?? 0}`)}
+            ${kpiCard('3. Busy / Unanswered', tr.subscriber_unanswered_busy ?? 0, 'Normal caller/callee outcome')}
+            ${kpiCard('PDD (Median / P95)', `${eda.p50_pdd_ms ?? 0} / ${eda.p95_pdd_ms ?? 0} ms`, `P95 RTP Lost: ${eda.p95_rtp_lost ?? 0} pkts`)}
+          </div>
+          ${eda.raw_columns ? `
+          <section class="tile" style="border-left:3px solid var(--blue-60);">
+            <div class="tile-head"><h2 class="tile-title">EDA Cleaning Impact (Raw CSV → Clean Schema)</h2><span class="tag tag-info mono">${eda.raw_columns} raw cols → ${eda.clean_columns} clean cols</span></div>
+            <div class="grid-4" style="margin-bottom:0;">
+              <div class="strip-cell"><div class="kpi-label">Disposition Conflicts Fixed</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.disposition_conflicts_resolved}</div><div class="kpi-sub mono">ASR ${eda.raw_disposition_asr_pct}% → ${eda.true_protocol_asr_pct}%</div></div>
+              <div class="strip-cell"><div class="kpi-label">Sentinel 0 MOS Excluded</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.sentinel_zero_mos_excluded}</div><div class="kpi-sub mono">MOS ${eda.raw_mos_with_zeros} → ${eda.clean_mos_mean}</div></div>
+              <div class="strip-cell"><div class="kpi-label">Missing Time Padded</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.time_missing_rows}</div><div class="kpi-sub mono">Excluded from hourly spikes</div></div>
+              <div class="strip-cell"><div class="kpi-label">Unmapped Orig Trunks</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.notg_unmapped_rows}</div><div class="kpi-sub mono">NoTG → UNMAPPED</div></div>
+            </div>
+          </section>` : ''}
+          <section class="tile">
+            <div class="tile-head"><h2 class="tile-title">SBC-to-Trunk Route Matrix (Click Ingress SBC to Filter)</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ingress SBC</th><th>Egress SBC</th><th>Orig Trunk</th><th>Term Trunk</th><th>Calls</th><th>Routing Fail %</th><th>Median PDD</th><th>Clean MOS</th><th>RTP Lost</th></tr></thead>
+                <tbody class="mono">
+                  ${routes.map((r) => `
+                    <tr class="clickable" onclick="setFilter('${esc(r['Ingress-SBC'])}')">
+                      <td><strong>${esc(r['Ingress-SBC'])}</strong></td><td>${esc(r['Egress-SBC'])}</td>
+                      <td>${esc(r.orig_trunk)}</td><td>${esc(r.term_trunk)}</td>
+                      <td>${r.calls}</td><td>${r.routing_fail_pct}%</td><td>${r.p50_pdd_ms} ms</td><td>${r.avg_mos}</td><td>${r.rtp_lost}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <div class="grid-2">
+            <section class="tile">
+              <div class="tile-head"><h2 class="tile-title">Worst CDR Calls (RTP Loss / PDD)</h2></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Call ID</th><th>SBC Path</th><th>SIP / Q850</th><th>PDD</th><th>MOS</th><th>RTP Lost</th></tr></thead>
+                  <tbody class="mono">
+                    ${worst.map((w) => `
+                      <tr>
+                        <td>${esc(w.Record_Id)}</td><td>${esc(w['Ingress-SBC'])} → ${esc(w['Egress-SBC'])}</td>
+                        <td>${w.sip} / ${w.q850}</td><td>${w.pdd} ms</td><td>${w.mos ?? '-'}</td><td><strong>${Math.round(w.rtp_lost)}</strong></td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="tile">
+              <div class="tile-head"><h2 class="tile-title">Skew-Safe ML Outliers (log1p + Robust IQR)</h2></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Call ID</th><th>SBC</th><th>Trunk</th><th>PDD</th><th>RTP Lost</th><th>Score</th></tr></thead>
+                  <tbody class="mono">
+                    ${(calls.ml_outliers || []).map((m) => `
+                      <tr>
+                        <td>${esc(m.call_id)}</td><td>${esc(m.sbc)}</td><td>${esc(m.trunk)}</td>
+                        <td>${m.pdd_ms} ms</td><td>${m.rtp_lost}</td><td>${m.ml_score}</td>
+                      </tr>`).join('') || '<tr><td colspan="6">None</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>`;
+      } else if (state.tab === 'network') {
+        const sess = network?.sessions_health || [];
+        const coInc = network?.co_incidents || [];
+        const anoms = network?.anomalies || [];
+        const trends = network?.trends || [];
+        const activeKpis = network?.kpis?.kpi_types || [];
+        const primaryKpi = activeKpis.includes('internet') ? 'internet' : (activeKpis[0] || 'sessions');
+        const secondaryKpi = activeKpis.includes('downstream') ? 'downstream' : (activeKpis[1] || primaryKpi);
+        view.innerHTML = `
+          <div class="page-head">
+            <div><h1 class="page-title">Network Operator Telemetry ${filterChip()}</h1><p class="page-sub mono">Separated by KPI family · Click any anomaly row to zoom ±50 intervals</p></div>
+            <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runNetReport()">${busy ? 'Generating…' : 'Generate AI Network Report'}</button>
+          </div>
+          <div class="grid-2">
+            ${lineChart(`${primaryKpi.toUpperCase()} Wave (6h Avg${state.nodeFilter ? ' · ' + state.nodeFilter : ''})`, trends.slice(-48), 'timestamp', primaryKpi)}
+            ${lineChart(`${secondaryKpi.toUpperCase()} Wave (6h Avg${state.nodeFilter ? ' · ' + state.nodeFilter : ''})`, trends.slice(-48), 'timestamp', secondaryKpi)}
+          </div>
+          ${sess.length ? `
+          <section class="tile">
+            <div class="tile-head"><h2 class="tile-title">Sessions Nodes Health Strip (r2–r11 · Click node to filter)</h2></div>
+            <div class="strip mono">
+              ${sess.map((s) => `
+                <div class="strip-cell ${s.status === 'DOWN' ? 'down' : (s.status === 'DEGRADED' ? 'deg' : 'ok')}" style="cursor:pointer;" onclick="setFilter('${esc(s.node_id)}')">
+                  <div style="display:flex;justify-content:space-between;font-weight:600;"><span>${esc(s.node_id)}</span><span>${s.latest_val}</span></div>
+                  <div style="font-size:11px;color:#525252;">zeros: ${s.zero_steps}</div>
+                </div>`).join('')}
+            </div>
+          </section>` : ''}
+          ${zoom ? `
+          <section class="tile" style="border-left:3px solid var(--blue-60);">
+            <div class="tile-head">
+              <h2 class="tile-title">Zoomed Incident Window: ${esc(zoom.node_id)} (steps ${zoom.start_step}–${zoom.end_step})</h2>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runNetReport('${esc(zoom.node_id)}')">Investigate ${esc(zoom.node_id)}</button>
+                <button class="btn btn-secondary btn-sm" onclick="state.zoom=null;render()">Close Zoom</button>
+              </div>
+            </div>
+            ${lineChart(`${zoom.node_id} ±50 Steps (Red = Anomaly Window)`, zoom.points, 'step', 'value', [zoom.start_step, zoom.end_step])}
+          </section>` : ''}
+          <div class="grid-2">
+            <section class="tile">
+              <div class="tile-head"><h2 class="tile-title">Co-Incident Multi-Node Events</h2></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>KPI</th><th>Steps</th><th>Affected Nodes</th><th>Type</th></tr></thead>
+                  <tbody class="mono">
+                    ${coInc.slice(0, 10).map((c) => `
+                      <tr class="clickable" onclick="inspectWindow('${esc(c.nodes[0])}', ${c.start_step}, ${c.end_step})">
+                        <td>${esc(c.kpi_name)}</td><td>${c.start_step}–${c.end_step}</td>
+                        <td>${esc(c.nodes.join(', '))}</td><td>${c.has_blackout ? sevTag('CRITICAL') : sevTag('HIGH')}</td>
+                      </tr>`).join('') || '<tr><td colspan="4">None</td></tr>'}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="tile">
+              <div class="tile-head"><h2 class="tile-title">Anomaly Windows (Click Row to Zoom)</h2></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Node</th><th>KPI</th><th>Steps</th><th>|z|</th><th>Range</th></tr></thead>
+                  <tbody class="mono">
+                    ${anoms.slice(0, 12).map((a) => `
+                      <tr class="clickable" onclick="inspectWindow('${esc(a.node_id)}', ${a.start_step}, ${a.end_step})">
+                        <td><strong>${esc(a.node_id)}</strong></td><td>${esc(a.kpi_name)}</td>
+                        <td>${a.start_step}–${a.end_step}</td><td>${a.peak_z}</td><td>${a.min_val}–${a.max_val}</td>
+                      </tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>`;
+      } else {
+        const rq = state.reportSearch.trim().toLowerCase();
+        const filtered = reports.filter((r) => !rq || (r.title + ' ' + r.markdown).toLowerCase().includes(rq));
+        view.innerHTML = `
+          <div class="page-head">
+            <div><h1 class="page-title">AI Investigations & Reports</h1><p class="page-sub">Search, copy, or export saved root cause analyses and network reports.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input class="input" placeholder="Search reports…" value="${esc(state.reportSearch)}" oninput="state.reportSearch=this.value;render()" />
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">New Call RCA</button>
+              <button class="btn btn-secondary" ${busy ? 'disabled' : ''} onclick="runNetReport()">New Network Report</button>
+            </div>
+          </div>
+          ${filtered.length ? filtered.map((r, idx) => `
+            <article class="tile">
+              <div class="tile-head">
+                <div><h2 class="tile-title">${esc(r.title)}</h2><p class="kpi-sub mono" style="margin:2px 0 0;">#${r.id} · ${esc(r.ai_provider)} · ${new Date(r.created_at).toLocaleString()}</p></div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${sevTag(r.severity)}
+                  <button class="btn btn-secondary btn-sm" onclick="copyText(state.reports.find(x=>x.id===${r.id}).markdown)">Copy</button>
+                  <a class="btn btn-secondary btn-sm mono" href="/api/v1/reports/${r.id}/download?format=md">Export .md</a>
+                  <a class="btn btn-secondary btn-sm mono" href="/api/v1/reports/${r.id}/download?format=json">Export .json</a>
+                </div>
+              </div>
+              <pre class="report-body mono">${esc(r.markdown)}</pre>
+            </article>`).join('') : '<div class="tile"><p class="kpi-sub">No matching reports yet. Click "New Call RCA" or "New Network Report".</p></div>'}
+        `;
+      }
+    }
+
+    refresh().catch((e) => showBanner(e.message || 'Failed to connect to backend.', true));
+  </script>
+</body>
+</html>

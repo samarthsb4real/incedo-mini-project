@@ -1,53 +1,51 @@
-# TelecomOps AI — Data Schemas & KPI Definitions
+# TelecomOps AI — Public Dataset Schemas & KPI Definitions
 
-## 1. Module A: Call Detail Records (CDR) Schema
+## 1. Module A: VoIP SBC Call Detail Records (CDR)
 
-File formats supported: **CSV** and **JSON** (array of objects or JSON Lines).
+**Public Dataset:** [mpruna/CDR-Based-Telecom-Service-Assement](https://github.com/mpruna/CDR-Based-Telecom-Service-Assement) (`data/public/voip_cdr_public.csv`, 5,000 real VoIP SBC rows).
 
-| Column | Type | Required | Constraints / Allowed Values | Description |
-|---|---|---|---|---|
-| `call_id` | string | Yes | Unique non-empty identifier (e.g., `CDR-20261203-000001`) | Unique call session identifier |
-| `timestamp` | ISO-8601 datetime | Yes | UTC timestamp (`YYYY-MM-DDTHH:MM:SSZ`) | Call initiation timestamp |
-| `source` | string | Yes | E.164 / MSISDN or SIP URI (e.g., `+919820100123`) | Originating subscriber/trunk |
-| `destination` | string | Yes | E.164 / MSISDN or SIP URI | Terminating subscriber/trunk |
-| `cell_tower_id` | string | Yes | Non-empty tower ID (e.g., `TOWER-MUM-04`) | Serving RAN cell tower / eNodeB / gNodeB |
-| `call_duration` | float (seconds) | Yes | `>= 0.0` (0 for failed setup) | Active media duration in seconds |
-| `call_status` | string (enum) | Yes | `COMPLETED`, `DROPPED`, `FAILED`, `BUSY`, `NO_ANSWER` | Final disposition of the call |
-| `failure_code` | string | Conditional | `NONE` (if `COMPLETED`), else e.g. `SIP_503`, `SIP_408`, `ERR_RTP_TIMEOUT`, `ERR_HANDOVER_FAIL`, `ERR_CONGESTION`, `ERR_AUTH_FAIL` | Normalized protocol/RAN failure code |
+Both **raw VoIP SBC CDR CSVs** and **normalized CDR CSV/JSON** files are supported.
+
+| Raw VoIP SBC Column | Normalized Field | Description |
+|---|---|---|
+| `Record_Id` | `call_id` | Unique call session record identifier |
+| `Date` + `Time` | `timestamp` | UTC ISO-8601 session timestamp |
+| `Ingress-SBC` | `cell_tower_id` | Ingress Session Border Controller site (`Lon-Site`, `Fran-Site`, `Mia-Site`, `WaDC-Site`) |
+| `Egress-SBC` | `egress_node` | Egress SBC site |
+| `Originating-Trunk-Group` | `source` | Originating SIP trunk (`eu-trunk`, `es-trunk`, `TG0`..`TG6`) |
+| `Terminating-Trunk-Group` | `destination` | Terminating SIP trunk |
+| `PostDialDelay` | `post_dial_delay_ms` | Call setup post-dial delay in milliseconds |
+| `Sip-Status` | `sip_status` | SIP response code (`200`, `404`, `480`, `484`, `486`, `487`, `500`, `0`) |
+| `Disconnect-Cause` | `disconnect_cause` | ITU-T Q.850 disconnect cause (`1`, `3`, `16`, `17`, `18`, `19`, `20`, `21`, `28`, `31`, `102`, `127`) |
+| `Session-Disposition` | `call_status` | Mapped disposition (`COMPLETED`, `DROPPED`, `FAILED`, `BUSY`, `NO_ANSWER`) |
+| `Calling/Called-RTP-Packets-Lost` | `rtp_packets_lost` | Sum of lost RTP media packets |
+| `Calling/Called-RTP-Avg-Jitter` | `rtp_jitter_ms` | Peak average RTP jitter (ms) |
+| `Calling/Called-MOS` | `mos_score` | Mean Opinion Score scaled 0.0–4.4 |
+| `Calling/Called-R-Factor` | `r_factor` | Voice quality R-Factor |
 
 ### Module A Core KPIs
-- **Total Calls**: Count of valid normalized CDR records.
-- **Call Success Rate (ASR - Answer-Seizure Ratio)**: `COMPLETED / Total Calls * 100%`.
-- **Call Drop Rate (CDR Drop %)**: `DROPPED / (COMPLETED + DROPPED) * 100%`.
-- **Call Setup Failure Rate**: `FAILED / Total Calls * 100%`.
-- **Average Call Duration (ACD)**: Mean `call_duration` across `COMPLETED` (and optionally `DROPPED`) calls.
-- **Error Correlation Score**: Pearson/co-occurrence correlation between CDR failure bursts and co-temporal cell tower metric degradations.
+- **Answered / Success Rate (ASR)**, **Setup Failure Rate**, **Drop Rate**, **Mean & P95 Post-Dial Delay (ms)**
+- **Media Degraded Rate**: % of calls with `MOS < 3.6`, `RTP Packets Lost >= 10`, or `Jitter >= 8 ms`
+- **SIP & Q.850 Cause Breakdown** and **Trunk-Pair Failure Rates**
 
 ---
 
-## 2. Module B: Network Counters & Metrics Schema
+## 2. Module B: Network Operator KPIs Time Series
 
-File formats supported: **CSV** and **JSON** (array of objects or JSON Lines).
+**Public Dataset:** [Network Operator KPIs Time Series Dataset (Zenodo 8147768)](https://zenodo.org/records/8147768) (`data/public/network_operator_kpis.csv`, 150,332 rows across 14 operator nodes `r1`–`r14` at 5-minute intervals, with documented ground-truth incidents in `data/public/network_operator_incidents.json`).
 
-| Column | Type | Required | Constraints / Unit | Description |
-|---|---|---|---|---|
-| `timestamp` | ISO-8601 datetime | Yes | UTC timestamp (`YYYY-MM-DDTHH:MM:SSZ`) | Counter sampling interval timestamp (e.g., 5-min bucket) |
-| `cell_tower_id` | string | Yes | Non-empty tower ID (e.g., `TOWER-MUM-04`) | Cell tower / RAN node identifier |
-| `cpu_utilization` | float | Yes | `0.0 - 100.0` (%) | Baseband/DU CPU load percentage |
-| `memory_utilization` | float | Yes | `0.0 - 100.0` (%) | Node memory utilization percentage |
-| `network_throughput` | float | Yes | `>= 0.0` (Mbps) | Aggregate backhaul/radio throughput |
-| `latency` | float | Yes | `>= 0.0` (ms) | Mean user-plane / S1-U round-trip latency |
-| `packet_loss` | float | Yes | `0.0 - 100.0` (%) | Backhaul / RAN packet loss percentage |
-| `call_drop_rate` | float | Yes | `0.0 - 100.0` (%) | Counter-reported radio link failure / drop rate |
-| `network_availability` | float | Yes | `0.0 - 100.0` (%) | Cell operational availability in interval |
+| Column | Type | Description |
+|---|---|---|
+| `timestamp` | ISO-8601 UTC datetime | 5-minute measurement timestamp |
+| `step_index` | integer | Sequential 5-minute interval index (`0..10737`) |
+| `node_id` | string | Operator measurement node (`r1`–`r14`) |
+| `kpi_name` | string | KPI category (`internet`, `sessions`, `vpn`, `downstream`) |
+| `kpi_value` | float | Scaled operator counter value (`0–1000`) |
 
-### Module B Thresholds & Anomaly Criteria
-| Metric | Warning Threshold | Critical Threshold | Anomaly Methods |
-|---|---|---|---|
-| `cpu_utilization` | `> 80%` | `> 92%` | Threshold + Z-score (`|z| >= 2.8`) + IsolationForest |
-| `memory_utilization` | `> 82%` | `> 92%` | Threshold + Rolling trend slope |
-| `latency` | `> 45 ms` | `> 85 ms` | Threshold + MAD/Z-score spike |
-| `packet_loss` | `> 1.5%` | `> 4.0%` | Threshold + Sudden delta |
-| `call_drop_rate` | `> 2.5%` | `> 6.0%` | Threshold + Cross-correlation with CDRs |
-| `network_availability` | `< 99.0%` | `< 96.5%` | Threshold drop detection |
-| `network_throughput` | `< 80 Mbps` (under load) | `< 35 Mbps` | Sudden drop / congestion correlation |
+*(Wide CSVs containing `timestamp`, `node_id`/`cell_tower_id`, and multiple numeric metric columns are also automatically unpivoted via Polars on ingestion.)*
+
+### Module B Anomaly Methods
+- **Rolling MAD Z-Score & Interval-Delta Spike Detection** (contiguous incident windows)
+- **Sustained Level-Shift Detector** (rolling mean shift vs global baseline)
+- **Scikit-learn `IsolationForest`** on `[kpi_value, residual_from_median, delta, rolling_std]`
+- **Cross-Node Pearson Correlation Matrix** across `r1`–`r14`

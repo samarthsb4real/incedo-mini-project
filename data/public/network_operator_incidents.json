@@ -1,0 +1,92 @@
+[
+  {
+    "node_id": "r1",
+    "kpi_name": "internet",
+    "start_step": 4177,
+    "end_step": 4190
+  },
+  {
+    "node_id": "r2",
+    "kpi_name": "sessions",
+    "start_step": 10349,
+    "end_step": 10354
+  },
+  {
+    "node_id": "r3",
+    "kpi_name": "sessions",
+    "start_step": 9379,
+    "end_step": 9383
+  },
+  {
+    "node_id": "r4",
+    "kpi_name": "sessions",
+    "start_step": 10373,
+    "end_step": 10377
+  },
+  {
+    "node_id": "r5",
+    "kpi_name": "sessions",
+    "start_step": 10093,
+    "end_step": 10096
+  },
+  {
+    "node_id": "r6",
+    "kpi_name": "sessions",
+    "start_step": 5345,
+    "end_step": 5423
+  },
+  {
+    "node_id": "r7",
+    "kpi_name": "sessions",
+    "start_step": 4741,
+    "end_step": 4791
+  },
+  {
+    "node_id": "r7",
+    "kpi_name": "sessions",
+    "start_step": 10563,
+    "end_step": 10604
+  },
+  {
+    "node_id": "r8",
+    "kpi_name": "sessions",
+    "start_step": 2594,
+    "end_step": -1
+  },
+  {
+    "node_id": "r9",
+    "kpi_name": "sessions",
+    "start_step": 6328,
+    "end_step": 6336
+  },
+  {
+    "node_id": "r10",
+    "kpi_name": "sessions",
+    "start_step": 8928,
+    "end_step": 8940
+  },
+  {
+    "node_id": "r11",
+    "kpi_name": "sessions",
+    "start_step": 9217,
+    "end_step": 9258
+  },
+  {
+    "node_id": "r12",
+    "kpi_name": "vpn",
+    "start_step": 2316,
+    "end_step": 4614
+  },
+  {
+    "node_id": "r13",
+    "kpi_name": "downstream",
+    "start_step": 4547,
+    "end_step": 4564
+  },
+  {
+    "node_id": "r14",
+    "kpi_name": "downstream",
+    "start_step": 4177,
+    "end_step": 4190
+  }
+]

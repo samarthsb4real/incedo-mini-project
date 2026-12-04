@@ -1,1 +1,1 @@
-"""TelecomOps AI backend package."""
+"""TelecomOps AI."""
