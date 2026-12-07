@@ -8,10 +8,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <unistd.h>
 
 #define MAX_NODES 64
 #define MAX_CODES 64
 #define MAX_HOURS 128
+#define MAX_ROUTES 256
 
 typedef struct {
     char name[64];
@@ -22,6 +24,12 @@ typedef struct {
     int is_anomalous;
     char top_code[64];
 } NodeStat;
+
+typedef struct {
+    char ingress[64], egress[64], orig_trunk[64], term_trunk[64];
+    size_t calls, routing_errors, media_degraded, mos_cnt;
+    double sum_pdd, sum_mos, sum_rtp_lost;
+} RouteStat;
 
 typedef struct {
     char code[64];
@@ -129,6 +137,23 @@ static NodeStat *get_node(NodeStat *arr, size_t *cnt, const char *name) {
     return ns;
 }
 
+static RouteStat *get_route(RouteStat *arr, size_t *cnt, const char *ing, const char *egr, const char *otg, const char *ttg) {
+    for (size_t i = 0; i < *cnt; i++) {
+        if (!strcmp(arr[i].ingress, ing) && !strcmp(arr[i].egress, egr) &&
+            !strcmp(arr[i].orig_trunk, otg) && !strcmp(arr[i].term_trunk, ttg)) {
+            return &arr[i];
+        }
+    }
+    if (*cnt >= MAX_ROUTES) return NULL;
+    RouteStat *rs = &arr[(*cnt)++];
+    memset(rs, 0, sizeof(*rs));
+    snprintf(rs->ingress, sizeof(rs->ingress), "%s", ing);
+    snprintf(rs->egress, sizeof(rs->egress), "%s", egr);
+    snprintf(rs->orig_trunk, sizeof(rs->orig_trunk), "%s", otg);
+    snprintf(rs->term_trunk, sizeof(rs->term_trunk), "%s", ttg);
+    return rs;
+}
+
 static void inc_code(CodeStat *arr, size_t *cnt, const char *code) {
     if (!code || !*code || strcmp(code, "NONE") == 0) return;
     for (size_t i = 0; i < *cnt; i++) {
@@ -164,6 +189,11 @@ static int cmp_node_desc(const void *a, const void *b) {
     double sx = x->problem_rate + x->media_degraded_rate;
     double sy = y->problem_rate + y->media_degraded_rate;
     return (sy > sx) - (sy < sx);
+}
+
+static int cmp_route_desc(const void *a, const void *b) {
+    const RouteStat *x = (const RouteStat *)a, *y = (const RouteStat *)b;
+    return (y->calls > x->calls) - (y->calls < x->calls);
 }
 
 static int cmp_code_desc(const void *a, const void *b) {
@@ -208,12 +238,16 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
 
     char *hdr[48];
     int nh = split_csv(line, hdr, 48);
-    int i_node = -1, i_ts = -1, i_date = -1, i_time = -1, i_pdd = -1, i_dc = -1, i_sip = -1;
+    int i_node = -1, i_egr = -1, i_otg = -1, i_ttg = -1;
+    int i_ts = -1, i_date = -1, i_time = -1, i_pdd = -1, i_dc = -1, i_sip = -1;
     int i_disp = -1, i_status = -1, i_code = -1, i_rtp1 = -1, i_rtp2 = -1, i_j1 = -1, i_j2 = -1, i_m1 = -1, i_m2 = -1, i_rf1 = -1, i_rf2 = -1;
 
     for (int i = 0; i < nh; i++) {
         char *c = hdr[i];
         if (!strcmp(c, "Ingress-SBC") || !strcmp(c, "cell_tower_id") || !strcmp(c, "node_id")) i_node = i;
+        else if (!strcmp(c, "Egress-SBC")) i_egr = i;
+        else if (!strcmp(c, "Originating-Trunk-Group") || !strcmp(c, "source")) i_otg = i;
+        else if (!strcmp(c, "Terminating-Trunk-Group") || !strcmp(c, "destination")) i_ttg = i;
         else if (!strcmp(c, "timestamp")) i_ts = i;
         else if (!strcmp(c, "Date")) i_date = i;
         else if (!strcmp(c, "Time")) i_time = i;
@@ -236,14 +270,16 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
     if (i_node < 0 || (i_disp < 0 && i_status < 0)) { fclose(fp); return NULL; }
 
     NodeStat nodes[MAX_NODES];
+    RouteStat routes[MAX_ROUTES];
     CodeStat codes[MAX_CODES];
     CodeStat node_codes[MAX_NODES][16];
     size_t node_code_cnt[MAX_NODES] = {0};
     HourStat hours[MAX_HOURS];
-    size_t n_nodes = 0, n_codes = 0, n_hours = 0;
+    size_t n_nodes = 0, n_routes = 0, n_codes = 0, n_hours = 0;
 
     size_t total = 0, answered = 0, dropped = 0, failed = 0, busy = 0, no_ans = 0, med_deg = 0, mos_cnt = 0;
     size_t rf_cnt = 0, time_missing = 0, raw_disp_answered = 0, conflicts = 0, sentinel_mos_zeros = 0;
+    size_t triage_routing = 0, triage_media_deg = 0, triage_sub_unans = 0, triage_healthy = 0, notg_orig = 0;
     double sum_pdd = 0, sum_mos = 0, sum_rf = 0, sum_rtp = 0, sum_jit = 0;
 
     while (fgets(line, sizeof(line), fp)) {
@@ -254,6 +290,12 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         if (i_node >= nf || !*f[i_node]) continue;
         const char *node = f[i_node];
         if (node_filter && *node_filter && strcmp(node, node_filter) != 0) continue;
+
+        const char *egr = (i_egr >= 0 && i_egr < nf && *f[i_egr]) ? f[i_egr] : node;
+        const char *otg_raw = (i_otg >= 0 && i_otg < nf && *f[i_otg]) ? f[i_otg] : "NoTG";
+        const char *ttg_raw = (i_ttg >= 0 && i_ttg < nf && *f[i_ttg]) ? f[i_ttg] : "NoTG";
+        const char *otg = (!strcmp(otg_raw, "NoTG")) ? (notg_orig++, "UNMAPPED") : otg_raw;
+        const char *ttg = (!strcmp(ttg_raw, "NoTG")) ? "UNMAPPED" : ttg_raw;
 
         char ts[32] = "unknown";
         int has_valid_time = 1;
@@ -271,6 +313,7 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         }
 
         double pdd = (i_pdd >= 0 && i_pdd < nf) ? to_d(f[i_pdd]) : 0.0;
+        if (pdd < 0.0) pdd = 0.0;
         int sip = (i_sip >= 0 && i_sip < nf) ? to_i(f[i_sip]) : 0;
         int q850 = (i_dc >= 0 && i_dc < nf) ? to_i(f[i_dc]) : 0;
         double rtp = ((i_rtp1 >= 0 && i_rtp1 < nf) ? to_d(f[i_rtp1]) : 0.0) +
@@ -325,6 +368,11 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         int deg = ((m > 0.0 && m < 3.6) || rtp >= 10.0 || jit >= 8.0) ? 1 : 0;
         int is_prob = (status == 1 || status == 2);
 
+        if (is_prob) triage_routing++;
+        else if (status == 3 || status == 4) triage_sub_unans++;
+        else if (deg) triage_media_deg++;
+        else triage_healthy++;
+
         total++;
         if (status == 0) answered++;
         else if (status == 1) dropped++;
@@ -352,10 +400,19 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
             ns->sum_rtp_lost += rtp;
             ns->sum_jitter += jit;
             if (m > 0.0) { ns->sum_mos += m; ns->mos_cnt++; }
-            if (is_prob && strcmp(code, "NONE") != 0) {
-                inc_code(node_codes[ni], &node_code_cnt[ni], code);
-            }
+            if (is_prob && strcmp(code, "NONE") != 0) inc_code(node_codes[ni], &node_code_cnt[ni], code);
         }
+
+        RouteStat *rs = get_route(routes, &n_routes, node, egr, otg, ttg);
+        if (rs) {
+            rs->calls++;
+            if (is_prob) rs->routing_errors++;
+            if (status == 0 && deg) rs->media_degraded++;
+            rs->sum_pdd += pdd;
+            rs->sum_rtp_lost += rtp;
+            if (m > 0.0) { rs->sum_mos += m; rs->mos_cnt++; }
+        }
+
         inc_code(codes, &n_codes, code);
         if (has_valid_time) inc_hour(hours, &n_hours, ts, is_prob);
     }
@@ -392,6 +449,7 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
     }
 
     qsort(nodes, n_nodes, sizeof(NodeStat), cmp_node_desc);
+    qsort(routes, n_routes, sizeof(RouteStat), cmp_route_desc);
     qsort(codes, n_codes, sizeof(CodeStat), cmp_code_desc);
     qsort(hours, n_hours, sizeof(HourStat), cmp_hour_asc);
 
@@ -404,20 +462,22 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         "\"success_rate\":%.2f,\"raw_answered_rate\":%.2f,\"drop_rate\":%.2f,\"failure_rate\":%.2f,\"media_degraded_rate\":%.2f,"
         "\"avg_pdd_ms\":%.2f,\"avg_mos\":%.2f,\"raw_mos_with_zeros\":%.2f,\"avg_r_factor\":%.2f,"
         "\"total_rtp_lost\":%.0f,\"avg_jitter_ms\":%.2f,"
-        "\"time_missing_rows\":%zu,\"disposition_conflicts\":%zu,\"sentinel_zero_mos\":%zu},\"nodes\":[",
+        "\"time_missing_rows\":%zu,\"disposition_conflicts\":%zu,\"sentinel_zero_mos\":%zu,\"notg_unmapped_rows\":%zu},"
+        "\"triage\":{\"routing_signaling_errors\":%zu,\"media_degraded_answered\":%zu,\"subscriber_unanswered_busy\":%zu,\"healthy_calls\":%zu},"
+        "\"nodes\":[",
         total, answered, dropped, failed, busy, no_ans, med_deg,
         (answered / dn) * 100.0, (raw_disp_answered / dn) * 100.0,
         est ? ((double)dropped / (double)est) * 100.0 : 0.0,
         (failed / dn) * 100.0, (med_deg / dn) * 100.0,
         sum_pdd / dn, mos_cnt ? (sum_mos / (double)mos_cnt) : 0.0, sum_mos / dn,
         rf_cnt ? (sum_rf / (double)rf_cnt) : 0.0,
-        sum_rtp, sum_jit / dn, time_missing, conflicts, sentinel_mos_zeros
+        sum_rtp, sum_jit / dn, time_missing, conflicts, sentinel_mos_zeros, notg_orig,
+        triage_routing, triage_media_deg, triage_sub_unans, triage_healthy
     );
     for (size_t i = 0; i < n_nodes; i++) {
         NodeStat *ns = &nodes[i];
         double tn = ns->total ? (double)ns->total : 1.0;
-        sb_appendf(&sb,
-            "%s{\"node_id\":", i ? "," : "");
+        sb_appendf(&sb, "%s{\"node_id\":", i ? "," : "");
         sb_append_json_str(&sb, ns->name);
         sb_appendf(&sb,
             ",\"total_calls\":%zu,\"problem_calls\":%zu,\"media_degraded_calls\":%zu,"
@@ -430,6 +490,28 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         );
         sb_append_json_str(&sb, ns->top_code);
         sb_appendf(&sb, "}");
+    }
+    sb_appendf(&sb, "],\"routes\":[");
+    for (size_t i = 0; i < n_routes && i < 12; i++) {
+        RouteStat *rs = &routes[i];
+        double rc = rs->calls ? (double)rs->calls : 1.0;
+        sb_appendf(&sb, "%s{\"Ingress-SBC\":", i ? "," : "");
+        sb_append_json_str(&sb, rs->ingress);
+        sb_appendf(&sb, ",\"Egress-SBC\":");
+        sb_append_json_str(&sb, rs->egress);
+        sb_appendf(&sb, ",\"orig_trunk\":");
+        sb_append_json_str(&sb, rs->orig_trunk);
+        sb_appendf(&sb, ",\"term_trunk\":");
+        sb_append_json_str(&sb, rs->term_trunk);
+        sb_appendf(&sb,
+            ",\"calls\":%zu,\"routing_errors\":%zu,\"media_degraded\":%zu,"
+            "\"routing_fail_pct\":%.1f,\"p50_pdd_ms\":%.1f,\"avg_mos\":%.2f,\"rtp_lost\":%.0f}",
+            rs->calls, rs->routing_errors, rs->media_degraded,
+            ((double)rs->routing_errors / rc) * 100.0,
+            rs->sum_pdd / rc,
+            rs->mos_cnt ? (rs->sum_mos / (double)rs->mos_cnt) : 0.0,
+            rs->sum_rtp_lost
+        );
     }
     sb_appendf(&sb, "],\"failure_codes\":[");
     for (size_t i = 0; i < n_codes && i < 15; i++) {
@@ -463,38 +545,72 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
     return sb.buf;
 }
 
+static void extract_gemini_text(const char *resp, StrBuf *out) {
+    const char *k = strstr(resp, "\"text\":");
+    if (!k) return;
+    k += 7;
+    while (*k && (*k == ' ' || *k == '\n' || *k == '\r' || *k == '\t')) k++;
+    if (*k != '"') return;
+    k++;
+    for (; *k; k++) {
+        if (*k == '\\' && *(k + 1)) {
+            k++;
+            if (*k == 'n') sb_appendf(out, "\n");
+            else if (*k == 't') sb_appendf(out, " ");
+            else sb_appendf(out, "%c", *k);
+        } else if (*k == '"') {
+            break;
+        } else {
+            sb_appendf(out, "%c", *k);
+        }
+    }
+}
+
+static int is_safe_cli_token(const char *s) {
+    if (!s || !*s) return 0;
+    for (; *s; s++) {
+        unsigned char ch = (unsigned char)*s;
+        if (!(isalnum(ch) || ch == '.' || ch == '_' || ch == '-')) return 0;
+    }
+    return 1;
+}
+
 char *calllog_investigate_csv_json(
     const char *csv_path,
     const char *node_filter,
-    const char *ollama_url,
+    const char *gemini_api_key,
     const char *model
 ) {
     char *summary_json = calllog_analyze_csv_json(csv_path, node_filter);
     if (!summary_json) return NULL;
 
+    const char *key = (gemini_api_key && *gemini_api_key) ? gemini_api_key : NULL;
+    const char *mdl = (model && *model) ? model : "gemini-2.5-flash";
     int used_ai = 0;
     StrBuf ai_text = {0};
 
-    if (ollama_url && *ollama_url) {
-        char cmd[1024];
-        const char *mdl = (model && *model) ? model : "llama3.2";
-        char tmp_path[] = "/tmp/calllog_ollama_XXXXXX";
+    if (key && is_safe_cli_token(key) && is_safe_cli_token(mdl)) {
+        char tmp_path[] = "/tmp/calllog_gemini_XXXXXX";
         int fd = mkstemp(tmp_path);
         if (fd >= 0) {
             FILE *tf = fdopen(fd, "w");
             if (tf) {
-                fprintf(tf, "{\"model\":\"%s\",\"stream\":false,\"prompt\":\"Analyze this VoIP CDR JSON summary and state the root causes, affected SBCs, and fixes concisely: ", mdl);
+                fprintf(tf, "{\"contents\":[{\"parts\":[{\"text\":\"Analyze this VoIP CDR JSON summary and state the root causes, affected SBCs/trunks, and fixes concisely: ");
                 for (const char *c = summary_json; *c; c++) {
                     if (*c == '"' || *c == '\\') fprintf(tf, "\\%c", *c);
                     else if (*c >= 32) fputc(*c, tf);
                 }
-                fprintf(tf, "\"}");
+                fprintf(tf, "\"}]}]}");
                 fclose(tf);
 
-                snprintf(cmd, sizeof(cmd),
-                         "curl -sf --max-time 15 -X POST '%s/api/generate' "
-                         "-H 'Content-Type: application/json' --data-binary '@%s' 2>/dev/null",
-                         ollama_url, tmp_path);
+                char cmd[1024];
+                snprintf(
+                    cmd, sizeof(cmd),
+                    "curl -sf --max-time 20 -X POST "
+                    "'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' "
+                    "-H 'Content-Type: application/json' -H 'x-goog-api-key: %s' --data-binary '@%s' 2>/dev/null",
+                    mdl, key, tmp_path
+                );
                 FILE *cp = popen(cmd, "r");
                 if (cp) {
                     char rbuf[4096];
@@ -502,19 +618,8 @@ char *calllog_investigate_csv_json(
                     while (fgets(rbuf, sizeof(rbuf), cp)) sb_appendf(&raw, "%s", rbuf);
                     int status = pclose(cp);
                     if (status == 0 && raw.buf) {
-                        const char *k = strstr(raw.buf, "\"response\":\"");
-                        if (k) {
-                            k += 12;
-                            for (; *k && *k != '"'; k++) {
-                                if (*k == '\\' && *(k + 1)) {
-                                    k++;
-                                    sb_appendf(&ai_text, "%c", *k == 'n' ? '\n' : *k);
-                                } else {
-                                    sb_appendf(&ai_text, "%c", *k);
-                                }
-                            }
-                            if (ai_text.len > 0) used_ai = 1;
-                        }
+                        extract_gemini_text(raw.buf, &ai_text);
+                        if (ai_text.len > 0) used_ai = 1;
                     }
                     free(raw.buf);
                 }
@@ -524,7 +629,8 @@ char *calllog_investigate_csv_json(
     }
 
     StrBuf out = {0};
-    sb_appendf(&out, "{\"used_ai_backend\":%s,\"ai_narrative\":", used_ai ? "true" : "false");
+    sb_appendf(&out, "{\"used_ai_backend\":%s,\"ai_provider\":\"%s\",\"ai_narrative\":",
+               used_ai ? "true" : "false", used_ai ? mdl : "c99-deterministic");
     sb_append_json_str(&out, used_ai && ai_text.buf ? ai_text.buf : "C99 deterministic RCA completed from VoIP SBC telemetry.");
     sb_appendf(&out, ",\"analysis\":");
     sb_append_raw(&out, summary_json, strlen(summary_json));

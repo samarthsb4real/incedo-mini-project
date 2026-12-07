@@ -12,8 +12,22 @@ from pydantic import BaseModel
 from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
-from .ai import ollama_status, run_call_rca, run_network_report
-from .db import PUBLIC_DIR, CallSourceFile, NetworkKpi, Report, SessionLocal, get_db, init_db
+from .agent import (
+    dismiss_agent_action,
+    evaluate_incident_for_agent,
+    execute_agent_action,
+    list_agent_actions,
+    run_devsecops_posture_scan,
+)
+from .ai import (
+    answer_operator_question,
+    gemini_status,
+    run_call_rca,
+    run_combined_digest,
+    run_network_report,
+    set_gemini_config,
+)
+from .db import PUBLIC_DIR, AgentAction, CallSourceFile, NetworkKpi, Report, SessionLocal, get_db, init_db
 from .engine import (
     c_engine_available,
     get_call_analytics,
@@ -21,6 +35,7 @@ from .engine import (
     get_network_window,
     ingest_network_csv,
     register_cdr_file,
+    search_calls,
 )
 
 UPLOAD_DIR = PUBLIC_DIR.parent / "uploads"
@@ -53,7 +68,18 @@ app = FastAPI(title="TelecomOps AI", version="2.0.0", lifespan=lifespan)
 
 class ActionReq(BaseModel):
     node_id: str | None = None
-    use_ollama: bool = True
+    use_ai: bool = True
+
+
+class AskReq(BaseModel):
+    question: str
+    use_ai: bool = True
+
+
+class GeminiConfigReq(BaseModel):
+    api_key: str | None = None
+    model: str | None = None
+    clear_key: bool = False
 
 
 @app.get("/")
@@ -61,20 +87,34 @@ def index():
     return FileResponse(STATIC_INDEX)
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
+
+
 @app.get("/api/v1/status")
 def status(db: Session = Depends(get_db)) -> dict[str, Any]:
-    ollama_ok, ollama_model = ollama_status()
+    g = gemini_status()
     cdr_rows = db.scalar(select(func.sum(CallSourceFile.row_count))) or 0
     net_rows = db.scalar(select(func.count(NetworkKpi.id))) or 0
     rep_count = db.scalar(select(func.count(Report.id))) or 0
+    pending_actions = db.scalar(select(func.count(AgentAction.id)).where(AgentAction.status == "pending_approval")) or 0
     return {
         "c_library_available": c_engine_available(),
-        "ollama_available": ollama_ok,
-        "ollama_model": ollama_model,
+        "gemini_configured": g["configured"],
+        "gemini_model": g["model"],
+        "gemini_masked_key": g["masked_key"],
+        "ai_provider": g["provider"],
         "cdr_rows": int(cdr_rows),
         "network_rows": int(net_rows),
         "report_count": int(rep_count),
+        "pending_agent_actions": int(pending_actions),
     }
+
+
+@app.post("/api/v1/settings/gemini")
+def update_gemini_settings(req: GeminiConfigReq) -> dict[str, Any]:
+    return set_gemini_config(api_key=req.api_key, model=req.model, clear_key=req.clear_key)
 
 
 @app.post("/api/v1/load-public")
@@ -110,10 +150,33 @@ def calls(node_id: str | None = Query(default=None), db: Session = Depends(get_d
     return get_call_analytics(db, node_id)
 
 
+@app.get("/api/v1/calls/search")
+def calls_search(
+    node_id: str | None = Query(default=None),
+    outcome: str | None = Query(default=None),
+    q: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    return search_calls(db, node_id=node_id, outcome=outcome, query=q)
+
+
+@app.post("/api/v1/ask")
+def ask_assistant(req: AskReq, db: Session = Depends(get_db)) -> dict[str, Any]:
+    return answer_operator_question(db, req.question, req.use_ai)
+
+
+@app.post("/api/v1/reports/digest")
+def combined_digest(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
+    rep = run_combined_digest(db, req.use_ai)
+    proposals = evaluate_incident_for_agent(db, rep)
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json), "agent_proposals": proposals}
+
+
 @app.post("/api/v1/calls/investigate")
 def investigate(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    rep = run_call_rca(db, req.node_id, req.use_ollama)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
+    rep = run_call_rca(db, req.node_id, req.use_ai)
+    proposals = evaluate_incident_for_agent(db, rep)
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json), "agent_proposals": proposals}
 
 
 @app.get("/api/v1/network")
@@ -133,8 +196,35 @@ def network_window(
 
 @app.post("/api/v1/network/report")
 def network_report(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    rep = run_network_report(db, req.node_id, req.use_ollama)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
+    rep = run_network_report(db, req.node_id, req.use_ai)
+    proposals = evaluate_incident_for_agent(db, rep)
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json), "agent_proposals": proposals}
+
+
+@app.get("/api/v1/agent/actions")
+def agent_actions(db: Session = Depends(get_db)) -> dict[str, Any]:
+    return {"actions": list_agent_actions(db)}
+
+
+@app.post("/api/v1/agent/scan")
+def agent_scan(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
+    return run_devsecops_posture_scan(db, req.use_ai)
+
+
+@app.post("/api/v1/agent/actions/{action_id}/run")
+def agent_run_action(action_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+    res = execute_agent_action(db, action_id)
+    if not res:
+        raise HTTPException(status_code=404, detail="Agent action not found")
+    return res
+
+
+@app.post("/api/v1/agent/actions/{action_id}/dismiss")
+def agent_dismiss_action(action_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+    res = dismiss_agent_action(db, action_id)
+    if not res:
+        raise HTTPException(status_code=404, detail="Agent action not found")
+    return res
 
 
 @app.get("/api/v1/calls/export-problems")
@@ -178,10 +268,14 @@ def list_reports(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
 
 
 @app.get("/api/v1/reports/{report_id}/download")
-def download_report(report_id: int, format: str = Query(default="md", pattern="^(md|json)$"), db: Session = Depends(get_db)) -> Response:
+def download_report(report_id: int, format: str = Query(default="md", pattern="^(md|json|html)$"), db: Session = Depends(get_db)) -> Response:
     r = db.get(Report, report_id)
     if not r:
         raise HTTPException(status_code=404, detail="Report not found")
     if format == "md":
         return PlainTextResponse(r.markdown, media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="report-{r.id}.md"'})
+    if format == "html":
+        import html
+        body = f"<!doctype html><html><head><meta charset='utf-8'><title>{html.escape(r.title)}</title><style>body{{font-family:sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;line-height:1.6}}pre{{white-space:pre-wrap;background:#f4f4f4;padding:1rem}}</style></head><body><h1>{html.escape(r.title)}</h1><p><strong>Severity:</strong> {html.escape(r.severity)} | <strong>Source:</strong> {html.escape(r.ai_provider)}</p><pre>{html.escape(r.markdown)}</pre></body></html>"
+        return Response(content=body, media_type="text/html", headers={"Content-Disposition": f'attachment; filename="report-{r.id}.html"'})
     return Response(content=r.payload_json, media_type="application/json", headers={"Content-Disposition": f'attachment; filename="report-{r.id}.json"'})

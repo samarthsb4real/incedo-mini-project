@@ -5,16 +5,18 @@
 extern "C" {
 #endif
 
-/* Analyze a CDR CSV (VoIP SBC or normalized schema) and return a heap-allocated JSON report.
- * Pass node_filter = NULL or "" for all nodes. Caller must free with calllog_free_str(). */
+/* Analyze a CDR CSV (VoIP SBC or normalized schema) and return a heap-allocated JSON report
+ * containing KPIs, 3-bucket triage, node stats, route matrix, failure codes, hourly trends,
+ * and deterministic RCA findings. Caller must free with calllog_free_str(). */
 char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter);
 
-/* Analyze CDRs and run auto-investigation (calls local Ollama if ollama_url is non-NULL and reachable,
- * otherwise returns deterministic C RCA findings + narrative). Caller must free with calllog_free_str(). */
+/* Analyze CDRs and run AI-powered investigation using Google Gemini free-tier REST API
+ * (if gemini_api_key or GEMINI_API_KEY env var is present), or deterministic C RCA fallback.
+ * Caller must free with calllog_free_str(). */
 char *calllog_investigate_csv_json(
     const char *csv_path,
     const char *node_filter,
-    const char *ollama_url,
+    const char *gemini_api_key,
     const char *model
 );
 

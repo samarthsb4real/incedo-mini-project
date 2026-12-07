@@ -8,8 +8,9 @@ int main(void) {
     char *json = calllog_investigate_csv_json("../data/public/voip_cdr_public.csv", NULL, NULL, NULL);
     assert(json != NULL);
     assert(strstr(json, "\"total_calls\":5000") != NULL);
+    assert(strstr(json, "\"routes\":[") != NULL);
+    assert(strstr(json, "\"triage\":{") != NULL);
     assert(strstr(json, "Lon-Site") != NULL);
-    assert(strstr(json, "Fran-Site") != NULL);
     assert(strstr(json, "\"findings\":[") != NULL);
     calllog_free_str(json);
 

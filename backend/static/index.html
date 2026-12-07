@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TelecomOps AI — NOC Operations Console</title>
+  <title>TelecomOps AI — Operations Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -21,6 +21,7 @@
       --blue-60: #0f62fe;
       --blue-70: #0043ce;
       --red-60: #da1e28;
+      --green-60: #198038;
       --amber-30: #f1c21b;
     }
 
@@ -31,52 +32,58 @@
       color: var(--ink-primary);
       font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 14px;
-      line-height: 1.45;
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
     :focus-visible { outline: 2px solid var(--blue-60); outline-offset: 2px; }
 
+    /* Shell Header */
     .shell-header { background: var(--bg-shell); color: var(--ink-inverse); border-bottom: 1px solid #393939; }
-    .shell-bar { max-width: 1280px; margin: 0 auto; padding: 0 24px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .shell-bar { max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
-    .brand-prefix { font-weight: 400; color: #c6c6c6; }
-    .shell-meta { display: flex; align-items: center; gap: 16px; font-size: 12px; color: #c6c6c6; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #8d8d8d; }
-    .dot.ok { background: #42be65; }
-    .dot.warn { background: var(--amber-30); }
+    .brand-sub { font-weight: 400; color: #c6c6c6; }
+    .shell-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #c6c6c6; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #42be65; }
+    .dot.muted { background: var(--amber-30); }
 
+    /* Tabs */
     .nav-bar { background: var(--bg-tile); border-bottom: 1px solid var(--border-subtle); }
-    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .nav-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .tabs { display: flex; overflow-x: auto; }
-    .tab { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 12px 16px; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink-secondary); cursor: pointer; white-space: nowrap; }
+    .tab { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 13px 18px; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink-secondary); cursor: pointer; white-space: nowrap; }
     .tab:hover { color: var(--ink-primary); background: var(--bg-canvas); }
     .tab[aria-selected="true"] { color: var(--ink-primary); font-weight: 600; border-bottom-color: var(--blue-60); }
-    .upload-group { display: flex; gap: 8px; padding: 6px 0; align-items: center; }
 
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 500; border: 1px solid transparent; border-radius: 0; cursor: pointer; text-decoration: none; }
+    /* Controls */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 500; border: 1px solid transparent; border-radius: 0; cursor: pointer; text-decoration: none; white-space: nowrap; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--blue-60); color: var(--ink-inverse); }
     .btn-primary:hover:not(:disabled) { background: var(--blue-70); }
     .btn-secondary { background: var(--bg-tile); color: var(--ink-primary); border-color: var(--border-strong); }
     .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-ghost { background: transparent; color: #fff; border-color: #525252; }
+    .btn-ghost:hover { background: #262626; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    .input { border: 1px solid var(--border-strong); padding: 6px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink-primary); border-radius: 0; }
+    .input, .select { border: 1px solid var(--border-strong); padding: 7px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink-primary); border-radius: 0; }
 
-    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    /* Layout */
+    .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
     .page-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
     .page-title { margin: 0; font-size: 22px; font-weight: 400; }
     .page-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-secondary); }
 
-    .banner { background: #edf5ff; border-left: 3px solid var(--blue-60); padding: 10px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .banner { background: #edf5ff; border-left: 3px solid var(--blue-60); padding: 10px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .banner.error { background: #fff1f1; border-left-color: var(--red-60); }
     .banner.hidden { display: none; }
 
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .split-studio { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+
     .tile { background: var(--bg-tile); border: 1px solid var(--border-subtle); padding: 16px; margin-bottom: 16px; }
-    .grid-4 .tile, .grid-2 .tile { margin-bottom: 0; }
+    .grid-4 .tile, .grid-2 .tile, .split-studio .tile { margin-bottom: 0; }
 
     .kpi-label { font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px; }
     .kpi-value { font-size: 26px; font-weight: 400; line-height: 1.2; }
@@ -91,23 +98,43 @@
     .tag-info { background: #d0e2ff; color: #0043ce; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
     thead th { background: #e0e0e0; font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
     tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); }
     tbody tr.clickable { cursor: pointer; }
+    tbody tr.selected { background: #edf5ff; }
     tbody tr:hover { background: var(--bg-canvas); }
 
-    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
-    .strip-cell { border: 1px solid var(--border-subtle); padding: 8px 10px; background: var(--bg-canvas); }
+    .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
+    .strip-cell { border: 1px solid var(--border-subtle); padding: 9px 10px; background: var(--bg-canvas); cursor: pointer; }
     .strip-cell.down { border-left: 3px solid var(--red-60); background: #fff1f1; }
     .strip-cell.deg { border-left: 3px solid var(--amber-30); }
-    .strip-cell.ok { border-left: 3px solid #24a148; }
+    .strip-cell.ok { border-left: 3px solid var(--green-60); }
 
     .action-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--border-subtle); padding: 12px; margin-bottom: 8px; }
     .action-row:last-child { margin-bottom: 0; }
 
-    pre.report-body { background: var(--bg-canvas); border: 1px solid var(--border-subtle); padding: 14px; margin: 12px 0 0; white-space: pre-wrap; font-size: 12px; line-height: 1.55; max-height: 420px; overflow-y: auto; }
+    .ask-box { background: var(--bg-tile); border: 1px solid var(--border-subtle); border-left: 3px solid var(--blue-60); padding: 16px; margin-bottom: 16px; }
+    .ask-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ask-row .input { flex: 1; min-width: 240px; }
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { background: var(--bg-canvas); border: 1px solid var(--border-subtle); padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .chip:hover { background: var(--bg-hover); }
 
+    .rep-item { width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid var(--border-subtle); padding: 12px; cursor: pointer; font-family: inherit; }
+    .rep-item:hover { background: var(--bg-canvas); }
+    .rep-item.active { background: #edf5ff; border-left: 3px solid var(--blue-60); }
+
+    .checklist-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(22, 22, 22, 0.5); display: flex; justify-content: flex-end; z-index: 50; }
+    .modal-backdrop.hidden { display: none; }
+    .drawer { width: min(440px, 100%); background: #fff; height: 100%; padding: 24px; overflow-y: auto; border-left: 1px solid var(--border-subtle); }
+
+    details.audit { margin-top: 16px; background: var(--bg-tile); border: 1px solid var(--border-subtle); padding: 12px 16px; }
+    details.audit summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ink-secondary); }
+
+    @media (max-width: 860px) { .split-studio { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 16px; } }
   </style>
 </head>
@@ -115,28 +142,25 @@
   <header class="shell-header">
     <div class="shell-bar">
       <div class="brand">
-        <span class="brand-prefix">IBM Carbon NOC</span>
         <span>TelecomOps AI</span>
+        <span class="brand-sub">Operations &amp; Incident Console</span>
       </div>
-      <div class="shell-meta mono">
-        <span><span id="dot-c" class="dot"></span><span id="txt-c">C99 Engine</span></span>
-        <span><span id="dot-ai" class="dot"></span><span id="txt-ai">Local AI</span></span>
+      <div class="shell-right">
+        <span><span id="dot-ai" class="dot"></span><span id="txt-ai">Assistant Ready</span></span>
+        <button class="btn btn-ghost btn-sm" onclick="toggleDrawer(true)">Data Sources</button>
       </div>
     </div>
   </header>
 
   <div class="nav-bar">
     <div class="nav-inner">
-      <nav class="tabs" role="tablist" aria-label="Workspace sections">
-        <button class="tab" role="tab" id="tab-overview" aria-selected="true" onclick="setTab('overview')">Overview</button>
-        <button class="tab" role="tab" id="tab-calls" aria-selected="false" onclick="setTab('calls')">Call Log Triage</button>
-        <button class="tab" role="tab" id="tab-network" aria-selected="false" onclick="setTab('network')">Network Telemetry</button>
-        <button class="tab" role="tab" id="tab-reports" aria-selected="false" onclick="setTab('reports')">AI Reports</button>
+      <nav class="tabs" role="tablist" aria-label="Main workspaces">
+        <button class="tab" role="tab" id="tab-overview" aria-selected="true" onclick="setTab('overview')">Command Center</button>
+        <button class="tab" role="tab" id="tab-calls" aria-selected="false" onclick="setTab('calls')">Call Investigator</button>
+        <button class="tab" role="tab" id="tab-network" aria-selected="false" onclick="setTab('network')">Network Health</button>
+        <button class="tab" role="tab" id="tab-reports" aria-selected="false" onclick="setTab('reports')">Report Studio</button>
+        <button class="tab" role="tab" id="tab-devsecops" aria-selected="false" onclick="setTab('devsecops')">DevSecOps Agent</button>
       </nav>
-      <div class="upload-group">
-        <label class="btn btn-secondary btn-sm">Upload CDR CSV <input type="file" accept=".csv" hidden onchange="uploadFile('cdrs', this)" /></label>
-        <label class="btn btn-secondary btn-sm">Upload KPI CSV <input type="file" accept=".csv" hidden onchange="uploadFile('network', this)" /></label>
-      </div>
     </div>
   </div>
 
@@ -148,9 +172,102 @@
     <div id="view"></div>
   </main>
 
+  <!-- Data Sources & System Drawer -->
+  <div id="data-drawer" class="modal-backdrop hidden" onclick="if(event.target===this)toggleDrawer(false)">
+    <aside class="drawer" aria-label="Data Sources and System Diagnostics">
+      <div class="tile-head">
+        <h2 class="tile-title" style="font-size:18px;">Data Sources &amp; Diagnostics</h2>
+        <button class="btn btn-secondary btn-sm" onclick="toggleDrawer(false)">Close</button>
+      </div>
+      <p class="kpi-sub">Upload your own call logs or network metrics, or reload the built-in public datasets.</p>
+
+      <div class="tile" style="margin-top:16px;">
+        <div class="kpi-label">Call Log Dataset (VoIP / CDR)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong class="mono" id="drawer-cdr-count">0 records</strong>
+          <label class="btn btn-secondary btn-sm">Upload Call CSV <input type="file" accept=".csv" hidden onchange="uploadFile('cdrs', this)" /></label>
+        </div>
+      </div>
+
+      <div class="tile">
+        <div class="kpi-label">Network Metrics Dataset</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong class="mono" id="drawer-net-count">0 measurements</strong>
+          <label class="btn btn-secondary btn-sm">Upload Metrics CSV <input type="file" accept=".csv" hidden onchange="uploadFile('network', this)" /></label>
+        </div>
+      </div>
+
+      <div class="tile">
+        <div class="kpi-label">Google Gemini Free Tier (Optional AI Engine)</div>
+        <p class="kpi-sub" style="margin-bottom:10px;">Stored in process memory only for this session — never written to disk or git.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input id="gemini-key-input" type="password" class="input" placeholder="Paste Gemini API key (AIza... or AQ...)" autocomplete="off" />
+          <select id="gemini-model-select" class="select">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended Free Tier)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fastest Free Tier)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
+          </select>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="saveGeminiKey(false)">Save Session Key</button>
+            <button class="btn btn-secondary btn-sm" onclick="saveGeminiKey(true)">Clear Key</button>
+          </div>
+          <div id="drawer-gemini-status" class="kpi-sub"></div>
+        </div>
+      </div>
+
+      <div class="tile">
+        <div class="kpi-label">AI &amp; Processing Engine</div>
+        <div id="drawer-engine-info" style="font-size:13px;">Loading…</div>
+      </div>
+    </aside>
+  </div>
+
   <script>
-    const state = { tab: 'overview', busy: false, nodeFilter: '', callSearch: '', reportSearch: '', status: null, calls: null, network: null, reports: [], zoom: null };
+    const SITE_LABELS = {
+      'Lon-Site': 'London (Lon-Site)',
+      'Fran-Site': 'Frankfurt (Fran-Site)',
+      'Mia-Site': 'Miami (Mia-Site)',
+      'WaDC-Site': 'Washington DC (WaDC-Site)',
+    };
+    const CODE_LABELS = {
+      'SIP_404_NO_ROUTE': 'Unreachable Destination (SIP 404)',
+      'Q850_1_ADDR_ROUTE': 'Unassigned Number / Route Missing (Cause 1)',
+      'Q850_3_ADDR_ROUTE': 'No Route to Destination (Cause 3)',
+      'SIP_487_TERMINATED': 'Caller Hung Up Before Connect (SIP 487)',
+      'Q850_21_REJECTED': 'Call Rejected by Gateway (Cause 21)',
+      'SIP_480_NO_ANSWER': 'No Answer / Unavailable (SIP 480)',
+      'SIP_486_BUSY': 'Line Busy (SIP 486)',
+      'RINGING_UNANSWERED': 'Rang Without Answer',
+      'CALL_ATTEMPT_INCOMPLETE': 'Incomplete Setup Attempt',
+    };
+
+    const siteName = (s) => SITE_LABELS[s] || s;
+    const codeName = (c) => CODE_LABELS[c] || c;
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+    const state = {
+      tab: 'overview',
+      busy: false,
+      nodeFilter: '',
+      outcomeFilter: 'All',
+      callQuery: '',
+      selectedCall: null,
+      inlineRca: null,
+      askText: '',
+      askReply: null,
+      zoom: null,
+      selectedReportId: null,
+      reportQuery: '',
+      reportType: 'combined',
+      reportScope: '',
+      status: null,
+      calls: null,
+      callRows: [],
+      network: null,
+      reports: [],
+      agentActions: [],
+      agentScan: null,
+    };
 
     function showBanner(msg, isError = false) {
       const box = document.getElementById('banner');
@@ -158,27 +275,64 @@
       box.className = 'banner' + (isError ? ' error' : '') + (msg ? '' : ' hidden');
     }
 
-    function sevTag(sev) {
+    function toggleDrawer(open) {
+      document.getElementById('data-drawer').classList.toggle('hidden', !open);
+    }
+
+    function badge(sev) {
       const s = String(sev || '').toUpperCase();
-      if (s === 'CRITICAL' || s === 'DOWN') return `<span class="tag tag-crit">${esc(s)}</span>`;
-      if (s === 'HIGH' || s === 'WARNING' || s === 'DEGRADED') return `<span class="tag tag-high">${esc(s)}</span>`;
-      return `<span class="tag tag-ok">${esc(s || 'HEALTHY')}</span>`;
+      if (s === 'CRITICAL' || s === 'DOWN' || s === 'FAILED') return `<span class="tag tag-crit">${esc(s === 'CRITICAL' ? 'Critical' : s)}</span>`;
+      if (s === 'HIGH' || s === 'WARNING' || s === 'DEGRADED' || s === 'POOR AUDIO') return `<span class="tag tag-high">${esc(s === 'HIGH' ? 'Needs Review' : s)}</span>`;
+      return `<span class="tag tag-ok">${esc(s || 'Healthy')}</span>`;
     }
 
     async function refresh() {
       const q = state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : '';
-      const [status, calls, network, reports] = await Promise.all([
+      const cq = new URLSearchParams();
+      if (state.nodeFilter) cq.set('node_id', state.nodeFilter);
+      if (state.outcomeFilter && state.outcomeFilter !== 'All') cq.set('outcome', state.outcomeFilter);
+      if (state.callQuery.trim()) cq.set('q', state.callQuery.trim());
+
+      const [status, calls, callRows, network, reports, agentData] = await Promise.all([
         fetch('/api/v1/status').then((r) => r.json()),
         fetch('/api/v1/calls' + q).then((r) => r.json()),
+        fetch('/api/v1/calls/search?' + cq.toString()).then((r) => r.json()),
         fetch('/api/v1/network' + q).then((r) => r.json()),
         fetch('/api/v1/reports').then((r) => r.json()),
+        fetch('/api/v1/agent/actions').then((r) => r.json()),
       ]);
-      Object.assign(state, { status, calls, network, reports });
-      document.getElementById('dot-c').className = 'dot ' + (status.c_library_available ? 'ok' : 'warn');
-      document.getElementById('txt-c').textContent = `C99: ${status.c_library_available ? (calls.c_elapsed_ms ?? 0) + ' ms' : 'offline'}`;
-      document.getElementById('dot-ai').className = 'dot ' + (status.ollama_available ? 'ok' : 'warn');
-      document.getElementById('txt-ai').textContent = `AI: ${status.ollama_available ? status.ollama_model : 'fallback'}`;
-      document.getElementById('tab-reports').textContent = `AI Reports (${reports.length})`;
+      Object.assign(state, { status, calls, callRows, network, reports, agentActions: agentData?.actions || [] });
+      if (!state.selectedReportId && reports.length) state.selectedReportId = reports[0].id;
+      if (!state.zoom && network?.co_incidents?.length) {
+        const top = network.co_incidents[0];
+        inspectWindow(top.nodes[0], top.start_step, top.end_step, false, true);
+      }
+
+      document.getElementById('dot-ai').className = 'dot ' + (status.gemini_configured ? '' : 'muted');
+      document.getElementById('txt-ai').textContent = status.gemini_configured ? `Gemini (${status.gemini_model})` : 'Built-in Analyzer';
+      document.getElementById('tab-reports').textContent = `Report Studio (${reports.length})`;
+      document.getElementById('tab-devsecops').textContent = `DevSecOps Agent (${status.pending_agent_actions || 0})`;
+      document.getElementById('drawer-cdr-count').textContent = `${Number(status.cdr_rows || 0).toLocaleString()} calls`;
+      document.getElementById('drawer-net-count').textContent = `${Number(status.network_rows || 0).toLocaleString()} intervals`;
+      document.getElementById('drawer-gemini-status').textContent = status.gemini_configured
+        ? `Active key: ${status.gemini_masked_key} (${status.gemini_model})`
+        : 'No Gemini key configured — using deterministic fallback.';
+      const modelSel = document.getElementById('gemini-model-select');
+      if (modelSel && status.gemini_model) modelSel.value = status.gemini_model;
+      document.getElementById('drawer-engine-info').innerHTML = `
+        <div>Fast Native Analyzer: <strong>${status.c_library_available ? 'Active' : 'Unavailable'}</strong> (${calls.c_elapsed_ms ?? 0} ms)</div>
+        <div>AI Assistant: <strong>${status.gemini_configured ? esc('Gemini / ' + status.gemini_model) : 'Built-in Analytical Engine'}</strong></div>
+      `;
+      render();
+    }
+
+    async function refreshCallLookup() {
+      const cq = new URLSearchParams();
+      if (state.nodeFilter) cq.set('node_id', state.nodeFilter);
+      if (state.outcomeFilter && state.outcomeFilter !== 'All') cq.set('outcome', state.outcomeFilter);
+      if (state.callQuery.trim()) cq.set('q', state.callQuery.trim());
+      state.callRows = await fetch('/api/v1/calls/search?' + cq.toString()).then((r) => r.json());
+      state.selectedCall = state.callRows[0] || null;
       render();
     }
 
@@ -194,104 +348,242 @@
       refresh();
     }
 
-    async function inspectWindow(nodeId, startStep, endStep, switchTab = false) {
+    async function inspectWindow(nodeId, startStep, endStep, switchTab = false, silent = false) {
       const res = await fetch(`/api/v1/network/window?node_id=${encodeURIComponent(nodeId)}&start_step=${startStep}&end_step=${endStep}`);
       state.zoom = await res.json();
-      if (switchTab) setTab('network'); else render();
+      if (switchTab) setTab('network');
+      else if (!silent) render();
     }
 
-    async function uploadFile(kind, input) {
-      const file = input.files?.[0];
-      if (!file) return;
-      showBanner(`Uploading ${file.name}…`);
+    async function askQuestion(preset) {
+      const q = (preset || state.askText || '').trim();
+      if (!q) return;
+      state.askText = q;
+      state.busy = true;
+      render();
       try {
-        const fd = new FormData(); fd.append('file', file);
-        const res = await fetch(`/api/v1/upload/${kind}`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'Upload failed');
-        showBanner(`Ingested ${file.name} (${data.rows ?? data.ingested_rows ?? 0} rows).`);
-        await refresh();
-      } catch (e) { showBanner(e.message, true); } finally { input.value = ''; }
+        const res = await fetch('/api/v1/ask', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q, use_ai: true }),
+        });
+        state.askReply = await res.json();
+      } catch (e) {
+        showBanner(e.message || 'Could not answer question', true);
+      } finally {
+        state.busy = false;
+        render();
+      }
     }
 
-    async function runRca(nodeId) {
+    async function runRca(nodeId, stayInCalls = false) {
       state.busy = true; render();
-      showBanner('Running C99 analysis and AI root cause investigation…');
+      showBanner('Investigating call failures and voice quality patterns…');
       try {
         const res = await fetch('/api/v1/calls/investigate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ollama: true }),
+          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ai: true }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || 'RCA failed');
-        showBanner(`Investigation Report #${data.id} saved (${data.ai_provider}).`);
-        state.busy = false; await refresh(); setTab('reports');
+        if (!res.ok) throw new Error(data.detail || 'Investigation failed');
+        state.inlineRca = data;
+        state.selectedReportId = data.id;
+        showBanner(`Investigation complete — saved as Report #${data.id}.`);
+        state.busy = false;
+        await refresh();
+        if (!stayInCalls) setTab('reports');
       } catch (e) { state.busy = false; showBanner(e.message, true); render(); }
     }
 
     async function runNetReport(nodeId) {
       state.busy = true; render();
-      showBanner('Analyzing network counters and generating AI report…');
+      showBanner('Generating network health and anomaly briefing…');
       try {
         const res = await fetch('/api/v1/network/report', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ollama: true }),
+          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ai: true }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Report generation failed');
-        showBanner(`Network Report #${data.id} saved (${data.ai_provider}).`);
-        state.busy = false; await refresh(); setTab('reports');
+        state.selectedReportId = data.id;
+        showBanner(`Network briefing #${data.id} ready.`);
+        state.busy = false;
+        await refresh();
+        setTab('reports');
       } catch (e) { state.busy = false; showBanner(e.message, true); render(); }
     }
 
+    async function generateStudioReport() {
+      if (state.reportType === 'calls') return runRca(state.reportScope || null, false);
+      if (state.reportType === 'network') return runNetReport(state.reportScope || null);
+      state.busy = true; render();
+      showBanner('Compiling combined executive digest…');
+      try {
+        const res = await fetch('/api/v1/reports/digest', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: null, use_ai: true }),
+        });
+        const data = await res.json();
+        state.selectedReportId = data.id;
+        showBanner(`Executive digest #${data.id} ready.`);
+        state.busy = false;
+        await refresh();
+      } catch (e) { state.busy = false; showBanner(e.message, true); render(); }
+    }
+
+    async function saveGeminiKey(clear = false) {
+      const keyEl = document.getElementById('gemini-key-input');
+      const modelEl = document.getElementById('gemini-model-select');
+      try {
+        const res = await fetch('/api/v1/settings/gemini', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            api_key: clear ? null : (keyEl?.value || null),
+            model: modelEl?.value || 'gemini-2.5-flash',
+            clear_key: clear,
+          }),
+        });
+        const data = await res.json();
+        if (keyEl) keyEl.value = '';
+        showBanner(data.configured ? `Gemini session key active (${data.model}).` : 'Gemini session key cleared; using deterministic fallback.');
+        await refresh();
+      } catch (e) { showBanner(e.message || 'Failed to update Gemini settings', true); }
+    }
+
+    async function runAgentScan() {
+      state.busy = true; render();
+      showBanner('Running autonomous DevSecOps posture & incident scan…');
+      try {
+        const res = await fetch('/api/v1/agent/scan', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ node_id: null, use_ai: true }),
+        });
+        const data = await res.json();
+        state.agentScan = data;
+        showBanner(`DevSecOps posture scan complete (score ${data.posture_score}/100).`);
+        state.busy = false;
+        await refresh();
+      } catch (e) { state.busy = false; showBanner(e.message || 'Scan failed', true); render(); }
+    }
+
+    async function approveAgentAction(id) {
+      state.busy = true; render();
+      try {
+        await fetch(`/api/v1/agent/actions/${id}/run`, { method: 'POST' });
+        showBanner(`Executed dry-run remediation #${id}.`);
+        state.busy = false;
+        await refresh();
+      } catch (e) { state.busy = false; showBanner(e.message || 'Execution failed', true); render(); }
+    }
+
+    async function dismissAgentAction(id) {
+      state.busy = true; render();
+      try {
+        await fetch(`/api/v1/agent/actions/${id}/dismiss`, { method: 'POST' });
+        state.busy = false;
+        await refresh();
+      } catch (e) { state.busy = false; showBanner(e.message || 'Dismiss failed', true); render(); }
+    }
+
+    async function uploadFile(kind, input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      showBanner(`Loading ${file.name}…`);
+      try {
+        const fd = new FormData(); fd.append('file', file);
+        const res = await fetch(`/api/v1/upload/${kind}`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        toggleDrawer(false);
+        showBanner(`Loaded ${file.name} (${(data.rows ?? data.ingested_rows ?? 0).toLocaleString()} records).`);
+        await refresh();
+      } catch (e) { showBanner(e.message, true); } finally { input.value = ''; }
+    }
+
     function copyText(text) {
-      navigator.clipboard?.writeText(text).then(() => showBanner('Report markdown copied to clipboard.')).catch(() => {});
+      navigator.clipboard?.writeText(text).then(() => showBanner('Report summary copied to clipboard.')).catch(() => {});
     }
 
     function kpiCard(label, value, sub) {
       return `<div class="tile"><div class="kpi-label">${esc(label)}</div><div class="kpi-value mono">${esc(value)}</div><div class="kpi-sub">${esc(sub)}</div></div>`;
     }
 
-    function lineChart(title, points, labelKey, valKey, highlightRange = null) {
+    function lineChart(title, points, labelKey, valKey, highlightRange = null, baselineVal = null) {
       const clean = points.filter((p) => p[valKey] !== undefined && p[valKey] !== null);
-      if (!clean.length) return `<div class="tile"><div class="tile-head"><h3 class="tile-title">${esc(title)}</h3></div><p class="kpi-sub">No points for current filter.</p></div>`;
+      if (!clean.length) return `<div class="tile"><div class="tile-head"><h3 class="tile-title">${esc(title)}</h3></div><p class="kpi-sub">No timeline points for current filter.</p></div>`;
       const vals = clean.map((p) => Number(p[valKey]) || 0);
-      const max = Math.max(...vals, 1), min = Math.min(...vals, 0), span = Math.max(max - min, 1);
-      const w = 540, h = 140, pad = 26, pw = w - pad * 2, ph = 92;
-      const xy = clean.map((p, i) => [pad + (i / Math.max(clean.length - 1, 1)) * pw, 112 - ((Number(p[valKey]) - min) / span) * ph]);
+      const max = Math.max(...vals, baselineVal || 0, 1), min = Math.min(...vals, 0), span = Math.max(max - min, 1);
+      const w = 540, h = 145, pad = 28, pw = w - pad * 2, ph = 94;
+      const xy = clean.map((p, i) => [pad + (i / Math.max(clean.length - 1, 1)) * pw, 114 - ((Number(p[valKey]) - min) / span) * ph]);
       const path = xy.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' ');
       let shade = '';
       if (highlightRange) {
         const idx0 = clean.findIndex((p) => p.step >= highlightRange[0]);
         const idx1 = clean.findLastIndex((p) => p.step <= highlightRange[1]);
         if (idx0 >= 0 && idx1 >= idx0) {
-          const x0 = xy[idx0][0], x1 = Math.max(xy[idx1][0], x0 + 4);
-          shade = `<rect x="${x0}" y="18" width="${x1 - x0}" height="94" fill="#da1e28" opacity="0.16" />`;
+          const x0 = xy[idx0][0], x1 = Math.max(xy[idx1][0], x0 + 6);
+          shade = `<rect x="${x0}" y="18" width="${x1 - x0}" height="96" fill="#da1e28" opacity="0.16" />`;
         }
+      }
+      let baseLine = '';
+      if (baselineVal !== null && baselineVal > 0) {
+        const by = 114 - ((baselineVal - min) / span) * ph;
+        baseLine = `<line x1="${pad}" y1="${by.toFixed(1)}" x2="${w - pad}" y2="${by.toFixed(1)}" stroke="#525252" stroke-dasharray="4 3" />`;
       }
       return `
         <div class="tile">
-          <div class="tile-head"><h3 class="tile-title">${esc(title)}</h3><span class="kpi-sub mono">${min.toFixed(0)}..${max.toFixed(0)}</span></div>
+          <div class="tile-head"><h3 class="tile-title">${esc(title)}</h3><span class="kpi-sub mono">Range ${min.toFixed(0)}–${max.toFixed(0)}</span></div>
           <svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;">
             <line x1="${pad}" y1="20" x2="${w - pad}" y2="20" stroke="#e0e0e0" />
-            <line x1="${pad}" y1="112" x2="${w - pad}" y2="112" stroke="#8d8d8d" />
-            ${shade}
+            <line x1="${pad}" y1="114" x2="${w - pad}" y2="114" stroke="#8d8d8d" />
+            ${shade}${baseLine}
             <path d="${path}" fill="none" stroke="#0f62fe" stroke-width="2" />
-            <text x="${pad}" y="132" font-size="10" fill="#525252" class="mono">${esc(String(clean[0][labelKey]).slice(0, 16))}</text>
-            <text x="${w - pad - 80}" y="132" font-size="10" fill="#525252" class="mono">${esc(String(clean[clean.length - 1][labelKey]).slice(0, 16))}</text>
+            <text x="${pad}" y="135" font-size="10" fill="#525252" class="mono">${esc(String(clean[0][labelKey]).slice(0, 16))}</text>
+            <text x="${w - pad - 85}" y="135" font-size="10" fill="#525252" class="mono">${esc(String(clean[clean.length - 1][labelKey]).slice(0, 16))}</text>
           </svg>
         </div>`;
     }
 
+    function formatInlineMd(text) {
+      return esc(text)
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="mono" style="background:#f4f4f4;padding:1px 5px;font-size:12px;">$1</code>');
+    }
+
+    function formatMarkdownSections(md) {
+      const lines = String(md || '').split('\n');
+      let html = '';
+      let inList = false;
+      const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line || line.startsWith('# ')) continue;
+        if (line.startsWith('## ')) {
+          closeList();
+          html += `<h3 style="margin:16px 0 6px;font-size:14px;font-weight:600;border-bottom:1px solid #e0e0e0;padding-bottom:4px;">${esc(line.slice(3))}</h3>`;
+        } else if (line.startsWith('- ')) {
+          if (!inList) { html += '<ul style="margin:6px 0;padding-left:18px;">'; inList = true; }
+          html += `<li style="margin:4px 0;">${formatInlineMd(line.slice(2))}</li>`;
+        } else if (/^\d+\.\s/.test(line)) {
+          closeList();
+          html += `<label class="checklist-item"><input type="checkbox" style="margin-top:3px;" /><span>${formatInlineMd(line.replace(/^\d+\.\s*/, ''))}</span></label>`;
+        } else {
+          closeList();
+          html += `<p style="margin:6px 0;">${formatInlineMd(line)}</p>`;
+        }
+      }
+      closeList();
+      return html;
+    }
+
     function filterChip() {
       if (!state.nodeFilter) return '';
-      return `<span class="tag tag-info" style="margin-left:8px;">Filter: ${esc(state.nodeFilter)}</span>
-              <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="setFilter('')">Clear</button>`;
+      return `<span class="tag tag-info" style="margin-left:8px;">Location: ${esc(siteName(state.nodeFilter))}</span>
+              <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="setFilter('')">Show All</button>`;
     }
 
     function render() {
       const view = document.getElementById('view');
-      const { status, calls, network, reports, busy, zoom } = state;
+      const { status, calls, network, reports, busy, zoom, askReply } = state;
       if (!status) return;
 
       if (state.tab === 'overview') {
@@ -300,229 +592,382 @@
         const coInc = network?.co_incidents || [];
         const downNodes = (network?.sessions_health || []).filter((s) => s.status === 'DOWN');
         const topFinding = (calls?.findings || [])[0];
+        const actions = [];
+        if (topFinding) {
+          actions.push(`
+            <div class="action-row">
+              <div><strong>${actions.length + 1}. Call Connections Failing at ${esc(siteName(topFinding.node_id))}</strong><div class="kpi-sub">${esc(codeName(topFinding.top_code))} — ${esc(topFinding.probable_cause)}</div></div>
+              <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runRca('${esc(topFinding.node_id)}', true);setTab('calls')">Investigate Calls</button>
+            </div>`);
+        }
+        if ((tr.media_degraded_answered || 0) > 0) {
+          actions.push(`
+            <div class="action-row">
+              <div><strong>${actions.length + 1}. Poor Audio Quality on ${Number(tr.media_degraded_answered).toLocaleString()} Connected Calls</strong><div class="kpi-sub">Audio packets dropped or voice clarity below comfortable threshold (&lt; 3.6).</div></div>
+              <button class="btn btn-secondary btn-sm" onclick="state.outcomeFilter='Poor Audio';setTab('calls');refreshCallLookup()">Inspect Calls</button>
+            </div>`);
+        }
+        if (coInc[0]) {
+          actions.push(`
+            <div class="action-row">
+              <div><strong>${actions.length + 1}. Shared ${esc(coInc[0].kpi_name)} Drop (${esc(coInc[0].start_time)}, ${coInc[0].duration_mins} mins)</strong><div class="kpi-sub">${coInc[0].nodes.length} nodes dropped together (${esc(coInc[0].nodes.slice(0, 5).join(', '))}${coInc[0].nodes.length > 5 ? '…' : ''}) — points to a shared upstream issue.</div></div>
+              <button class="btn btn-secondary btn-sm" onclick="inspectWindow('${esc(coInc[0].nodes[0])}', ${coInc[0].start_step}, ${coInc[0].end_step}, true)">Open Timeline</button>
+            </div>`);
+        }
+
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">NOC Operations Overview ${filterChip()}</h1><p class="page-sub">Prioritized operator queue across VoIP SBC calls and network KPI counters.</p></div>
+            <div><h1 class="page-title">Service Operations Command Center ${filterChip()}</h1><p class="page-sub">Live call reliability and network stability overview in plain language.</p></div>
             <div style="display:flex;gap:8px;">
-              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">${busy ? 'Running…' : 'Run Call RCA'}</button>
-              <button class="btn btn-secondary" ${busy ? 'disabled' : ''} onclick="runNetReport()">Generate Network Report</button>
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">${busy ? 'Investigating…' : 'Auto-Investigate Calls'}</button>
+              <button class="btn btn-secondary" ${busy ? 'disabled' : ''} onclick="runNetReport()">Create Network Briefing</button>
             </div>
           </div>
-          <div class="grid-4">
-            ${kpiCard('Routing / Signaling Errors', tr.routing_signaling_errors ?? 0, `True ASR ${ck.success_rate ?? 0}% (vs raw ${ck.raw_answered_rate ?? 0}%)`)}
-            ${kpiCard('Media-Degraded Calls', tr.media_degraded_answered ?? 0, `Clean MOS ${ck.avg_mos ?? 0} · ${ck.total_rtp_lost ?? 0} RTP lost`)}
-            ${kpiCard('Operator Nodes Down', downNodes.length, downNodes.map((d) => d.node_id).join(', ') || 'All session nodes online')}
-            ${kpiCard('Multi-Node Outages', coInc.length, `${reports.length} saved AI reports`)}
-          </div>
-          <section class="tile" style="border-left:3px solid var(--red-60);">
-            <div class="tile-head"><h2 class="tile-title">Needs Attention Now (Operator Action Queue)</h2></div>
-            ${topFinding ? `
-              <div class="action-row">
-                <div><strong>1. VoIP SBC Routing/Termination: ${esc(topFinding.node_id)} (${esc(topFinding.top_code)})</strong><div class="kpi-sub">${esc(topFinding.probable_cause)}</div></div>
-                <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runRca('${esc(topFinding.node_id)}')">Investigate SBC</button>
-              </div>` : ''}
-            ${downNodes.length ? `
-              <div class="action-row">
-                <div><strong>2. Session Collector Flatline: ${esc(downNodes.map((d) => d.node_id).join(', '))} at 0.0</strong><div class="kpi-sub">Node(s) remained at zero through end of telemetry window.</div></div>
-                <button class="btn btn-secondary btn-sm" onclick="inspectWindow('${esc(downNodes[0].node_id)}', 2550, 2700, true)">Zoom Incident</button>
-              </div>` : ''}
-            ${coInc[0] ? `
-              <div class="action-row">
-                <div><strong>3. Simultaneous ${esc(coInc[0].kpi_name)} Disruption (steps ${coInc[0].start_step}–${coInc[0].end_step})</strong><div class="kpi-sub mono">${coInc[0].nodes.length} nodes impacted together: ${esc(coInc[0].nodes.join(', '))}</div></div>
-                <button class="btn btn-secondary btn-sm" onclick="inspectWindow('${esc(coInc[0].nodes[0])}', ${coInc[0].start_step}, ${coInc[0].end_step}, true)">Inspect Co-Incident</button>
+
+          <section class="ask-box">
+            <div class="kpi-label" style="font-weight:600;color:#161616;">Ask Operations Assistant</div>
+            <div class="ask-row">
+              <input id="ask-input" name="ask_input" class="input" placeholder="Ask about failing calls, voice quality, or network outages…" value="${esc(state.askText)}" oninput="state.askText=this.value" onkeydown="if(event.key==='Enter')askQuestion()" />
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="askQuestion()">${busy ? 'Thinking…' : 'Ask'}</button>
+            </div>
+            <div class="chip-row">
+              <button class="chip" onclick="askQuestion('Why are calls failing at Lon-Site?')">Why are calls failing at London?</button>
+              <button class="chip" onclick="askQuestion('What caused the shared network session drops?')">What caused shared network outages?</button>
+              <button class="chip" onclick="askQuestion('How is voice clarity across connected calls?')">How is voice clarity overall?</button>
+            </div>
+            ${askReply ? `
+              <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e0e0e0;">
+                <p style="margin:0 0 6px;">${esc(askReply.answer)}</p>
+                <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#525252;">
+                  ${(askReply.highlights || []).map((h) => `<span>• ${esc(h)}</span>`).join('')}
+                </div>
               </div>` : ''}
           </section>
+
+          <div class="grid-4">
+            ${kpiCard('Calls Connected Cleanly', `${ck.success_rate ?? 0}%`, `${Number(ck.completed_calls ?? 0).toLocaleString()} of ${Number(ck.total_calls ?? 0).toLocaleString()} calls`)}
+            ${kpiCard('Failed / Dropped Calls', Number(tr.routing_signaling_errors ?? 0).toLocaleString(), 'Unreachable routes or early hangups')}
+            ${kpiCard('Poor Voice Quality', Number(tr.media_degraded_answered ?? 0).toLocaleString(), `Clarity ${ck.avg_mos ?? 0} / 4.4 · Setup ${Math.round(ck.avg_pdd_ms ?? 0)} ms`)}
+            ${kpiCard('Shared Network Outages', coInc.length, downNodes.length ? `${downNodes.length} node(s) currently offline` : 'All session collectors online')}
+          </div>
+
+          <section class="tile" style="border-left:3px solid var(--red-60);">
+            <div class="tile-head"><h2 class="tile-title">What Needs Attention Now</h2></div>
+            ${actions.join('') || '<p class="kpi-sub">All services operating normally.</p>'}
+          </section>
+
           <div class="grid-2">
             <section class="tile">
-              <div class="tile-head"><h2 class="tile-title">Operator KPI Families</h2><button class="btn btn-secondary btn-sm" onclick="setTab('network')">Open Telemetry</button></div>
+              <div class="tile-head"><h2 class="tile-title">Call Health by Location</h2><button class="btn btn-secondary btn-sm" onclick="setTab('calls')">Open Call Investigator</button></div>
               <table>
-                <thead><tr><th>KPI Family</th><th>Nodes</th><th>Median</th><th>Min–Max</th></tr></thead>
-                <tbody class="mono">${fams.map((f) => `<tr><td><strong>${esc(f.kpi_name)}</strong></td><td>${f.nodes}</td><td>${f.median}</td><td>${f.min}–${f.max}</td></tr>`).join('')}</tbody>
+                <thead><tr><th>Location</th><th>Calls</th><th>Failed / Dropped</th><th>Typical Setup</th><th>Main Issue</th></tr></thead>
+                <tbody>${(calls?.nodes || []).map((n) => `<tr class="clickable" onclick="setFilter('${esc(n.node_id)}');setTab('calls')"><td><strong>${esc(siteName(n.node_id))}</strong></td><td class="mono">${n.total_calls.toLocaleString()}</td><td class="mono">${n.problem_rate}%</td><td class="mono">${Math.round(n.avg_pdd_ms)} ms</td><td>${esc(codeName(n.top_code))}</td></tr>`).join('')}</tbody>
               </table>
             </section>
             <section class="tile">
-              <div class="tile-head"><h2 class="tile-title">Top SBC Sites by Problem Rate</h2><button class="btn btn-secondary btn-sm" onclick="setTab('calls')">Open Call Triage</button></div>
+              <div class="tile-head"><h2 class="tile-title">Network Metrics by Category</h2><button class="btn btn-secondary btn-sm" onclick="setTab('network')">Open Network Health</button></div>
               <table>
-                <thead><tr><th>SBC Site</th><th>Calls</th><th>Problem %</th><th>Avg PDD</th><th>Primary Code</th></tr></thead>
-                <tbody class="mono">${(calls?.nodes || []).map((n) => `<tr class="clickable" onclick="setFilter('${esc(n.node_id)}');setTab('calls')"><td><strong>${esc(n.node_id)}</strong></td><td>${n.total_calls}</td><td>${n.problem_rate}%</td><td>${n.avg_pdd_ms} ms</td><td>${esc(n.top_code)}</td></tr>`).join('')}</tbody>
+                <thead><tr><th>Category</th><th>Monitored Nodes</th><th>Typical Level</th><th>Range</th></tr></thead>
+                <tbody>${fams.map((f) => `<tr><td><strong>${esc(f.kpi_name)}</strong></td><td class="mono">${f.nodes}</td><td class="mono">${f.median}</td><td class="mono">${f.min}–${f.max}</td></tr>`).join('')}</tbody>
               </table>
             </section>
           </div>`;
       } else if (state.tab === 'calls') {
         const ck = calls?.kpis || {}, tr = calls?.triage || {}, eda = calls?.eda_diff || {};
-        const q = state.callSearch.trim().toLowerCase();
-        const routes = (calls.routes || []).filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
-        const worst = (calls.worst_calls || []).filter((w) => !q || JSON.stringify(w).toLowerCase().includes(q));
+        const rca = state.inlineRca;
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">Call Log Triage & EDA Impact ${filterChip()}</h1><p class="page-sub mono">${esc(calls.source_file || '')} · C99 analyzed in ${calls.c_elapsed_ms ?? 0} ms</p></div>
+            <div><h1 class="page-title">Call Health &amp; Root Cause Investigator ${filterChip()}</h1><p class="page-sub">Separate connection bugs from voice quality issues and inspect individual problem calls.</p></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input class="input" placeholder="Filter routes/calls (e.g. 404, eu-trunk)" value="${esc(state.callSearch)}" oninput="state.callSearch=this.value;render()" />
-              <a class="btn btn-secondary" href="/api/v1/calls/export-problems${state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : ''}">Export Problem CDRs .csv</a>
-              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">${busy ? 'Investigating…' : 'Run AI Root Cause Analysis'}</button>
+              <a class="btn btn-secondary" href="/api/v1/calls/export-problems${state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : ''}">Export Problem Calls (.csv)</a>
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca(null, true)">${busy ? 'Investigating…' : 'Auto-Investigate Root Cause'}</button>
             </div>
           </div>
+
           <div class="grid-4">
-            ${kpiCard('1. Routing & Signaling', tr.routing_signaling_errors ?? 0, 'SIP 404/487/500 & Q.850')}
-            ${kpiCard('2. Media Degraded (Answered)', tr.media_degraded_answered ?? 0, `Clean MOS ${eda.clean_mos_mean ?? ck.avg_mos ?? 0} · R-Factor ${eda.clean_r_factor_mean ?? ck.avg_r_factor ?? 0}`)}
-            ${kpiCard('3. Busy / Unanswered', tr.subscriber_unanswered_busy ?? 0, 'Normal caller/callee outcome')}
-            ${kpiCard('PDD (Median / P95)', `${eda.p50_pdd_ms ?? 0} / ${eda.p95_pdd_ms ?? 0} ms`, `P95 RTP Lost: ${eda.p95_rtp_lost ?? 0} pkts`)}
+            ${kpiCard('Failed to Connect', Number(tr.routing_signaling_errors ?? 0).toLocaleString(), 'Routing misses & early cancellations')}
+            ${kpiCard('Poor Audio (Connected)', Number(tr.media_degraded_answered ?? 0).toLocaleString(), `Clarity ${eda.clean_mos_mean ?? ck.avg_mos ?? 0} / 4.4`)}
+            ${kpiCard('Connected Cleanly', Number(tr.healthy_calls ?? 0).toLocaleString(), `${Number(tr.subscriber_unanswered_busy ?? 0).toLocaleString()} normal busy/no-answer`)}
+            ${kpiCard('Call Setup Time', `${Math.round(eda.p50_pdd_ms ?? 0)} ms typical`, `Slowest 5%: over ${Math.round(eda.p95_pdd_ms ?? 0)} ms`)}
           </div>
-          ${eda.raw_columns ? `
+
+          ${rca ? `
           <section class="tile" style="border-left:3px solid var(--blue-60);">
-            <div class="tile-head"><h2 class="tile-title">EDA Cleaning Impact (Raw CSV → Clean Schema)</h2><span class="tag tag-info mono">${eda.raw_columns} raw cols → ${eda.clean_columns} clean cols</span></div>
-            <div class="grid-4" style="margin-bottom:0;">
-              <div class="strip-cell"><div class="kpi-label">Disposition Conflicts Fixed</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.disposition_conflicts_resolved}</div><div class="kpi-sub mono">ASR ${eda.raw_disposition_asr_pct}% → ${eda.true_protocol_asr_pct}%</div></div>
-              <div class="strip-cell"><div class="kpi-label">Sentinel 0 MOS Excluded</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.sentinel_zero_mos_excluded}</div><div class="kpi-sub mono">MOS ${eda.raw_mos_with_zeros} → ${eda.clean_mos_mean}</div></div>
-              <div class="strip-cell"><div class="kpi-label">Missing Time Padded</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.time_missing_rows}</div><div class="kpi-sub mono">Excluded from hourly spikes</div></div>
-              <div class="strip-cell"><div class="kpi-label">Unmapped Orig Trunks</div><div class="mono" style="font-size:18px;font-weight:600;">${eda.notg_unmapped_rows}</div><div class="kpi-sub mono">NoTG → UNMAPPED</div></div>
+            <div class="tile-head">
+              <div><h2 class="tile-title">Root Cause Investigation Result</h2><span class="kpi-sub">Saved as Report #${rca.id}</span></div>
+              <div style="display:flex;gap:8px;">
+                ${badge(rca.severity)}
+                <button class="btn btn-secondary btn-sm" onclick="state.selectedReportId=${rca.id};setTab('reports')">Open in Report Studio</button>
+              </div>
             </div>
+            <div>${formatMarkdownSections(rca.markdown)}</div>
           </section>` : ''}
+
           <section class="tile">
-            <div class="tile-head"><h2 class="tile-title">SBC-to-Trunk Route Matrix (Click Ingress SBC to Filter)</h2></div>
+            <div class="tile-head">
+              <h2 class="tile-title">Call Lookup &amp; Diagnosis Inspector</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="outcome-select" name="outcome_select" class="select" onchange="state.outcomeFilter=this.value;refreshCallLookup()">
+                  ${['All', 'Failed', 'Poor Audio', 'Healthy', 'Unanswered'].map((o) => `<option value="${o}" ${state.outcomeFilter === o ? 'selected' : ''}>Outcome: ${o}</option>`).join('')}
+                </select>
+                <input id="call-search" name="call_search" class="input" placeholder="Search Call ID, SIP code, trunk…" value="${esc(state.callQuery)}" oninput="state.callQuery=this.value" onkeydown="if(event.key==='Enter')refreshCallLookup()" />
+                <button class="btn btn-secondary btn-sm" onclick="refreshCallLookup()">Search</button>
+              </div>
+            </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Ingress SBC</th><th>Egress SBC</th><th>Orig Trunk</th><th>Term Trunk</th><th>Calls</th><th>Routing Fail %</th><th>Median PDD</th><th>Clean MOS</th><th>RTP Lost</th></tr></thead>
-                <tbody class="mono">
-                  ${routes.map((r) => `
+                <thead><tr><th>Call ID</th><th>Route</th><th>Trunk Path</th><th>Outcome</th><th>Setup Time</th><th>Clarity</th><th>Dropped Packets</th><th>Plain Diagnosis</th></tr></thead>
+                <tbody>
+                  ${(state.callRows || []).slice(0, 15).map((r) => `
+                    <tr class="clickable ${state.selectedCall?.call_id === r.call_id ? 'selected' : ''}" onclick="state.selectedCall=state.callRows.find(x=>x.call_id==='${esc(r.call_id)}');render()">
+                      <td class="mono">${esc(r.call_id)}</td>
+                      <td>${esc(r.route)}</td>
+                      <td class="mono">${esc(r.trunk)}</td>
+                      <td>${badge(r.outcome)}</td>
+                      <td class="mono">${r.setup_ms} ms</td>
+                      <td class="mono">${r.clarity !== null ? r.clarity.toFixed(2) : '-'}</td>
+                      <td class="mono"><strong>${r.lost_packets.toLocaleString()}</strong></td>
+                      <td>${esc(r.diagnosis)}</td>
+                    </tr>`).join('') || '<tr><td colspan="8">No calls match your filter.</td></tr>'}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="tile">
+            <div class="tile-head"><h2 class="tile-title">Traffic by Site &amp; Trunk Path (Click Row to Filter)</h2></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Origin Site</th><th>Destination Site</th><th>Trunk Path</th><th>Calls</th><th>Failed %</th><th>Typical Setup</th><th>Voice Clarity</th><th>Dropped Packets</th></tr></thead>
+                <tbody>
+                  ${(calls.routes || []).map((r) => `
                     <tr class="clickable" onclick="setFilter('${esc(r['Ingress-SBC'])}')">
-                      <td><strong>${esc(r['Ingress-SBC'])}</strong></td><td>${esc(r['Egress-SBC'])}</td>
-                      <td>${esc(r.orig_trunk)}</td><td>${esc(r.term_trunk)}</td>
-                      <td>${r.calls}</td><td>${r.routing_fail_pct}%</td><td>${r.p50_pdd_ms} ms</td><td>${r.avg_mos}</td><td>${r.rtp_lost}</td>
+                      <td><strong>${esc(siteName(r['Ingress-SBC']))}</strong></td><td>${esc(siteName(r['Egress-SBC']))}</td>
+                      <td class="mono">${esc(r.orig_trunk)} → ${esc(r.term_trunk)}</td>
+                      <td class="mono">${r.calls.toLocaleString()}</td><td class="mono">${r.routing_fail_pct}%</td><td class="mono">${Math.round(r.p50_pdd_ms)} ms</td><td class="mono">${r.avg_mos}</td><td class="mono">${r.rtp_lost.toLocaleString()}</td>
                     </tr>`).join('')}
                 </tbody>
               </table>
             </div>
           </section>
-          <div class="grid-2">
-            <section class="tile">
-              <div class="tile-head"><h2 class="tile-title">Worst CDR Calls (RTP Loss / PDD)</h2></div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Call ID</th><th>SBC Path</th><th>SIP / Q850</th><th>PDD</th><th>MOS</th><th>RTP Lost</th></tr></thead>
-                  <tbody class="mono">
-                    ${worst.map((w) => `
-                      <tr>
-                        <td>${esc(w.Record_Id)}</td><td>${esc(w['Ingress-SBC'])} → ${esc(w['Egress-SBC'])}</td>
-                        <td>${w.sip} / ${w.q850}</td><td>${w.pdd} ms</td><td>${w.mos ?? '-'}</td><td><strong>${Math.round(w.rtp_lost)}</strong></td>
-                      </tr>`).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            <section class="tile">
-              <div class="tile-head"><h2 class="tile-title">Skew-Safe ML Outliers (log1p + Robust IQR)</h2></div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Call ID</th><th>SBC</th><th>Trunk</th><th>PDD</th><th>RTP Lost</th><th>Score</th></tr></thead>
-                  <tbody class="mono">
-                    ${(calls.ml_outliers || []).map((m) => `
-                      <tr>
-                        <td>${esc(m.call_id)}</td><td>${esc(m.sbc)}</td><td>${esc(m.trunk)}</td>
-                        <td>${m.pdd_ms} ms</td><td>${m.rtp_lost}</td><td>${m.ml_score}</td>
-                      </tr>`).join('') || '<tr><td colspan="6">None</td></tr>'}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>`;
+
+          ${eda.raw_columns ? `
+          <details class="audit">
+            <summary>Data Quality &amp; Cleaning Audit (${eda.disposition_conflicts_resolved} mislabelled calls corrected automatically)</summary>
+            <div class="grid-4" style="margin-top:12px;margin-bottom:0;">
+              <div class="strip-cell"><div class="kpi-label">Mislabelled Calls Corrected</div><div class="mono" style="font-weight:600;">${eda.disposition_conflicts_resolved}</div><div class="kpi-sub">Reported success: ${eda.raw_disposition_asr_pct}% → True: ${eda.true_protocol_asr_pct}%</div></div>
+              <div class="strip-cell"><div class="kpi-label">Unmeasured Clarity Rows Excluded</div><div class="mono" style="font-weight:600;">${eda.sentinel_zero_mos_excluded}</div><div class="kpi-sub">Clarity score adjusted: ${eda.raw_mos_with_zeros} → ${eda.clean_mos_mean}</div></div>
+              <div class="strip-cell"><div class="kpi-label">Missing Timestamps Padded</div><div class="mono" style="font-weight:600;">${eda.time_missing_rows}</div><div class="kpi-sub">Excluded from hourly trend spikes</div></div>
+              <div class="strip-cell"><div class="kpi-label">Missing Origin Trunk Labels</div><div class="mono" style="font-weight:600;">${eda.notg_unmapped_rows}</div><div class="kpi-sub">Grouped as Unknown instead of dropped</div></div>
+            </div>
+          </details>` : ''}`;
       } else if (state.tab === 'network') {
         const sess = network?.sessions_health || [];
         const coInc = network?.co_incidents || [];
         const anoms = network?.anomalies || [];
+        const corrPairs = network?.correlated_pairs || [];
         const trends = network?.trends || [];
         const activeKpis = network?.kpis?.kpi_types || [];
         const primaryKpi = activeKpis.includes('internet') ? 'internet' : (activeKpis[0] || 'sessions');
         const secondaryKpi = activeKpis.includes('downstream') ? 'downstream' : (activeKpis[1] || primaryKpi);
+
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">Network Operator Telemetry ${filterChip()}</h1><p class="page-sub mono">Separated by KPI family · Click any anomaly row to zoom ±50 intervals</p></div>
-            <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runNetReport()">${busy ? 'Generating…' : 'Generate AI Network Report'}</button>
+            <div><h1 class="page-title">Network Health &amp; Anomaly Explorer ${filterChip()}</h1><p class="page-sub">Track each metric category separately and inspect exact incident timelines.</p></div>
+            <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runNetReport()">${busy ? 'Generating…' : 'Generate Network Briefing'}</button>
           </div>
-          <div class="grid-2">
-            ${lineChart(`${primaryKpi.toUpperCase()} Wave (6h Avg${state.nodeFilter ? ' · ' + state.nodeFilter : ''})`, trends.slice(-48), 'timestamp', primaryKpi)}
-            ${lineChart(`${secondaryKpi.toUpperCase()} Wave (6h Avg${state.nodeFilter ? ' · ' + state.nodeFilter : ''})`, trends.slice(-48), 'timestamp', secondaryKpi)}
+
+          <div class="${secondaryKpi !== primaryKpi ? 'grid-2' : ''}">
+            ${lineChart(`${primaryKpi.toUpperCase()} Traffic Trend${state.nodeFilter ? ' · ' + state.nodeFilter : ''}`, trends.slice(-48), 'timestamp', primaryKpi)}
+            ${secondaryKpi !== primaryKpi ? lineChart(`${secondaryKpi.toUpperCase()} Traffic Trend${state.nodeFilter ? ' · ' + state.nodeFilter : ''}`, trends.slice(-48), 'timestamp', secondaryKpi) : ''}
           </div>
+
           ${sess.length ? `
           <section class="tile">
-            <div class="tile-head"><h2 class="tile-title">Sessions Nodes Health Strip (r2–r11 · Click node to filter)</h2></div>
+            <div class="tile-head"><h2 class="tile-title">User Session Collectors (Click a Node to Filter)</h2></div>
             <div class="strip mono">
               ${sess.map((s) => `
-                <div class="strip-cell ${s.status === 'DOWN' ? 'down' : (s.status === 'DEGRADED' ? 'deg' : 'ok')}" style="cursor:pointer;" onclick="setFilter('${esc(s.node_id)}')">
+                <div class="strip-cell ${s.status === 'DOWN' ? 'down' : (s.status === 'DEGRADED' ? 'deg' : 'ok')}" onclick="setFilter('${esc(s.node_id)}')">
                   <div style="display:flex;justify-content:space-between;font-weight:600;"><span>${esc(s.node_id)}</span><span>${s.latest_val}</span></div>
-                  <div style="font-size:11px;color:#525252;">zeros: ${s.zero_steps}</div>
+                  <div style="font-size:11px;color:#525252;">${s.zero_steps ? `${s.zero_steps} zero drops` : 'No dropouts'}</div>
                 </div>`).join('')}
             </div>
           </section>` : ''}
-          ${zoom ? `
-          <section class="tile" style="border-left:3px solid var(--blue-60);">
-            <div class="tile-head">
-              <h2 class="tile-title">Zoomed Incident Window: ${esc(zoom.node_id)} (steps ${zoom.start_step}–${zoom.end_step})</h2>
-              <div style="display:flex;gap:8px;">
-                <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runNetReport('${esc(zoom.node_id)}')">Investigate ${esc(zoom.node_id)}</button>
-                <button class="btn btn-secondary btn-sm" onclick="state.zoom=null;render()">Close Zoom</button>
-              </div>
-            </div>
-            ${lineChart(`${zoom.node_id} ±50 Steps (Red = Anomaly Window)`, zoom.points, 'step', 'value', [zoom.start_step, zoom.end_step])}
-          </section>` : ''}
+
           <div class="grid-2">
             <section class="tile">
-              <div class="tile-head"><h2 class="tile-title">Co-Incident Multi-Node Events</h2></div>
+              <div class="tile-head"><h2 class="tile-title">Shared Multi-Node Outages &amp; Anomalies (Click to Inspect)</h2></div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>KPI</th><th>Steps</th><th>Affected Nodes</th><th>Type</th></tr></thead>
-                  <tbody class="mono">
-                    ${coInc.slice(0, 10).map((c) => `
+                  <thead><tr><th>Time Window</th><th>Category</th><th>Affected Nodes</th><th>Impact</th></tr></thead>
+                  <tbody>
+                    ${coInc.slice(0, 7).map((c) => `
                       <tr class="clickable" onclick="inspectWindow('${esc(c.nodes[0])}', ${c.start_step}, ${c.end_step})">
-                        <td>${esc(c.kpi_name)}</td><td>${c.start_step}–${c.end_step}</td>
-                        <td>${esc(c.nodes.join(', '))}</td><td>${c.has_blackout ? sevTag('CRITICAL') : sevTag('HIGH')}</td>
-                      </tr>`).join('') || '<tr><td colspan="4">None</td></tr>'}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-            <section class="tile">
-              <div class="tile-head"><h2 class="tile-title">Anomaly Windows (Click Row to Zoom)</h2></div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Node</th><th>KPI</th><th>Steps</th><th>|z|</th><th>Range</th></tr></thead>
-                  <tbody class="mono">
-                    ${anoms.slice(0, 12).map((a) => `
+                        <td>${esc(c.start_time)} (${c.duration_mins}m)</td>
+                        <td><strong>${esc(c.kpi_name)}</strong></td>
+                        <td class="mono">${c.nodes.length} nodes (${esc(c.nodes.slice(0, 3).join(', '))}${c.nodes.length > 3 ? '…' : ''})</td>
+                        <td>${c.has_blackout ? badge('CRITICAL') : badge('HIGH')}</td>
+                      </tr>`).join('')}
+                    ${anoms.slice(0, 6).map((a) => `
                       <tr class="clickable" onclick="inspectWindow('${esc(a.node_id)}', ${a.start_step}, ${a.end_step})">
-                        <td><strong>${esc(a.node_id)}</strong></td><td>${esc(a.kpi_name)}</td>
-                        <td>${a.start_step}–${a.end_step}</td><td>${a.peak_z}</td><td>${a.min_val}–${a.max_val}</td>
+                        <td>${esc(a.start_time)} (${a.duration_mins}m)</td>
+                        <td><strong>${esc(a.node_id)}</strong> (${esc(a.kpi_name)})</td>
+                        <td class="mono">${a.min_val}–${a.max_val} (normal ${a.baseline_val})</td>
+                        <td>${a.drop_pct > 0 ? `-${a.drop_pct}% drop` : 'Spike'}</td>
                       </tr>`).join('')}
                   </tbody>
                 </table>
               </div>
             </section>
+
+            <section class="tile">
+              <div class="tile-head">
+                <h2 class="tile-title">${zoom ? `Incident Timeline: ${esc(zoom.node_id)} (${esc(zoom.start_time)} – ${esc(zoom.end_time)})` : 'Incident Timeline Inspector'}</h2>
+                ${zoom ? `<button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runNetReport('${esc(zoom.node_id)}')">Briefing for ${esc(zoom.node_id)}</button>` : ''}
+              </div>
+              ${zoom ? `
+                ${lineChart(`Normal Baseline (${zoom.baseline}) vs. Shaded Incident`, zoom.points, 'time', 'value', [zoom.start_step, zoom.end_step], zoom.baseline)}
+                <p class="kpi-sub">Dashed line shows the node's normal level (${zoom.baseline}). Red shading marks the unusual window.</p>
+              ` : '<p class="kpi-sub">Select any outage or anomaly row on the left to inspect its timeline.</p>'}
+              ${corrPairs.length ? `
+                <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e0e0e0;">
+                  <div class="kpi-label" style="font-weight:600;color:#161616;">Nodes That Move &amp; Fail Together</div>
+                  <div style="font-size:12.5px;color:#525252;">
+                    ${corrPairs.slice(0, 4).map((p) => `<div>• <strong>${esc(p.node_a)}</strong> &amp; <strong>${esc(p.node_b)}</strong> move together (${Math.round(p.correlation * 100)}% match) — likely share upstream infrastructure.</div>`).join('')}
+                  </div>
+                </div>` : ''}
+            </section>
           </div>`;
       } else {
-        const rq = state.reportSearch.trim().toLowerCase();
+        const rq = state.reportQuery.trim().toLowerCase();
         const filtered = reports.filter((r) => !rq || (r.title + ' ' + r.markdown).toLowerCase().includes(rq));
+        const active = filtered.find((r) => r.id === state.selectedReportId) || filtered[0] || null;
+        const sites = (calls?.nodes || []).map((n) => n.node_id);
+
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">AI Investigations & Reports</h1><p class="page-sub">Search, copy, or export saved root cause analyses and network reports.</p></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <input class="input" placeholder="Search reports…" value="${esc(state.reportSearch)}" oninput="state.reportSearch=this.value;render()" />
-              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">New Call RCA</button>
-              <button class="btn btn-secondary" ${busy ? 'disabled' : ''} onclick="runNetReport()">New Network Report</button>
+            <div><h1 class="page-title">AI Report Studio</h1><p class="page-sub">Generate, review, and export executive briefings and root cause action plans.</p></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="report-type" name="report_type" class="select" onchange="state.reportType=this.value;render()">
+                <option value="combined" ${state.reportType === 'combined' ? 'selected' : ''}>Combined Executive Digest</option>
+                <option value="calls" ${state.reportType === 'calls' ? 'selected' : ''}>VoIP Call Root Cause Report</option>
+                <option value="network" ${state.reportType === 'network' ? 'selected' : ''}>Network Health Briefing</option>
+              </select>
+              ${state.reportType === 'calls' ? `
+                <select id="report-scope" name="report_scope" class="select" onchange="state.reportScope=this.value">
+                  <option value="">All Call Sites</option>
+                  ${sites.map((s) => `<option value="${esc(s)}" ${state.reportScope === s ? 'selected' : ''}>${esc(siteName(s))}</option>`).join('')}
+                </select>` : ''}
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="generateStudioReport()">${busy ? 'Generating…' : 'Generate Report'}</button>
             </div>
           </div>
-          ${filtered.length ? filtered.map((r, idx) => `
-            <article class="tile">
-              <div class="tile-head">
-                <div><h2 class="tile-title">${esc(r.title)}</h2><p class="kpi-sub mono" style="margin:2px 0 0;">#${r.id} · ${esc(r.ai_provider)} · ${new Date(r.created_at).toLocaleString()}</p></div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                  ${sevTag(r.severity)}
-                  <button class="btn btn-secondary btn-sm" onclick="copyText(state.reports.find(x=>x.id===${r.id}).markdown)">Copy</button>
-                  <a class="btn btn-secondary btn-sm mono" href="/api/v1/reports/${r.id}/download?format=md">Export .md</a>
-                  <a class="btn btn-secondary btn-sm mono" href="/api/v1/reports/${r.id}/download?format=json">Export .json</a>
-                </div>
+
+          <div class="split-studio">
+            <aside class="tile" style="padding:0;">
+              <div style="padding:12px;border-bottom:1px solid #e0e0e0;">
+                <input id="report-search" name="report_search" class="input" style="width:100%;" placeholder="Search saved reports…" value="${esc(state.reportQuery)}" oninput="state.reportQuery=this.value;render()" />
               </div>
-              <pre class="report-body mono">${esc(r.markdown)}</pre>
-            </article>`).join('') : '<div class="tile"><p class="kpi-sub">No matching reports yet. Click "New Call RCA" or "New Network Report".</p></div>'}
-        `;
+              <div>
+                ${filtered.length ? filtered.map((r) => `
+                  <button class="rep-item ${active && active.id === r.id ? 'active' : ''}" onclick="state.selectedReportId=${r.id};render()">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                      <strong style="font-size:13px;">${esc(r.title)}</strong>
+                      ${badge(r.severity)}
+                    </div>
+                    <div class="kpi-sub" style="margin-top:4px;">${new Date(r.created_at).toLocaleString()}</div>
+                  </button>`).join('') : '<div style="padding:16px;" class="kpi-sub">No reports yet. Generate one above.</div>'}
+              </div>
+            </aside>
+
+            <section class="tile">
+              ${active ? `
+                <div class="tile-head" style="border-bottom:1px solid #e0e0e0;padding-bottom:12px;">
+                  <div>
+                    <h2 class="tile-title" style="font-size:18px;">${esc(active.title)}</h2>
+                    <div class="kpi-sub">${new Date(active.created_at).toLocaleString()} · Generated by ${esc(active.ai_provider.includes('gemini') ? active.ai_provider : 'Built-in Analyzer')}</div>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    ${badge(active.severity)}
+                    <button class="btn btn-secondary btn-sm" onclick="copyText(state.reports.find(x=>x.id===${active.id}).markdown)">Copy</button>
+                    <a class="btn btn-secondary btn-sm" href="/api/v1/reports/${active.id}/download?format=html">Printable HTML</a>
+                    <a class="btn btn-secondary btn-sm" href="/api/v1/reports/${active.id}/download?format=md">Markdown (.md)</a>
+                    <a class="btn btn-secondary btn-sm" href="/api/v1/reports/${active.id}/download?format=json">JSON</a>
+                  </div>
+                </div>
+                <div>${formatMarkdownSections(active.markdown)}</div>
+              ` : '<p class="kpi-sub">Select or generate a report to read and export.</p>'}
+            </section>
+          </div>`;
+      }
+
+      if (state.tab === 'devsecops') {
+        const scan = state.agentScan;
+        const actions = state.agentActions || [];
+        const pending = actions.filter((a) => a.status === 'pending_approval').length;
+        view.innerHTML = `
+          <div class="tile" style="margin-bottom:16px;">
+            <div class="tile-head">
+              <div>
+                <h2 class="tile-title" style="font-size:18px;">Autonomous DevSecOps Agent</h2>
+                <div class="kpi-sub">Scans secrets, C99 build hardening, container/dependency hygiene, and proposes incident-driven remediations with human-in-the-loop approval.</div>
+              </div>
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runAgentScan()">${busy ? 'Scanning…' : 'Run Security & Config Scan'}</button>
+            </div>
+            ${scan ? `
+              <div style="margin-top:12px;padding:12px;background:#f4f4f4;border-left:3px solid #0f62fe;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>Posture Score: ${scan.posture_score}/100</strong>
+                  <span class="kpi-sub">Engine: ${esc(scan.ai_provider)}</span>
+                </div>
+                <p style="margin-top:6px;">${esc(scan.summary)}</p>
+              </div>
+              <div class="grid g-4" style="margin-top:12px;">
+                ${(scan.checks || []).map((c) => `
+                  <div class="tile" style="margin-bottom:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <strong style="font-size:13px;">${esc(c.title)}</strong>
+                      <span class="tag ${c.status === 'PASS' ? 'tag-low' : 'tag-high'}">${esc(c.status)}</span>
+                    </div>
+                    <div class="kpi-sub">${esc(c.detail)}</div>
+                  </div>`).join('')}
+              </div>
+            ` : '<p class="kpi-sub" style="margin-top:8px;">Click <strong>Run Security &amp; Config Scan</strong> to inspect platform security posture, or trigger a Call/Network report to auto-stage incident remediations.</p>'}
+          </div>
+
+          <div class="tile">
+            <div class="tile-head">
+              <h2 class="tile-title">Remediation Proposals &amp; Audit Queue</h2>
+              <span class="kpi-sub">${pending} awaiting operator approval · ${actions.length} total logged</span>
+            </div>
+            ${actions.length ? `
+              <table>
+                <thead><tr><th>Risk</th><th>Source</th><th>Target</th><th>Proposal &amp; Dry-Run Action</th><th>Status</th><th>Decision</th></tr></thead>
+                <tbody>
+                  ${actions.map((a) => `
+                    <tr>
+                      <td>${badge(a.risk_level)}</td>
+                      <td class="mono">${esc(a.trigger_type)}</td>
+                      <td class="mono">${esc(a.target_node)}</td>
+                      <td>
+                        <strong>${esc(a.title)}</strong>
+                        <div class="kpi-sub">${esc(a.rationale)}</div>
+                        <div class="mono kpi-sub" style="margin-top:4px;">${esc(a.proposed_command)}</div>
+                        ${a.output_log ? `<div class="mono" style="margin-top:6px;padding:6px 8px;background:#f4f4f4;font-size:12px;">${esc(a.output_log)}</div>` : ''}
+                      </td>
+                      <td><span class="tag ${a.status === 'executed' ? 'tag-low' : (a.status === 'dismissed' ? 'tag-info' : 'tag-high')}">${esc(a.status)}</span></td>
+                      <td>
+                        ${a.status === 'pending_approval' ? `
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="approveAgentAction(${a.id})">Approve / Dry-Run</button>
+                            <button class="btn btn-secondary btn-sm" ${busy ? 'disabled' : ''} onclick="dismissAgentAction(${a.id})">Dismiss</button>
+                          </div>
+                        ` : `<span class="kpi-sub">—</span>`}
+                      </td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            ` : '<p class="kpi-sub">No DevSecOps proposals staged yet.</p>'}
+          </div>`;
       }
     }
 

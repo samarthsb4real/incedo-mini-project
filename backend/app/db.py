@@ -66,6 +66,25 @@ class Report(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
+class AgentAction(Base):
+    """Stores Autonomous DevSecOps scan findings and incident-triggered remediation proposals."""
+
+    __tablename__ = "agent_actions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    source_report_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    trigger_type: Mapped[str] = mapped_column(String(32))  # posture_scan | incident_rca | network_anomaly
+    target_node: Mapped[str] = mapped_column(String(64), default="platform")
+    action_type: Mapped[str] = mapped_column(String(48))  # secret_hygiene | config_hardening | dep_audit | route_quarantine | collector_restart
+    title: Mapped[str] = mapped_column(String(255))
+    rationale: Mapped[str] = mapped_column(Text)
+    proposed_command: Mapped[str] = mapped_column(Text)
+    risk_level: Mapped[str] = mapped_column(String(16))  # LOW | MEDIUM | HIGH | CRITICAL
+    status: Mapped[str] = mapped_column(String(24), default="pending_approval", index=True)  # pending_approval | executed | dismissed
+    output_log: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
 

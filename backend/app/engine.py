@@ -12,10 +12,18 @@ import numpy as np
 import pandas as pd
 import polars as pl
 from sklearn.ensemble import IsolationForest
-from sqlalchemy import insert, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
 from .db import C_LIB_PATH, CallSourceFile, NetworkKpi
+
+_call_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
+_net_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def invalidate_caches() -> None:
+    _call_cache.clear()
+    _net_cache.clear()
 
 # --- 1. Native C99 Call Log Bridge (20 lines) ---
 
@@ -56,23 +64,25 @@ def register_cdr_file(db: Session, path: Path, filename: str | None = None) -> C
     if existing:
         existing.row_count = row_count
         db.commit()
+        invalidate_caches()
         return existing
     rec = CallSourceFile(filename=filename or path.name, file_path=resolved, row_count=row_count)
     db.add(rec)
     db.commit()
     db.refresh(rec)
+    invalidate_caches()
     return rec
 
 
 def _cdr_drilldown(csv_path: str | Path, node_filter: str | None = None) -> dict[str, Any]:
     df = pl.read_csv(csv_path, ignore_errors=True)
     if "Ingress-SBC" not in df.columns or "Session-Disposition" not in df.columns:
-        return {"triage": {}, "eda_diff": {}, "routes": [], "worst_calls": [], "ml_outliers": []}
+        return {"eda_diff": {}, "worst_calls": [], "ml_outliers": []}
 
     if node_filter:
         df = df.filter(pl.col("Ingress-SBC") == node_filter)
     if df.is_empty():
-        return {"triage": {}, "eda_diff": {}, "routes": [], "worst_calls": [], "ml_outliers": []}
+        return {"eda_diff": {}, "worst_calls": [], "ml_outliers": []}
 
     # EDA transformations: Time padding + missing flag, NoTG -> UNMAPPED, sentinel 0 -> NULL, x100 rescale,
     # protocol precedence over Session-Disposition, and log1p skew transforms for ML.
@@ -127,11 +137,6 @@ def _cdr_drilldown(csv_path: str | Path, node_filter: str | None = None) -> dict
         )
     )
 
-    routing_err = df.filter(pl.col("is_routing_err")).height
-    media_deg = df.filter(pl.col("is_media_deg")).height
-    sub_unans = df.filter((~pl.col("is_routing_err")) & pl.col("is_sub_unans")).height
-    healthy = max(0, df.height - routing_err - media_deg - sub_unans)
-
     # Quantiles & EDA before/after impact metrics
     raw_disp_asr = round((df.filter(pl.col("Session-Disposition") == "answered").height / df.height) * 100.0, 2)
     true_asr = round((df.filter((pl.col("Session-Disposition") == "answered") & (~pl.col("is_routing_err")) & (~pl.col("is_sub_unans"))).height / df.height) * 100.0, 2)
@@ -154,22 +159,6 @@ def _cdr_drilldown(csv_path: str | Path, node_filter: str | None = None) -> dict
         "p95_pdd_ms": round(float(df["pdd"].quantile(0.95) or 0.0), 1),
         "p95_rtp_lost": round(float(df["rtp_lost"].quantile(0.95) or 0.0), 1),
     }
-
-    routes = (
-        df.group_by(["Ingress-SBC", "Egress-SBC", "orig_trunk", "term_trunk"])
-        .agg(
-            pl.len().alias("calls"),
-            pl.col("is_routing_err").sum().alias("routing_errors"),
-            pl.col("is_media_deg").sum().alias("media_degraded"),
-            pl.col("pdd").median().round(1).alias("p50_pdd_ms"),
-            pl.col("mos").drop_nulls().mean().fill_null(0.0).round(2).alias("avg_mos"),
-            pl.col("rtp_lost").sum().cast(pl.Int64).alias("rtp_lost"),
-        )
-        .with_columns(((pl.col("routing_errors") / pl.col("calls")) * 100.0).round(1).alias("routing_fail_pct"))
-        .sort("calls", descending=True)
-        .head(10)
-        .to_dicts()
-    )
 
     worst_df = (
         df.filter((pl.col("rtp_lost") > 0) | (pl.col("pdd") >= 800) | pl.col("is_routing_err"))
@@ -206,14 +195,7 @@ def _cdr_drilldown(csv_path: str | Path, node_filter: str | None = None) -> dict
             ]
 
     return {
-        "triage": {
-            "routing_signaling_errors": routing_err,
-            "media_degraded_answered": media_deg,
-            "subscriber_unanswered_busy": sub_unans,
-            "healthy_calls": healthy,
-        },
         "eda_diff": eda_diff,
-        "routes": routes,
         "worst_calls": worst_df.to_dicts(),
         "ml_outliers": ml_outliers,
     }
@@ -223,12 +205,17 @@ def get_call_analytics(db: Session, node_filter: str | None = None) -> dict[str,
     src = db.scalars(select(CallSourceFile).order_by(CallSourceFile.id.desc())).first()
     if not src or not Path(src.file_path).exists():
         return {"empty": True, "c_available": c_engine_available()}
+    mtime = Path(src.file_path).stat().st_mtime_ns
+    cache_key = (src.id, src.row_count, mtime, node_filter or "")
+    if cache_key in _call_cache:
+        return dict(_call_cache[cache_key])
     res = analyze_cdr_csv_with_c(src.file_path, node_filter)
     res.update(_cdr_drilldown(src.file_path, node_filter))
     res["empty"] = False
     res["source_file"] = src.filename
     res["c_available"] = True
-    return res
+    _call_cache[cache_key] = res
+    return dict(res)
 
 
 # --- 2. Network KPI Ingestion & Anomaly Analytics (Polars + Pandas + IsolationForest) ---
@@ -292,10 +279,18 @@ def ingest_network_csv(db: Session, content: bytes) -> dict[str, int]:
     for i in range(0, len(rows), 10000):
         db.execute(insert(NetworkKpi), rows[i : i + 10000])
     db.commit()
+    invalidate_caches()
     return {"ingested_rows": len(rows), "skipped_duplicates": max(0, df.height - len(rows))}
 
 
 def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[str, Any]:
+    net_count, net_max_id = db.execute(select(func.count(NetworkKpi.id), func.max(NetworkKpi.id))).one()
+    if not net_count:
+        return {"empty": True}
+    cache_key = (int(net_count), int(net_max_id or 0), node_filter or "")
+    if cache_key in _net_cache:
+        return dict(_net_cache[cache_key])
+
     stmt = select(NetworkKpi)
     if node_filter:
         stmt = stmt.where(NetworkKpi.node_id == node_filter)
@@ -372,37 +367,41 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
             continue
 
         # Merge nearby flagged points (<=12 steps apart) into incident windows
+        node_med = float(g["kpi_value"].median())
+
+        def _make_win(buf: list[pd.Series]) -> dict[str, Any]:
+            sub = pd.DataFrame(buf)
+            s0, s1 = int(sub["step_index"].min()), int(sub["step_index"].max())
+            t0 = pd.Timestamp(sub["timestamp"].min()).strftime("%b %d, %H:%M")
+            t1 = pd.Timestamp(sub["timestamp"].max()).strftime("%b %d, %H:%M")
+            min_v, max_v = round(float(sub["kpi_value"].min()), 1), round(float(sub["kpi_value"].max()), 1)
+            drop_pct = round(max(0.0, (node_med - min_v) / max(node_med, 1.0) * 100.0), 1)
+            return {
+                "node_id": str(node_id),
+                "kpi_name": str(kpi_name),
+                "start_step": s0,
+                "end_step": s1,
+                "start_time": t0,
+                "end_time": t1,
+                "duration_mins": max(5, (s1 - s0 + 1) * 5),
+                "points": len(sub),
+                "peak_z": round(float(sub["abs_z"].max()), 2),
+                "baseline_val": round(node_med, 1),
+                "drop_pct": drop_pct,
+                "min_val": min_v,
+                "max_val": max_v,
+                "severity": "CRITICAL" if (float(sub["abs_z"].max()) >= 5.0 or len(sub) >= 15) else "HIGH",
+            }
+
         cur: list[pd.Series] = []
         node_wins: list[dict[str, Any]] = []
         for _, row in flagged.iterrows():
             if cur and int(row["step_index"]) - int(cur[-1]["step_index"]) > 12:
-                sub = pd.DataFrame(cur)
-                node_wins.append({
-                    "node_id": str(node_id),
-                    "kpi_name": str(kpi_name),
-                    "start_step": int(sub["step_index"].min()),
-                    "end_step": int(sub["step_index"].max()),
-                    "points": len(sub),
-                    "peak_z": round(float(sub["abs_z"].max()), 2),
-                    "min_val": round(float(sub["kpi_value"].min()), 2),
-                    "max_val": round(float(sub["kpi_value"].max()), 2),
-                    "severity": "CRITICAL" if (float(sub["abs_z"].max()) >= 5.0 or len(sub) >= 15) else "HIGH",
-                })
+                node_wins.append(_make_win(cur))
                 cur = []
             cur.append(row)
         if cur:
-            sub = pd.DataFrame(cur)
-            node_wins.append({
-                "node_id": str(node_id),
-                "kpi_name": str(kpi_name),
-                "start_step": int(sub["step_index"].min()),
-                "end_step": int(sub["step_index"].max()),
-                "points": len(sub),
-                "peak_z": round(float(sub["abs_z"].max()), 2),
-                "min_val": round(float(sub["kpi_value"].min()), 2),
-                "max_val": round(float(sub["kpi_value"].max()), 2),
-                "severity": "CRITICAL" if (float(sub["abs_z"].max()) >= 5.0 or len(sub) >= 15) else "HIGH",
-            })
+            node_wins.append(_make_win(cur))
 
         nonzero = sorted([w for w in node_wins if w["min_val"] > 0], key=lambda x: x["peak_z"], reverse=True)
         zeros = sorted([w for w in node_wins if w["min_val"] <= 0], key=lambda x: x["points"], reverse=True)
@@ -442,6 +441,9 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
         ):
             st = "DOWN" if r["latest_val"] <= 0.0 else ("DEGRADED" if r["zero_steps"] > 0 else "HEALTHY")
             sessions_health.append({**r, "status": st})
+        sessions_health.sort(
+            key=lambda r: (0, int(r["node_id"][1:])) if r["node_id"][1:].isdigit() else (1, r["node_id"])
+        )
 
     # Co-incident grouping: merge anomalies from >= 2 nodes whose step windows overlap
     co_incidents: list[dict[str, Any]] = []
@@ -458,6 +460,8 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
         if matched:
             matched["start_step"] = min(matched["start_step"], a["start_step"])
             matched["end_step"] = max(matched["end_step"], a["end_step"])
+            matched["end_time"] = a["end_time"]
+            matched["duration_mins"] = max(5, (matched["end_step"] - matched["start_step"] + 1) * 5)
             if a["node_id"] not in matched["nodes"]:
                 matched["nodes"].append(a["node_id"])
             matched["peak_z"] = max(matched["peak_z"], a["peak_z"])
@@ -468,6 +472,9 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
                     "kpi_name": a["kpi_name"],
                     "start_step": a["start_step"],
                     "end_step": a["end_step"],
+                    "start_time": a["start_time"],
+                    "end_time": a["end_time"],
+                    "duration_mins": a["duration_mins"],
                     "nodes": [a["node_id"]],
                     "peak_z": a["peak_z"],
                     "has_blackout": a["min_val"] <= 0.0,
@@ -476,16 +483,126 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
     co_incidents = [c for c in co_incidents if len(c["nodes"]) >= 2]
     co_incidents.sort(key=lambda c: (len(c["nodes"]), c["peak_z"]), reverse=True)
 
-    return {
+    # Top strongly correlated node pairs (helps find shared upstream dependencies)
+    pivoted = pdf.pivot_table(index="step_index", columns="node_id", values="kpi_value", aggfunc="mean")
+    corr_df = pivoted.corr().fillna(0.0)
+    node_cols = list(corr_df.columns)
+    correlated_pairs = []
+    for i in range(len(node_cols)):
+        for j in range(i + 1, len(node_cols)):
+            r_val = float(corr_df.iloc[i, j])
+            if r_val >= 0.75:
+                correlated_pairs.append({"node_a": node_cols[i], "node_b": node_cols[j], "correlation": round(r_val, 2)})
+    correlated_pairs.sort(key=lambda x: x["correlation"], reverse=True)
+
+    res = {
         "empty": False,
         "kpis": kpis,
         "kpi_families": kpi_families,
         "sessions_health": sessions_health,
         "co_incidents": co_incidents[:15],
+        "correlated_pairs": correlated_pairs[:10],
         "trends": list(trends.values()),
         "node_summary": node_summary,
         "anomalies": anomalies,
     }
+    _net_cache[cache_key] = res
+    return dict(res)
+
+
+def search_calls(
+    db: Session,
+    node_id: str | None = None,
+    outcome: str | None = None,
+    query: str | None = None,
+    limit: int = 30,
+) -> list[dict[str, Any]]:
+    src = db.scalars(select(CallSourceFile).order_by(CallSourceFile.id.desc())).first()
+    if not src or not Path(src.file_path).exists():
+        return []
+    df = pl.read_csv(src.file_path, ignore_errors=True)
+    if "Ingress-SBC" not in df.columns:
+        return []
+
+    df = (
+        df.with_columns(
+            pl.col("Originating-Trunk-Group").cast(pl.Utf8).replace("NoTG", "Unknown").fill_null("Unknown").alias("orig_trunk"),
+            pl.col("Terminating-Trunk-Group").cast(pl.Utf8).replace("NoTG", "Unknown").fill_null("Unknown").alias("term_trunk"),
+            pl.col("Sip-Status").cast(pl.Int64, strict=False).fill_null(0).alias("sip"),
+            pl.col("Disconnect-Cause").cast(pl.Int64, strict=False).fill_null(0).alias("q850"),
+            pl.col("PostDialDelay").cast(pl.Float64, strict=False).fill_null(0.0).alias("pdd"),
+            (
+                pl.col("Calling-RTP-Packets-Lost").cast(pl.Float64, strict=False).fill_null(0.0)
+                + pl.col("Called-RTP-Packets-Lost").cast(pl.Float64, strict=False).fill_null(0.0)
+            ).alias("rtp_lost"),
+            pl.min_horizontal(
+                pl.when(pl.col("Calling-MOS").cast(pl.Float64, strict=False) > 0).then(pl.col("Calling-MOS").cast(pl.Float64, strict=False)).otherwise(None),
+                pl.when(pl.col("Called-MOS").cast(pl.Float64, strict=False) > 0).then(pl.col("Called-MOS").cast(pl.Float64, strict=False)).otherwise(None),
+            ).alias("mos_raw"),
+        )
+        .with_columns(
+            pl.when(pl.col("mos_raw") > 10.0).then(pl.col("mos_raw") / 100.0).otherwise(pl.col("mos_raw")).alias("mos"),
+            (
+                pl.col("sip").is_in([404, 484, 487, 500, 503])
+                | pl.col("q850").is_in([1, 3, 21, 28, 102, 127])
+                | (pl.col("Session-Disposition") == "call-attempt")
+            ).alias("is_failed"),
+        )
+        .with_columns(
+            pl.when(pl.col("is_failed")).then(pl.lit("Failed"))
+            .when((pl.col("Session-Disposition") == "answered") & (((pl.col("mos").is_not_null()) & (pl.col("mos") < 3.6)) | (pl.col("rtp_lost") >= 10.0)))
+            .then(pl.lit("Poor Audio"))
+            .when((pl.col("Session-Disposition") == "answered") & (~pl.col("is_failed")))
+            .then(pl.lit("Healthy"))
+            .otherwise(pl.lit("Unanswered"))
+            .alias("bucket")
+        )
+    )
+
+    if node_id:
+        df = df.filter(pl.col("Ingress-SBC") == node_id)
+    if outcome and outcome != "All":
+        df = df.filter(pl.col("bucket") == outcome)
+    if query:
+        ql = query.strip().lower()
+        df = df.filter(
+            pl.col("Record_Id").cast(pl.Utf8).str.to_lowercase().str.contains(ql, literal=True)
+            | pl.col("Ingress-SBC").cast(pl.Utf8).str.to_lowercase().str.contains(ql, literal=True)
+            | pl.col("Egress-SBC").cast(pl.Utf8).str.to_lowercase().str.contains(ql, literal=True)
+            | pl.col("orig_trunk").cast(pl.Utf8).str.to_lowercase().str.contains(ql, literal=True)
+            | pl.col("term_trunk").cast(pl.Utf8).str.to_lowercase().str.contains(ql, literal=True)
+            | pl.col("sip").cast(pl.Utf8).str.contains(ql, literal=True)
+        )
+
+    rows = df.sort(["rtp_lost", "pdd"], descending=[True, True]).head(limit).to_dicts()
+    out = []
+    for r in rows:
+        reason = "Normal connected call"
+        if r["bucket"] == "Failed":
+            if r["sip"] in (404, 484) or r["q850"] in (1, 3, 28):
+                reason = f"Number unreachable or missing route (SIP {r['sip'] or '-'}, Cause {r['q850'] or '-'})"
+            elif r["sip"] == 487 or r["q850"] == 21:
+                reason = f"Caller hung up before connect after {round(r['pdd'])} ms wait (SIP 487)"
+            else:
+                reason = f"Call setup did not complete (SIP {r['sip'] or '-'}, Cause {r['q850'] or '-'})"
+        elif r["bucket"] == "Poor Audio":
+            reason = f"Voice quality degraded: {int(r['rtp_lost'])} dropped audio packets, clarity {round(r['mos'], 2) if r['mos'] else '-'}"
+        elif r["bucket"] == "Unanswered":
+            reason = "Recipient busy or did not answer"
+        out.append({
+            "call_id": r["Record_Id"],
+            "timestamp": f"{r['Date']} {r['Time'] or '00:00:00'}",
+            "route": f"{r['Ingress-SBC']} → {r['Egress-SBC']}",
+            "trunk": f"{r['orig_trunk']} → {r['term_trunk']}",
+            "outcome": r["bucket"],
+            "sip": r["sip"],
+            "q850": r["q850"],
+            "setup_ms": round(float(r["pdd"])),
+            "clarity": round(float(r["mos"]), 2) if r["mos"] is not None else None,
+            "lost_packets": int(r["rtp_lost"]),
+            "diagnosis": reason,
+        })
+    return out
 
 
 def get_network_window(
@@ -502,12 +619,22 @@ def get_network_window(
         )
         .order_by(NetworkKpi.step_index)
     ).all()
+    vals = [float(r.kpi_value) for r in rows if float(r.kpi_value) > 0]
+    baseline = round(float(np.median(vals)), 1) if vals else 0.0
     return {
         "node_id": node_id,
         "start_step": start_step,
         "end_step": end_step,
+        "start_time": rows[0].timestamp.strftime("%b %d, %H:%M") if rows else "",
+        "end_time": rows[-1].timestamp.strftime("%b %d, %H:%M") if rows else "",
+        "baseline": baseline,
         "points": [
-            {"step": r.step_index, "value": round(float(r.kpi_value), 2), "kpi_name": r.kpi_name}
+            {
+                "step": r.step_index,
+                "time": r.timestamp.strftime("%b %d %H:%M"),
+                "value": round(float(r.kpi_value), 2),
+                "kpi_name": r.kpi_name,
+            }
             for r in rows
         ],
     }
