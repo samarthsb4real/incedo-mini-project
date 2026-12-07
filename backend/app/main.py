@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 from .agent import (
     dismiss_agent_action,
-    evaluate_incident_for_agent,
     execute_agent_action,
     list_agent_actions,
     run_devsecops_posture_scan,
@@ -77,17 +76,20 @@ def gemini_error_handler(_: Request, exc: GeminiError):
 
 class ActionReq(BaseModel):
     node_id: str | None = None
+    repo_path: str | None = None
     use_ai: bool = True
 
 
 class AskReq(BaseModel):
     question: str
+    history: list[dict[str, str]] = []
     use_ai: bool = True
 
 
 class AgentChatReq(BaseModel):
     message: str
     history: list[dict[str, str]] = []
+    repo_path: str | None = None
     use_ai: bool = True
 
 
@@ -182,21 +184,19 @@ def calls_search(
 
 @app.post("/api/v1/ask")
 def ask_assistant(req: AskReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return answer_operator_question(db, req.question, req.use_ai)
+    return answer_operator_question(db, req.question, req.use_ai, req.history)
 
 
 @app.post("/api/v1/reports/digest")
 def combined_digest(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     rep = run_combined_digest(db, req.use_ai)
-    proposals = evaluate_incident_for_agent(db, rep)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json), "agent_proposals": proposals}
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.post("/api/v1/calls/investigate")
 def investigate(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     rep = run_call_rca(db, req.node_id, req.use_ai)
-    proposals = evaluate_incident_for_agent(db, rep)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json), "agent_proposals": proposals}
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.get("/api/v1/network")
@@ -217,8 +217,7 @@ def network_window(
 @app.post("/api/v1/network/report")
 def network_report(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     rep = run_network_report(db, req.node_id, req.use_ai)
-    proposals = evaluate_incident_for_agent(db, rep)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json), "agent_proposals": proposals}
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.get("/api/v1/agent/actions")
@@ -228,30 +227,33 @@ def agent_actions(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 @app.post("/api/v1/agent/scan")
 def agent_scan(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    return run_devsecops_posture_scan(db, req.use_ai)
+    try:
+        return run_devsecops_posture_scan(db, req.use_ai, req.repo_path)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
 
 
 @app.post("/api/v1/agent/chat/stream")
 def agent_chat_stream(req: AgentChatReq, db: Session = Depends(get_db)) -> StreamingResponse:
     return StreamingResponse(
-        stream_devsecops_chat(db, req.message, req.history, req.use_ai),
+        stream_devsecops_chat(db, req.message, req.history, req.use_ai, req.repo_path),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
 @app.post("/api/v1/agent/actions/{action_id}/run")
-def agent_run_action(action_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    res = execute_agent_action(db, action_id)
+def agent_run_action(action_id: int, repo_path: str | None = Query(default=None), db: Session = Depends(get_db)) -> dict[str, Any]:
+    res = execute_agent_action(db, action_id, repo_path)
     if not res:
         raise HTTPException(status_code=404, detail="Agent action not found")
     return res
 
 
 @app.post("/api/v1/agent/actions/{action_id}/run/stream")
-def agent_run_action_stream(action_id: int, db: Session = Depends(get_db)) -> StreamingResponse:
+def agent_run_action_stream(action_id: int, repo_path: str | None = Query(default=None), db: Session = Depends(get_db)) -> StreamingResponse:
     return StreamingResponse(
-        stream_execute_agent_action(db, action_id),
+        stream_execute_agent_action(db, action_id, repo_path),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )

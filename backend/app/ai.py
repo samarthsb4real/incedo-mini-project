@@ -388,32 +388,86 @@ def run_combined_digest(db: Session, use_ai: bool = True) -> Report:
     return rep
 
 
-def answer_operator_question(db: Session, question: str, use_ai: bool = True) -> dict[str, Any]:
+def answer_operator_question(
+    db: Session,
+    question: str,
+    use_ai: bool = True,
+    history: list[dict[str, str]] | None = None,
+) -> dict[str, Any]:
     q = question.strip()
     calls = get_call_analytics(db)
     net = get_network_analytics(db)
 
+    ck = calls.get("kpis", {})
+    tr = calls.get("triage", {})
+    nk = net.get("kpis", {})
+    co = net.get("co_incidents", [])
+
     context = {
-        "call_summary": calls.get("kpis", {}),
-        "call_triage": calls.get("triage", {}),
+        "cdr_source": {
+            "source_file": calls.get("source_file"),
+            "c_elapsed_ms": calls.get("c_elapsed_ms"),
+            "kpis": ck,
+            "triage": tr,
+        },
         "call_sites": calls.get("nodes", [])[:6],
         "top_routes": calls.get("routes", [])[:5],
-        "network_families": net.get("kpi_families", []),
-        "multi_node_outages": net.get("co_incidents", [])[:5],
-        "sessions_health": net.get("sessions_health", []),
+        "network_source": {
+            "total_samples": nk.get("total_samples"),
+            "node_count": nk.get("node_count"),
+            "kpi_families": net.get("kpi_families", []),
+            "multi_node_outages": co[:5],
+            "correlated_pairs": net.get("correlated_pairs", [])[:4],
+            "sessions_health": net.get("sessions_health", []),
+            "top_anomalies": net.get("anomalies", [])[:5],
+        },
     }
+    recent_turns = [
+        {"role": t.get("role", "user"), "text": str(t.get("text", ""))[:300]}
+        for t in (history or [])[-6:]
+        if t.get("text")
+    ]
     prompt = (
         "You are a helpful Telecom Operations Assistant. Answer the user's question in plain, non-jargon English "
-        "using ONLY the metrics in this JSON. Return JSON with keys \"answer\" (2-4 clear sentences), "
-        "\"highlights\" (list of 2-3 short bullet facts), and \"suggested_tab\" (one of overview, calls, network, reports, devsecops).\n"
-        f"Question: {q}\nData: {json.dumps(context)}"
+        "using ONLY the telemetry JSON provided. Return JSON with keys:\n"
+        '- "answer": 2-4 clear sentences citing exact observed figures\n'
+        '- "reasoning": 1-2 sentences explaining how the evidence connects to the conclusion (XAI rationale)\n'
+        '- "highlights": list of 2-4 short bullet facts\n'
+        '- "citations": list of 2-4 grounded evidence objects with keys "source" (e.g. "VoIP CDR (C99)" or "Network KPIs"), '
+        '"scope" (e.g. "Lon-Site" or "r2..r11"), "metric", and "value"\n'
+        '- "suggested_tab": one of "overview", "calls", "network", "reports"\n'
+        f"Conversation history: {json.dumps(recent_turns)}\n"
+        f"Question: {q}\nTelemetry JSON: {json.dumps(context)}"
     )
     ai_json, provider = ask_gemini_json(prompt, use_ai)
     if "answer" not in ai_json:
         raise GeminiError("Gemini Q&A response missing required 'answer' field.")
+
+    citations = []
+    for c in (ai_json.get("citations") or []):
+        if isinstance(c, dict):
+            citations.append({
+                "source": str(c.get("source", "Telemetry")),
+                "scope": str(c.get("scope", "Global")),
+                "metric": str(c.get("metric", "metric")),
+                "value": str(c.get("value", "")),
+            })
+
+    provenance = {
+        "cdr_file": calls.get("source_file") or "none",
+        "cdr_rows": int(ck.get("total_calls", 0) or 0),
+        "c_elapsed_ms": calls.get("c_elapsed_ms"),
+        "network_samples": int(nk.get("total_samples", 0) or 0),
+        "network_nodes": int(nk.get("node_count", 0) or 0),
+        "co_incident_count": len(co),
+    }
+
     return {
         "answer": str(ai_json["answer"]),
+        "reasoning": str(ai_json.get("reasoning", "")),
         "highlights": [str(x) for x in ai_json.get("highlights", [])],
+        "citations": citations,
+        "provenance": provenance,
         "suggested_tab": str(ai_json.get("suggested_tab", "overview")),
         "provider": provider,
     }

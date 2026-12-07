@@ -144,6 +144,10 @@
     .chat-msg { padding: 12px; border: 1px solid var(--border-subtle); background: #ffffff; }
     .chat-msg.user { background: var(--bg-tint); border-left: 3px solid var(--brand-navy); align-self: flex-end; width: min(88%, 620px); }
     .chat-msg.agent { border-left: 3px solid var(--brand-orange); }
+    .noc-chat-feed { min-height: 220px; max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); margin-bottom: 12px; }
+    .xai-box { margin-top: 10px; padding: 10px 12px; background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-left: 3px solid var(--brand-navy); font-size: 12px; }
+    .xai-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+    .xai-ref { background: #ffffff; border: 1px solid var(--border-subtle); padding: 8px 10px; }
     .exec-console { background: #0b152a; color: #e2e8f0; padding: 10px 12px; font-size: 12px; margin: 8px 0; border-radius: 2px; }
     .exec-line { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
     @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.3} }
@@ -271,7 +275,7 @@
       selectedCall: null,
       inlineRca: null,
       askText: '',
-      askReply: null,
+      askMessages: [],
       zoom: null,
       selectedReportId: null,
       reportQuery: '',
@@ -284,6 +288,7 @@
       reports: [],
       agentActions: [],
       agentScan: null,
+      agentRepoPath: '.',
       agentChatInput: '',
       agentStreaming: false,
       agentMessages: [],
@@ -377,24 +382,49 @@
 
     async function askQuestion(preset) {
       const q = (preset || state.askText || '').trim();
-      if (!q) return;
-      state.askText = q;
+      if (!q || state.busy) return;
+      if (!preset) state.askText = '';
+      const history = state.askMessages
+        .filter((m) => m.text)
+        .slice(-6)
+        .map((m) => ({ role: m.role, text: m.text }));
+      state.askMessages.push({ role: 'user', text: q });
       state.busy = true;
       render();
+      const feed = document.getElementById('noc-chat-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
       try {
         const res = await fetch('/api/v1/ask', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: q, use_ai: true }),
+          body: JSON.stringify({ question: q, history, use_ai: true }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Assistant request failed');
-        state.askReply = data;
+        state.askMessages.push({
+          role: 'agent',
+          text: data.answer,
+          reasoning: data.reasoning || '',
+          highlights: data.highlights || [],
+          citations: data.citations || [],
+          provenance: data.provenance || null,
+          suggested_tab: data.suggested_tab || 'overview',
+          provider: data.provider || '',
+        });
       } catch (e) {
+        state.askMessages.push({ role: 'agent', text: `Error: ${e.message || 'Could not answer question'}`, isError: true });
         showBanner(e.message || 'Could not answer question', true);
       } finally {
         state.busy = false;
         render();
+        const feed2 = document.getElementById('noc-chat-feed');
+        if (feed2) feed2.scrollTop = feed2.scrollHeight;
       }
+    }
+
+    function clearNocChat() {
+      if (state.busy) return;
+      state.askMessages = [];
+      render();
     }
 
     async function runRca(nodeId, stayInCalls = false) {
@@ -580,7 +610,12 @@
       state.agentMessages.push({ role: 'user', text });
       const agentMsg = { role: 'agent', steps: [], proposals: [], highlights: [], text: '', ai_provider: '', done: false };
       state.agentMessages.push(agentMsg);
-      return _streamSse('/api/v1/agent/chat/stream', { message: text, history, use_ai: true }, agentMsg);
+      return _streamSse('/api/v1/agent/chat/stream', {
+        message: text,
+        history,
+        repo_path: state.agentRepoPath || '.',
+        use_ai: true,
+      }, agentMsg);
     }
 
     function newAgentChat() {
@@ -590,15 +625,16 @@
     }
 
     function runAgentScan() {
-      return sendAgentChat('Run full security & posture scan');
+      return sendAgentChat('Run full security audit and list any pending actions');
     }
 
     function approveAgentAction(id) {
       if (state.agentStreaming) return;
-      state.agentMessages.push({ role: 'user', text: `Approve & dry-run action #${id}` });
+      state.agentMessages.push({ role: 'user', text: `Approve & execute action #${id}` });
       const agentMsg = { role: 'agent', steps: [], proposals: [], highlights: [], text: '', ai_provider: '', done: false };
       state.agentMessages.push(agentMsg);
-      return _streamSse(`/api/v1/agent/actions/${id}/run/stream`, {}, agentMsg);
+      const q = encodeURIComponent(state.agentRepoPath || '.');
+      return _streamSse(`/api/v1/agent/actions/${id}/run/stream?repo_path=${q}`, {}, agentMsg);
     }
 
     async function dismissAgentAction(id) {
@@ -709,7 +745,7 @@
 
     function render() {
       const view = document.getElementById('view');
-      const { status, calls, network, reports, busy, zoom, askReply } = state;
+      const { status, calls, network, reports, busy, zoom } = state;
       if (!status) return;
 
       if (state.tab === 'overview') {
@@ -750,24 +786,70 @@
             </div>
           </div>
 
-          <section class="ask-box">
-            <div class="kpi-label" style="font-weight:600;color:var(--bg-shell);">Ask Operations Assistant</div>
+          <section class="ask-box" style="padding:20px;">
+            <div class="tile-head">
+              <div>
+                <h2 class="tile-title" style="font-size:16px;">Operations AI Assistant &amp; Evidence Console (XAI)</h2>
+                <div class="kpi-sub">Multi-turn Q&amp;A grounded in C99 CDR analysis &amp; network telemetry, with cited source references for explainability.</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" ${busy ? 'disabled' : ''} onclick="clearNocChat()">New Chat</button>
+            </div>
+            <div id="noc-chat-feed" class="noc-chat-feed">
+              ${state.askMessages.length ? state.askMessages.map((m) => {
+                if (m.role === 'user') {
+                  return `<div class="chat-msg user"><div class="kpi-label" style="margin-bottom:2px;">Operator</div><div>${esc(m.text)}</div></div>`;
+                }
+                const tabBtn = m.suggested_tab && m.suggested_tab !== 'overview'
+                  ? `<button class="btn btn-secondary btn-sm" onclick="setTab('${esc(m.suggested_tab)}')">Open ${esc(m.suggested_tab === 'calls' ? 'Call Investigator' : (m.suggested_tab === 'network' ? 'Network Health' : 'Report Studio'))}</button>`
+                  : '';
+                return `
+                  <div class="chat-msg agent" style="${m.isError ? 'border-left-color:var(--red-60);background:#fef2f2;' : ''}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                      <strong>Operations Assistant</strong>
+                      <span class="kpi-sub mono">${esc(m.provider || '')}</span>
+                    </div>
+                    <p style="margin:0 0 8px;">${formatInlineMd(m.text)}</p>
+                    ${m.highlights?.length ? `<ul style="margin:0 0 8px;padding-left:18px;">${m.highlights.map((h) => `<li>${formatInlineMd(h)}</li>`).join('')}</ul>` : ''}
+                    ${(m.reasoning || m.citations?.length || m.provenance) ? `
+                      <div class="xai-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <strong style="color:var(--brand-navy);">Explainability &amp; Grounded References (XAI)</strong>
+                          ${tabBtn}
+                        </div>
+                        ${m.reasoning ? `<div style="margin-top:6px;color:var(--ink-primary);"><strong>Reasoning:</strong> ${esc(m.reasoning)}</div>` : ''}
+                        ${m.citations?.length ? `
+                          <div class="xai-grid">
+                            ${m.citations.map((c) => `
+                              <div class="xai-ref">
+                                <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+                                  <span class="tag tag-info">${esc(c.source)}</span>
+                                  <span class="mono" style="color:var(--ink-secondary);">${esc(c.scope)}</span>
+                                </div>
+                                <div style="margin-top:5px;"><strong>${esc(c.metric)}:</strong> <span class="mono">${esc(c.value)}</span></div>
+                              </div>`).join('')}
+                          </div>` : ''}
+                        ${m.provenance ? `
+                          <div class="mono" style="margin-top:8px;color:var(--ink-secondary);font-size:11px;">
+                            Data Sources Checked: ${esc(m.provenance.cdr_file)} (${Number(m.provenance.cdr_rows).toLocaleString()} CDRs in ${m.provenance.c_elapsed_ms ?? '-'} ms) · Network KPIs (${Number(m.provenance.network_samples).toLocaleString()} samples across ${m.provenance.network_nodes} nodes, ${m.provenance.co_incident_count} multi-node outages)
+                          </div>` : ''}
+                      </div>` : ''}
+                  </div>`;
+              }).join('') : `
+                <div class="chat-msg agent">
+                  <strong>Operations Assistant Ready</strong>
+                  <p class="kpi-sub" style="margin:4px 0 0;">Ask any question about call failures, SIP/Q.850 codes, voice quality, trunk paths, or network outages. Every answer displays the exact metrics, reasoning, and dataset sources used (XAI).</p>
+                </div>`}
+            </div>
             <div class="ask-row">
-              <input id="ask-input" name="ask_input" class="input" placeholder="Ask about failing calls, voice quality, or network outages…" value="${esc(state.askText)}" oninput="state.askText=this.value" onkeydown="if(event.key==='Enter')askQuestion()" />
-              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="askQuestion()">${busy ? 'Thinking…' : 'Ask'}</button>
+              <input id="ask-input" name="ask_input" class="input" style="padding:10px 12px;font-size:14px;" placeholder="Ask about failing calls, trunk routes, voice clarity, or network outages (supports follow-up questions)…" value="${esc(state.askText)}" oninput="state.askText=this.value" onkeydown="if(event.key==='Enter')askQuestion()" />
+              <button class="btn btn-primary" style="padding:10px 18px;" ${busy ? 'disabled' : ''} onclick="askQuestion()">${busy ? 'Analyzing…' : 'Ask AI'}</button>
             </div>
             <div class="chip-row">
-              <button class="chip" onclick="askQuestion('Why are calls failing at Lon-Site?')">Why are calls failing at London?</button>
-              <button class="chip" onclick="askQuestion('What caused the shared network session drops?')">What caused shared network outages?</button>
-              <button class="chip" onclick="askQuestion('How is voice clarity across connected calls?')">How is voice clarity overall?</button>
+              <button class="chip" onclick="askQuestion('Why are calls failing at Lon-Site and which trunk route is worst?')">Why are calls failing at London?</button>
+              <button class="chip" onclick="askQuestion('What caused the shared network session outages?')">What caused shared network outages?</button>
+              <button class="chip" onclick="askQuestion('How is voice clarity and packet loss across connected calls?')">Voice clarity &amp; packet loss summary</button>
+              <button class="chip" onclick="askQuestion('Compare Mia-Site vs Fran-Site call reliability')">Compare Mia-Site vs Fran-Site</button>
             </div>
-            ${askReply ? `
-              <div style="margin-top:12px;padding-top:12px;border-top:1px solid #e0e0e0;">
-                <p style="margin:0 0 6px;">${esc(askReply.answer)}</p>
-                <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#525252;">
-                  ${(askReply.highlights || []).map((h) => `<span>• ${esc(h)}</span>`).join('')}
-                </div>
-              </div>` : ''}
           </section>
 
           <div class="grid-4">
@@ -1063,7 +1145,7 @@
               <strong>DevSecOps Agent</strong>
               <span class="tag tag-info">Gemini ReAct Ready</span>
             </div>
-            <p style="margin:0;">Ask me to inspect real repo files (<code class="mono">Dockerfile</code>, <code class="mono">c_lib/Makefile</code>), run diagnostics (<code class="mono">git status</code>, C99 unit tests, listening ports), query live call/network anomalies, or stage real file patches for approval.</p>
+            <p style="margin:0;">Pure DevSecOps workbench: inspect any target repository, scan for leaked secrets, audit <code class="mono">Dockerfile</code> &amp; build hardening, run CI tests, stage real unified-diff patches, and execute queued fixes.</p>
           </div>`;
       }
       return state.agentMessages.map((m) => {
@@ -1166,9 +1248,12 @@
         <div class="page-head">
           <div>
             <h1 class="page-title">Autonomous DevSecOps Agent</h1>
-            <p class="page-sub">Real-time streaming execution console for security posture audits, telecom incident correlation, and gated dry-run remediation.</p>
+            <p class="page-sub">Independent security, CI/CD &amp; infrastructure agent: secret scanning, container &amp; compiler hardening, test execution, and live diff patching.</p>
           </div>
-          <button class="btn btn-primary" ${state.agentStreaming ? 'disabled' : ''} onclick="runAgentScan()">${state.agentStreaming ? 'Streaming…' : 'Run Full Security & Telemetry Scan'}</button>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="agent-repo-input" class="input mono" style="width:220px;" title="Target repository path" placeholder="Target repo path (default .)" value="${esc(state.agentRepoPath)}" oninput="state.agentRepoPath=this.value" />
+            <button class="btn btn-primary" ${state.agentStreaming ? 'disabled' : ''} onclick="runAgentScan()">${state.agentStreaming ? 'Streaming…' : 'Run Security & CI Audit'}</button>
+          </div>
         </div>
         <div class="agent-split">
           <section class="tile" style="margin-bottom:0;">
@@ -1181,14 +1266,14 @@
             </div>
             <div id="agent-chat-feed" class="chat-feed">${renderAgentFeedHtml()}</div>
             <div class="ask-row">
-              <input id="agent-chat-input" class="input" placeholder="Ask anything (e.g., Inspect Dockerfile and propose a non-root patch, compare Mia-Site vs Lon-Site)…" value="${esc(state.agentChatInput)}" oninput="state.agentChatInput=this.value" onkeydown="if(event.key==='Enter')sendAgentChat()" />
+              <input id="agent-chat-input" class="input" placeholder="Instruct agent (e.g., Inspect Dockerfile and stage non-root patch, run pytest, execute action #2)…" value="${esc(state.agentChatInput)}" oninput="state.agentChatInput=this.value" onkeydown="if(event.key==='Enter')sendAgentChat()" />
               <button class="btn btn-primary" ${state.agentStreaming ? 'disabled' : ''} onclick="sendAgentChat()">${state.agentStreaming ? 'Running…' : 'Send'}</button>
             </div>
             <div class="chip-row">
-              <button class="chip" onclick="sendAgentChat('Audit security posture and propose real fixes for any warnings')">Audit &amp; propose fixes</button>
+              <button class="chip" onclick="sendAgentChat('Audit secrets, Dockerfile, C99 build flags & dependencies')">Full security audit</button>
               <button class="chip" onclick="sendAgentChat('Inspect Dockerfile and propose a non-root USER patch')">Harden Dockerfile</button>
-              <button class="chip" onclick="sendAgentChat('Check C99 tests and Makefile hardening flags')">Verify C99 build &amp; flags</button>
-              <button class="chip" onclick="sendAgentChat('Which SBC site and trunk has the highest SIP failure rate?')">Top failing SBC route</button>
+              <button class="chip" onclick="sendAgentChat('Run C99 tests and inspect Makefile hardening flags')">Run C99 build &amp; tests</button>
+              <button class="chip" onclick="sendAgentChat('List all pending actions and inspect git status')">Queue &amp; git status</button>
             </div>
           </section>
           <aside id="agent-side-panel">${renderAgentSideHtml()}</aside>

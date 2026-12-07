@@ -12,8 +12,7 @@ from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from .ai import GeminiError, ask_gemini_json, call_gemini_tools
-from .db import ROOT_DIR, AgentAction, C_LIB_PATH, Report
-from .engine import c_engine_available, get_call_analytics, get_network_analytics, search_calls
+from .db import ROOT_DIR, AgentAction
 
 _SECRET_PATTERNS = [
     ("Google/Gemini API Key", re.compile(r"AIza[0-9A-Za-z\-_]{35}|AQ\.[0-9A-Za-z\-_]{30,}")),
@@ -23,15 +22,14 @@ _SECRET_PATTERNS = [
 
 _SKIP_DIRS = {".git", ".venv", "__pycache__", ".pytest_cache", "node_modules", ".next", "out"}
 _SYSTEM_PROMPT = (
-    "You are an Autonomous DevSecOps & Telecom Reliability AI Agent inside the TelecomOps AI console. "
-    "You have real workspace inspection, diagnostic, telemetry, and file-patching tools.\n"
+    "You are an Autonomous DevSecOps AI Agent. You help engineers audit repositories, harden containers and builds, "
+    "detect leaked secrets, inspect git state, run CI tests, stage real unified-diff file patches, and execute approved queue actions.\n"
     "Rules:\n"
-    "1. NEVER guess file contents, metrics, or root causes — call the relevant tools first to observe real state.\n"
-    "2. Keep tool calls focused on what the operator asked (e.g. if asked about Dockerfile, read Dockerfile before proposing a fix; "
-    "if asked about an SBC site or network node, inspect telemetry; if asked for a full security scan, run run_security_audit).\n"
-    "3. Only call propose_file_patch when you have read the file via read_repo_file and verified an exact old_snippet.\n"
-    "4. Do NOT claim a patch is applied yet when calling propose_file_patch — it is staged for operator approval via Approve & Apply.\n"
-    "5. Answer crisply in plain English citing the real lines, metrics, or command outputs you observed."
+    "1. NEVER invent file contents, test outputs, or queue IDs — call tools first to observe real state.\n"
+    "2. If and ONLY if the engineer explicitly asks to execute/run/apply/approve an action (e.g. 'execute action #12', 'run pending fixes', 'approve #4'), call "
+    "list_queued_actions if needed and then execute_queued_action(action_id); otherwise leave staged patches pending for review.\n"
+    "3. Only call propose_file_patch after reading the target file via read_repo_file and verifying an exact unique old_snippet.\n"
+    "4. Summarize concisely in plain English citing the real lines, diffs, or test outputs you observed."
 )
 
 
@@ -52,11 +50,21 @@ def _serialize_action(a: AgentAction) -> dict[str, Any]:
     }
 
 
-def _safe_repo_path(rel_path: str, allow_write: bool = False) -> Path:
-    root = ROOT_DIR.resolve()
+def _resolve_repo_root(repo_path: str | None = None) -> Path:
+    raw = (repo_path or "").strip()
+    if not raw or raw == ".":
+        return ROOT_DIR.resolve()
+    candidate = Path(raw).expanduser().resolve()
+    if not candidate.is_dir():
+        raise ValueError(f"Target repository directory does not exist: {raw}")
+    return candidate
+
+
+def _safe_repo_path(rel_path: str, allow_write: bool = False, repo_root: Path | None = None) -> Path:
+    root = (repo_root or ROOT_DIR).resolve()
     target = (root / rel_path.lstrip("/")).resolve()
     if root not in target.parents and target != root:
-        raise ValueError("Path escapes workspace root.")
+        raise ValueError("Path escapes target repository root.")
     rel = target.relative_to(root).as_posix()
     if any(part in _SKIP_DIRS for part in target.parts) or rel == ".env" or rel.endswith(".db"):
         raise ValueError(f"Access restricted for path: {rel}")
@@ -65,46 +73,45 @@ def _safe_repo_path(rel_path: str, allow_write: bool = False) -> Path:
     return target
 
 
-def _scan_workspace_posture() -> dict[str, Any]:
+def _scan_workspace_posture(repo_root: Path | None = None) -> dict[str, Any]:
+    root = (repo_root or ROOT_DIR).resolve()
     checks: list[dict[str, Any]] = []
     secret_hits: list[str] = []
 
-    scan_roots = [ROOT_DIR / "backend" / "app", ROOT_DIR / "c_lib" / "src", ROOT_DIR / "c_lib" / "include"]
-    for base in scan_roots:
-        if not base.exists():
+    for p in root.rglob("*"):
+        if not p.is_file() or any(part in _SKIP_DIRS for part in p.parts):
             continue
-        for p in base.rglob("*"):
-            if not p.is_file() or p.suffix not in {".py", ".c", ".h", ".yml", ".yaml"}:
-                continue
-            text = p.read_text(encoding="utf-8", errors="ignore")
-            for idx, line in enumerate(text.splitlines(), 1):
-                for label, pat in _SECRET_PATTERNS:
-                    if pat.search(line):
-                        secret_hits.append(f"{p.relative_to(ROOT_DIR)}:{idx} ({label})")
+        rel = p.relative_to(root).as_posix()
+        if rel == ".env" or rel.startswith("data/") or p.suffix not in {".py", ".c", ".h", ".js", ".ts", ".yml", ".yaml", ".json", ".sh"}:
+            continue
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        for idx, line in enumerate(text.splitlines(), 1):
+            for label, pat in _SECRET_PATTERNS:
+                if pat.search(line):
+                    secret_hits.append(f"{rel}:{idx} ({label})")
 
     checks.append({
         "id": "secret_scan",
         "title": "Source & Config Secret Scan",
         "status": "WARN" if secret_hits else "PASS",
-        "detail": f"Flagged {len(secret_hits)} potential secret pattern(s)." if secret_hits else "Zero hardcoded API keys or private keys detected in C/Python source.",
+        "detail": f"Flagged {len(secret_hits)} potential secret pattern(s)." if secret_hits else "Zero hardcoded API keys, tokens, or private keys found in tracked source.",
         "hits": secret_hits[:5],
     })
 
-    makefile = ROOT_DIR / "c_lib" / "Makefile"
-    mk_text = makefile.read_text(encoding="utf-8", errors="ignore") if makefile.exists() else ""
-    has_strict_warnings = "-Wall" in mk_text and "-Werror" in mk_text
-    has_stack_prot = "-fstack-protector" in mk_text
-    checks.append({
-        "id": "c_binary_hardening",
-        "title": "Native C99 Library Hardening",
-        "status": "PASS" if (c_engine_available() and has_strict_warnings and has_stack_prot) else "WARN",
-        "detail": (
-            f"Shared lib present={c_engine_available()}, strict warnings={has_strict_warnings}, "
-            f"stack-protector={has_stack_prot}."
-        ),
-    })
+    makefile = root / "c_lib" / "Makefile"
+    if makefile.exists():
+        mk_text = makefile.read_text(encoding="utf-8", errors="ignore")
+        has_strict_warnings = "-Wall" in mk_text and "-Werror" in mk_text
+        has_stack_prot = "-fstack-protector" in mk_text
+        lib_exists = (root / "c_lib" / "libcalllog.so").exists()
+        checks.append({
+            "id": "c_binary_hardening",
+            "title": "Native C/C++ Build Hardening",
+            "status": "PASS" if (lib_exists and has_strict_warnings and has_stack_prot) else "WARN",
+            "detail": f"Shared lib={lib_exists}, -Wall/-Werror={has_strict_warnings}, -fstack-protector={has_stack_prot}.",
+        })
 
-    dockerfile = ROOT_DIR / "Dockerfile"
+    dockerfile = root / "Dockerfile"
     if dockerfile.exists():
         df_text = dockerfile.read_text(encoding="utf-8", errors="ignore")
         has_user = bool(re.search(r"^\s*USER\s+(?!root\b)\S+", df_text, re.MULTILINE))
@@ -116,28 +123,39 @@ def _scan_workspace_posture() -> dict[str, Any]:
             "detail": f"Non-root USER={has_user}, unpinned :latest={uses_latest}.",
         })
 
-    req_file = ROOT_DIR / "requirements.txt"
+    req_file = root / "requirements.txt"
     if not req_file.exists():
-        req_file = ROOT_DIR / "backend" / "requirements.txt"
-    req_lines = [ln.strip() for ln in req_file.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip() and not ln.startswith("#")] if req_file.exists() else []
-    unpinned = [ln for ln in req_lines if "==" not in ln and ">=" not in ln]
+        req_file = root / "backend" / "requirements.txt"
+    if req_file.exists():
+        req_lines = [ln.strip() for ln in req_file.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip() and not ln.startswith("#")]
+        unpinned = [ln for ln in req_lines if "==" not in ln and ">=" not in ln]
+        checks.append({
+            "id": "dependency_hygiene",
+            "title": "Python Dependency Pinning",
+            "status": "PASS" if (req_lines and not unpinned) else "WARN",
+            "detail": f"{len(req_lines)} package spec(s) checked, {len(unpinned)} unpinned.",
+        })
+
+    gitignore = root / ".gitignore"
+    gi_text = gitignore.read_text(encoding="utf-8", errors="ignore") if gitignore.exists() else ""
+    env_ignored = bool(re.search(r"^\s*\.env\s*$", gi_text, re.MULTILINE))
     checks.append({
-        "id": "dependency_hygiene",
-        "title": "Python Dependency Pinning",
-        "status": "PASS" if (req_lines and not unpinned) else "WARN",
-        "detail": f"{len(req_lines)} package spec(s) checked, {len(unpinned)} unpinned.",
+        "id": "repo_hygiene",
+        "title": "Secret Exclusion (.gitignore)",
+        "status": "PASS" if env_ignored else "WARN",
+        "detail": ".env excluded from git." if env_ignored else ".env is not listed in .gitignore.",
     })
 
     passed = sum(1 for c in checks if c["status"] == "PASS")
     score = round((passed / max(1, len(checks))) * 100)
-    return {"posture_score": score, "checks": checks, "secret_hits": secret_hits}
+    return {"repo_root": str(root), "posture_score": score, "checks": checks, "secret_hits": secret_hits}
 
 
 def _create_action_if_new(db: Session, **kwargs: Any) -> AgentAction:
     existing = db.scalar(
         select(AgentAction).where(
             AgentAction.title == kwargs["title"],
-            AgentAction.target_node == kwargs.get("target_node", "platform"),
+            AgentAction.target_node == kwargs.get("target_node", "workspace"),
             AgentAction.status == "pending_approval",
         )
     )
@@ -150,123 +168,121 @@ def _create_action_if_new(db: Session, **kwargs: Any) -> AgentAction:
     return act
 
 
-def _run_diag_command(db: Session, check: str) -> dict[str, Any]:
-    if check == "git_status":
-        p = subprocess.run(["git", "status", "--short"], cwd=ROOT_DIR, capture_output=True, text=True, timeout=10)
-        return {"ok": p.returncode == 0, "output": (p.stdout or p.stderr or "Clean working tree").strip()[:1500]}
-    if check == "c_lib_test":
-        p = subprocess.run(["make", "-C", "c_lib", "clean", "all", "test"], cwd=ROOT_DIR, capture_output=True, text=True, timeout=25)
-        return {"ok": p.returncode == 0, "output": (p.stdout + "\n" + p.stderr).strip()[:1800]}
-    if check == "pip_list":
+def _run_ci_command(cmd_name: str, repo_root: Path | None = None) -> dict[str, Any]:
+    root = (repo_root or ROOT_DIR).resolve()
+    if cmd_name == "git_status":
+        p = subprocess.run(["git", "status", "--short"], cwd=root, capture_output=True, text=True, timeout=10)
+        return {"ok": p.returncode == 0, "output": (p.stdout or p.stderr or "Clean working tree").strip()[:2000]}
+    if cmd_name == "git_diff":
+        p = subprocess.run(["git", "diff", "--stat"], cwd=root, capture_output=True, text=True, timeout=10)
+        return {"ok": p.returncode == 0, "output": (p.stdout or p.stderr or "No unstaged diff").strip()[:2000]}
+    if cmd_name == "c_lib_test":
+        if not (root / "c_lib" / "Makefile").exists():
+            return {"ok": False, "error": "No c_lib/Makefile in target repository."}
+        p = subprocess.run(["make", "-C", "c_lib", "clean", "all", "test"], cwd=root, capture_output=True, text=True, timeout=30)
+        return {"ok": p.returncode == 0, "output": (p.stdout + "\n" + p.stderr).strip()[:2000]}
+    if cmd_name == "pytest_suite":
+        py = ROOT_DIR / ".venv" / "bin" / "pytest"
+        cmd = [str(py if py.exists() else "pytest"), "-q"]
+        if (root / "backend" / "tests").is_dir():
+            cmd.append("backend/tests")
+        p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=60)
+        return {"ok": p.returncode == 0, "output": (p.stdout + "\n" + p.stderr).strip()[:2000]}
+    if cmd_name == "pip_list":
         py = ROOT_DIR / ".venv" / "bin" / "python"
-        p = subprocess.run([str(py), "-m", "pip", "list", "--format=json"], cwd=ROOT_DIR, capture_output=True, text=True, timeout=15)
+        p = subprocess.run([str(py if py.exists() else "python3"), "-m", "pip", "list", "--format=json"], cwd=root, capture_output=True, text=True, timeout=15)
         pkgs = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else []
-        return {"ok": p.returncode == 0, "count": len(pkgs), "packages": pkgs[:25]}
-    if check == "listening_ports":
+        return {"ok": p.returncode == 0, "count": len(pkgs), "packages": pkgs[:30]}
+    if cmd_name == "listening_ports":
         p = subprocess.run(["ss", "-tln"], capture_output=True, text=True, timeout=10)
-        return {"ok": p.returncode == 0, "output": p.stdout.strip()[:1200] or p.stderr.strip()}
-    if check == "recent_reports":
-        reps = db.scalars(select(Report).order_by(desc(Report.id)).limit(8)).all()
-        return {
-            "ok": True,
-            "reports": [{"id": r.id, "module": r.module, "title": r.title, "severity": r.severity, "ai_provider": r.ai_provider} for r in reps],
-        }
-    return {"ok": False, "error": f"Unknown diagnostic check '{check}'. Allowed: git_status, c_lib_test, pip_list, listening_ports, recent_reports."}
+        return {"ok": p.returncode == 0, "output": (p.stdout or p.stderr).strip()[:1500]}
+    return {"ok": False, "error": f"Unknown CI command '{cmd_name}'."}
 
 
 _TOOL_DECLARATIONS = [{
     "functionDeclarations": [
         {
             "name": "list_repo_files",
-            "description": "List real source, build, config, and doc files in the repository.",
-            "parameters": {
-                "type": "object",
-                "properties": {"subdir": {"type": "string", "description": "Optional relative subdirectory such as 'backend/app' or 'c_lib'."}},
-            },
+            "description": "List source, CI, container, dependency, and doc files in the target repository.",
+            "parameters": {"type": "object", "properties": {"subdir": {"type": "string"}}},
         },
         {
             "name": "read_repo_file",
-            "description": "Read exact line-numbered contents from a workspace file (e.g. Dockerfile, c_lib/Makefile, backend/app/main.py).",
+            "description": "Read exact line-numbered contents of a repository file (e.g. Dockerfile, c_lib/Makefile, .gitignore).",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "path": {"type": "string", "description": "Relative path from workspace root."},
-                    "start_line": {"type": "integer", "description": "1-based start line (default 1)."},
-                    "end_line": {"type": "integer", "description": "1-based end line (default 120)."},
+                    "path": {"type": "string"},
+                    "start_line": {"type": "integer"},
+                    "end_line": {"type": "integer"},
                 },
                 "required": ["path"],
             },
         },
         {
+            "name": "search_repo_code",
+            "description": "Search code and config files for a regex or literal string.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "pattern": {"type": "string"},
+                    "subdir": {"type": "string"},
+                },
+                "required": ["pattern"],
+            },
+        },
+        {
             "name": "run_security_audit",
-            "description": "Run workspace security and hygiene checks (source secret scan, C99 hardening flags, Dockerfile non-root/tag check, dependency pinning).",
+            "description": "Run workspace security checks (secret scan, C/C++ build hardening, Dockerfile non-root/tag hygiene, dependency pinning, .gitignore).",
             "parameters": {"type": "object", "properties": {}},
         },
         {
-            "name": "run_diag_command",
-            "description": "Run a real local diagnostic check safely.",
+            "name": "run_ci_command",
+            "description": "Run a real local DevOps/CI check.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "check": {
+                    "command": {
                         "type": "string",
-                        "enum": ["git_status", "c_lib_test", "pip_list", "listening_ports", "recent_reports"],
-                        "description": "Which real diagnostic command to run.",
+                        "enum": ["git_status", "git_diff", "c_lib_test", "pytest_suite", "pip_list", "listening_ports"],
                     }
                 },
-                "required": ["check"],
-            },
-        },
-        {
-            "name": "query_call_telemetry",
-            "description": "Query live C99 VoIP CDR analytics, per-SBC failure breakdown, trunk routes, or search specific call records.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "node_id": {"type": "string", "description": "Optional SBC filter (e.g. Lon-Site, Fran-Site, Mia-Site, WaDC-Site)."},
-                    "outcome": {"type": "string", "description": "Optional call outcome filter: Failed, Poor Audio, or Clean."},
-                    "query": {"type": "string", "description": "Optional SIP code/trunk search term (e.g. 404, 487, UNMAPPED)."},
-                },
-            },
-        },
-        {
-            "name": "query_network_telemetry",
-            "description": "Query live 150k-row network KPI telemetry: KPI families, co-incident multi-node outages, correlated node pairs, and top anomaly windows.",
-            "parameters": {
-                "type": "object",
-                "properties": {"node_id": {"type": "string", "description": "Optional node filter (e.g. r1, r6, r14)."}},
+                "required": ["command"],
             },
         },
         {
             "name": "propose_file_patch",
-            "description": "Stage a concrete, inspectable file edit (unified diff) in the Remediation Queue for operator approval. Only call after reading the target file.",
+            "description": "Stage a concrete unified-diff file patch in the Remediation Queue. Only call after reading the target file.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "target_file": {"type": "string", "description": "Relative file path (e.g. Dockerfile or c_lib/Makefile)."},
-                    "old_snippet": {"type": "string", "description": "Exact existing text in the file to replace (must match uniquely)."},
-                    "new_snippet": {"type": "string", "description": "Replacement text."},
-                    "title": {"type": "string", "description": "Short actionable title."},
-                    "rationale": {"type": "string", "description": "Why this patch fixes the issue."},
+                    "target_file": {"type": "string"},
+                    "old_snippet": {"type": "string"},
+                    "new_snippet": {"type": "string"},
+                    "title": {"type": "string"},
+                    "rationale": {"type": "string"},
                     "risk_level": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]},
                 },
                 "required": ["target_file", "old_snippet", "new_snippet", "title", "rationale", "risk_level"],
             },
         },
         {
-            "name": "propose_ops_action",
-            "description": "Stage an operational telecom remediation (e.g. trunk route quarantine or collector check) for operator verification & approval.",
+            "name": "list_queued_actions",
+            "description": "List staged remediation actions and their IDs/statuses from the DevSecOps Remediation Queue.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "target_node": {"type": "string"},
-                    "action_type": {"type": "string", "enum": ["route_quarantine", "collector_restart", "config_hardening"]},
-                    "title": {"type": "string"},
-                    "rationale": {"type": "string"},
-                    "command_or_steps": {"type": "string"},
-                    "risk_level": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]},
+                    "status": {"type": "string", "enum": ["all", "pending_approval", "executed", "dismissed"]},
                 },
-                "required": ["target_node", "action_type", "title", "rationale", "command_or_steps", "risk_level"],
+            },
+        },
+        {
+            "name": "execute_queued_action",
+            "description": "Execute a queued DevSecOps action by ID (applies file_patch diffs or runs verification checks, then updates status to executed).",
+            "parameters": {
+                "type": "object",
+                "properties": {"action_id": {"type": "integer"}},
+                "required": ["action_id"],
             },
         },
     ]
@@ -277,92 +293,79 @@ def _dispatch_tool(
     db: Session,
     name: str,
     args: dict[str, Any],
+    repo_root: Path,
     staged_out: list[dict[str, Any]],
+    updated_out: list[dict[str, Any]],
     last_posture: list[dict[str, Any]],
 ) -> tuple[dict[str, Any], str, str]:
-    """Executes a real tool call and returns (structured_response, status_badge, short_console_summary)."""
     if name == "list_repo_files":
         subdir = str(args.get("subdir") or "").strip()
-        base = _safe_repo_path(subdir or ".") if subdir else ROOT_DIR.resolve()
+        base = _safe_repo_path(subdir or ".", repo_root=repo_root) if subdir else repo_root
         files = []
         for p in sorted(base.rglob("*")):
             if not p.is_file():
                 continue
-            rel = p.relative_to(ROOT_DIR.resolve()).as_posix()
+            rel = p.relative_to(repo_root).as_posix()
             if any(part in _SKIP_DIRS for part in p.parts) or rel == ".env" or rel.endswith(".db") or rel.startswith("data/public/"):
                 continue
             files.append(rel)
-            if len(files) >= 60:
+            if len(files) >= 80:
                 break
-        return {"files": files}, "DONE", f"Listed {len(files)} file(s)"
+        return {"repo_root": str(repo_root), "files": files}, "DONE", f"Listed {len(files)} file(s)"
 
     if name == "read_repo_file":
         rel = str(args.get("path") or "")
-        p = _safe_repo_path(rel)
+        p = _safe_repo_path(rel, repo_root=repo_root)
         if not p.is_file():
             return {"error": f"File not found: {rel}"}, "WARN", f"Missing file {rel}"
         lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
         s = max(1, int(args.get("start_line") or 1))
-        e = min(len(lines), int(args.get("end_line") or min(len(lines), s + 119)))
+        e = min(len(lines), int(args.get("end_line") or min(len(lines), s + 139)))
         numbered = "\n".join(f"{i}: {lines[i - 1]}" for i in range(s, e + 1))
         return {"path": rel, "total_lines": len(lines), "content": numbered}, "DONE", f"Read {rel} lines {s}-{e} ({len(lines)} total)"
 
+    if name == "search_repo_code":
+        pat_raw = str(args.get("pattern") or "")
+        subdir = str(args.get("subdir") or "").strip()
+        base = _safe_repo_path(subdir or ".", repo_root=repo_root) if subdir else repo_root
+        rx = re.compile(pat_raw, re.IGNORECASE)
+        matches = []
+        for p in sorted(base.rglob("*")):
+            if not p.is_file() or any(part in _SKIP_DIRS for part in p.parts):
+                continue
+            rel = p.relative_to(repo_root).as_posix()
+            if rel == ".env" or rel.endswith(".db") or rel.startswith("data/"):
+                continue
+            for idx, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                if rx.search(line):
+                    matches.append(f"{rel}:{idx}: {line.strip()[:120]}")
+                    if len(matches) >= 30:
+                        return {"matches": matches, "truncated": True}, "DONE", f"Found {len(matches)}+ matches for '{pat_raw}'"
+        return {"matches": matches, "truncated": False}, "DONE", f"Found {len(matches)} match(es) for '{pat_raw}'"
+
     if name == "run_security_audit":
-        posture = _scan_workspace_posture()
+        posture = _scan_workspace_posture(repo_root)
         last_posture[:] = [posture]
-        fails = sum(1 for c in posture["checks"] if c["status"] != "PASS")
-        return posture, "WARN" if fails else "PASS", f"Score {posture['posture_score']}/100 ({fails} warning(s) across {len(posture['checks'])} checks)"
+        warns = sum(1 for c in posture["checks"] if c["status"] != "PASS")
+        return posture, "WARN" if warns else "PASS", f"Score {posture['posture_score']}/100 ({warns} warning(s) across {len(posture['checks'])} checks)"
 
-    if name == "run_diag_command":
-        check = str(args.get("check") or "")
-        res = _run_diag_command(db, check)
-        preview = str(res.get("output") or res.get("count") or len(res.get("reports", [])))[:140]
-        return res, "PASS" if res.get("ok") else "WARN", f"{check}: {preview}"
-
-    if name == "query_call_telemetry":
-        node_id = str(args.get("node_id") or "").strip() or None
-        outcome = str(args.get("outcome") or "").strip() or None
-        q = str(args.get("query") or "").strip() or None
-        calls = get_call_analytics(db, node_id)
-        if calls.get("empty"):
-            return {"empty": True}, "WARN", "No CDR file loaded"
-        out: dict[str, Any] = {
-            "kpis": calls["kpis"],
-            "triage": calls.get("triage", {}),
-            "nodes": calls.get("nodes", [])[:6],
-            "routes": calls.get("routes", [])[:6],
-            "findings": calls.get("findings", [])[:5],
-        }
-        if outcome or q:
-            out["matching_calls"] = search_calls(db, node_id=node_id, outcome=outcome, query=q, limit=12)
-        return out, "WARN" if calls.get("findings") else "PASS", f"{calls['kpis']['total_calls']:,} calls analyzed (clean ASR {calls['kpis']['success_rate']}%)"
-
-    if name == "query_network_telemetry":
-        node_id = str(args.get("node_id") or "").strip() or None
-        net = get_network_analytics(db, node_id)
-        if net.get("empty"):
-            return {"empty": True}, "WARN", "No network KPI rows loaded"
-        out = {
-            "kpis": net["kpis"],
-            "kpi_families": net.get("kpi_families", []),
-            "co_incidents": net.get("co_incidents", [])[:6],
-            "correlated_pairs": net.get("correlated_pairs", [])[:5],
-            "sessions_health": net.get("sessions_health", []),
-            "top_anomalies": net.get("anomalies", [])[:8],
-        }
-        return out, "WARN" if net.get("co_incidents") else "PASS", f"{net['kpis']['total_samples']:,} KPI rows · {len(net.get('co_incidents', []))} multi-node outage(s)"
+    if name == "run_ci_command":
+        cmd_name = str(args.get("command") or "")
+        res = _run_ci_command(cmd_name, repo_root)
+        preview = str(res.get("output") or res.get("count") or res.get("error") or "")[:140].replace("\n", " ")
+        return res, "PASS" if res.get("ok") else "WARN", f"{cmd_name}: {preview}"
 
     if name == "propose_file_patch":
         rel = str(args.get("target_file") or "")
         old_snip = str(args.get("old_snippet") or "")
         new_snip = str(args.get("new_snippet") or "")
-        p = _safe_repo_path(rel, allow_write=True)
+        p = _safe_repo_path(rel, allow_write=True, repo_root=repo_root)
         if not p.is_file():
-            return {"error": f"Cannot patch missing file {rel}"}, "WARN", f"Patch target missing: {rel}"
+            return {"error": f"Cannot patch missing file {rel}"}, "WARN", f"Target missing: {rel}"
         text = p.read_text(encoding="utf-8")
         occurrences = text.count(old_snip) if old_snip else 0
         if occurrences != 1:
-            return {"error": f"old_snippet matched {occurrences} times in {rel}; must match exactly once."}, "WARN", f"Patch snippet non-unique ({occurrences} matches)"
+            return {"error": f"old_snippet matched {occurrences} times in {rel}; must match uniquely."}, "WARN", f"Snippet non-unique ({occurrences} matches)"
         updated = text.replace(old_snip, new_snip, 1)
         diff = "".join(difflib.unified_diff(
             text.splitlines(keepends=True),
@@ -372,6 +375,7 @@ def _dispatch_tool(
         ))
         patch_payload = json.dumps({
             "kind": "file_patch",
+            "repo_root": str(repo_root),
             "target_file": rel,
             "old_snippet": old_snip,
             "new_snippet": new_snip,
@@ -389,95 +393,69 @@ def _dispatch_tool(
         )
         ser = _serialize_action(act)
         staged_out.append(ser)
-        return {"staged_action_id": act.id, "diff": diff}, "DONE", f"Staged real diff #{act.id} on {rel}"
+        return {"staged_action_id": act.id, "diff": diff}, "DONE", f"Staged diff #{act.id} on {rel}"
 
-    if name == "propose_ops_action":
-        act = _create_action_if_new(
-            db,
-            trigger_type="ai_ops_proposal",
-            target_node=str(args.get("target_node") or "platform")[:64],
-            action_type=str(args.get("action_type") or "route_quarantine")[:48],
-            title=str(args.get("title") or "Operational action")[:255],
-            rationale=str(args.get("rationale") or ""),
-            proposed_command=str(args.get("command_or_steps") or "")[:600],
-            risk_level=str(args.get("risk_level") or "HIGH").upper()[:16],
-        )
+    if name == "list_queued_actions":
+        st_filter = str(args.get("status") or "pending_approval")
+        q = select(AgentAction).order_by(desc(AgentAction.id)).limit(30)
+        if st_filter != "all":
+            q = select(AgentAction).where(AgentAction.status == st_filter).order_by(desc(AgentAction.id)).limit(30)
+        rows = [_serialize_action(r) for r in db.scalars(q).all()]
+        return {"actions": rows}, "DONE", f"Listed {len(rows)} queued action(s) ({st_filter})"
+
+    if name == "execute_queued_action":
+        action_id = int(args.get("action_id") or 0)
+        act = db.get(AgentAction, action_id)
+        if not act:
+            return {"ok": False, "error": f"Action #{action_id} not found"}, "WARN", f"Action #{action_id} not found"
+        steps = _execute_action_steps(db, act, repo_root)
+        act.status = "executed"
+        act.output_log = "\n".join(m for _, m in steps)
+        db.commit()
+        db.refresh(act)
         ser = _serialize_action(act)
-        staged_out.append(ser)
-        return {"staged_action_id": act.id}, "DONE", f"Staged ops proposal #{act.id} ({act.target_node})"
+        updated_out.append(ser)
+        last_posture[:] = [_scan_workspace_posture(repo_root)]
+        return {"ok": True, "action": ser, "steps": [m for _, m in steps]}, "PASS", steps[-1][1]
 
     return {"error": f"Unknown tool: {name}"}, "WARN", f"Unknown tool {name}"
 
 
-def run_devsecops_posture_scan(db: Session, use_ai: bool = True) -> dict[str, Any]:
-    posture = _scan_workspace_posture()
-    calls = get_call_analytics(db)
-    net = get_network_analytics(db)
-    findings = calls.get("findings", []) if not calls.get("empty") else []
-    co = net.get("co_incidents", []) if not net.get("empty") else []
-
+def run_devsecops_posture_scan(db: Session, use_ai: bool = True, repo_path: str | None = None) -> dict[str, Any]:
+    root = _resolve_repo_root(repo_path)
+    posture = _scan_workspace_posture(root)
     prompt = (
-        "You are a DevSecOps Agent. Summarize these posture checks and live incident signals in JSON with "
-        'keys "summary" (2 crisp sentences) and "proposals" (up to 3 ops actions, each with target_node, action_type, title, rationale, risk_level):\n'
-        + json.dumps({"posture": posture, "call_findings": findings[:3], "co_incidents": co[:2]})
+        "You are an Autonomous DevSecOps Agent. Review these repository security & CI hygiene checks and return JSON "
+        'with keys "summary" (2 crisp sentences) and "proposals" (only for failing/WARN checks, up to 3 items with '
+        'keys "target_node", "action_type" ("ci_verify" or "config_hardening" or "secret_hygiene"), "title", "rationale", "risk_level"):\n'
+        + json.dumps(posture)
     )
     ai_json, provider = ask_gemini_json(prompt, use_ai)
     if "summary" not in ai_json:
-        raise GeminiError("Gemini posture scan response missing required 'summary' field.")
-    props: list[dict[str, Any]] = []
-    if isinstance(ai_json.get("proposals"), list):
-        for item in ai_json["proposals"][:4]:
-            if isinstance(item, dict) and item.get("title"):
-                props.append({
-                    "trigger_type": "posture_scan",
-                    "target_node": str(item.get("target_node", "platform"))[:64],
-                    "action_type": str(item.get("action_type", "config_hardening"))[:48],
-                    "title": str(item["title"])[:255],
-                    "rationale": str(item.get("rationale", "")),
-                    "proposed_command": f"verify: audit remediation on {str(item.get('target_node', 'platform'))[:40]}",
-                    "risk_level": str(item.get("risk_level", "MEDIUM")).upper()[:16],
-                })
+        raise GeminiError("Gemini DevSecOps scan response missing required 'summary' field.")
 
-    saved = [_create_action_if_new(db, **p) for p in props]
+    saved = []
+    for item in (ai_json.get("proposals") or [])[:4]:
+        if isinstance(item, dict) and item.get("title"):
+            saved.append(_create_action_if_new(
+                db,
+                trigger_type="posture_scan",
+                target_node=str(item.get("target_node", "workspace"))[:64],
+                action_type=str(item.get("action_type", "ci_verify"))[:48],
+                title=str(item["title"])[:255],
+                rationale=str(item.get("rationale", "")),
+                proposed_command=str(root),
+                risk_level=str(item.get("risk_level", "MEDIUM")).upper()[:16],
+            ))
     return {
         "ai_provider": provider,
         "summary": str(ai_json["summary"]),
         "posture_score": posture["posture_score"],
         "checks": posture["checks"],
+        "repo_root": str(root),
         "created_count": len(saved),
         "actions": list_agent_actions(db),
     }
-
-
-def evaluate_incident_for_agent(db: Session, rep: Report) -> list[dict[str, Any]]:
-    if rep.severity not in ("HIGH", "CRITICAL"):
-        return []
-    created: list[AgentAction] = []
-    if rep.module == "call_rca":
-        created.append(_create_action_if_new(
-            db,
-            source_report_id=rep.id,
-            trigger_type="incident_rca",
-            target_node="voip-sbc",
-            action_type="route_quarantine",
-            title=f"Verify failing SBC routes from {rep.title[:80]}",
-            rationale=rep.summary[:400],
-            proposed_command="verify: audit high-failure SBC routes and carrier trunk health",
-            risk_level=rep.severity,
-        ))
-    elif rep.module in ("network_report", "combined_digest"):
-        created.append(_create_action_if_new(
-            db,
-            source_report_id=rep.id,
-            trigger_type="network_anomaly",
-            target_node="network-core",
-            action_type="collector_restart",
-            title=f"Verify shared collector & path resilience ({rep.title[:70]})",
-            rationale=rep.summary[:400],
-            proposed_command="verify: inspect telemetry continuity across co-incident anomalous nodes",
-            risk_level=rep.severity,
-        ))
-    return [_serialize_action(a) for a in created]
 
 
 def list_agent_actions(db: Session) -> list[dict[str, Any]]:
@@ -485,57 +463,50 @@ def list_agent_actions(db: Session) -> list[dict[str, Any]]:
     return [_serialize_action(r) for r in rows]
 
 
-def _execute_action_steps(db: Session, act: AgentAction) -> list[tuple[str, str]]:
-    """Executes an approved action: applies real file_patch diffs or runs real verification diagnostics."""
+def _execute_action_steps(db: Session, act: AgentAction, repo_root: Path | None = None) -> list[tuple[str, str]]:
+    root = (repo_root or ROOT_DIR).resolve()
     ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ")
-    steps: list[tuple[str, str]] = [("DONE", f"[{ts}] Approved by operator ({act.action_type})")]
+    steps: list[tuple[str, str]] = [("DONE", f"[{ts}] Operator approved action #{act.id} ({act.action_type})")]
 
     if act.action_type == "file_patch":
         try:
             spec = json.loads(act.proposed_command)
+            patch_root = Path(spec.get("repo_root") or root).resolve()
             rel = spec["target_file"]
-            p = _safe_repo_path(rel, allow_write=True)
+            p = _safe_repo_path(rel, allow_write=True, repo_root=patch_root)
             content = p.read_text(encoding="utf-8")
             if content.count(spec["old_snippet"]) != 1:
                 steps.append(("WARN", f"Skipped patch on {rel}: target snippet no longer matches uniquely."))
                 return steps
             p.write_text(content.replace(spec["old_snippet"], spec["new_snippet"], 1), encoding="utf-8")
-            steps.append(("PASS", f"Applied patch cleanly to {rel}"))
+            steps.append(("PASS", f"Applied unified patch to {rel}"))
             if rel.startswith("c_lib/"):
-                res = _run_diag_command(db, "c_lib_test")
-                steps.append(("PASS" if res["ok"] else "WARN", f"Rebuilt C99 library & ran unit tests: {res['output'].splitlines()[-1] if res['output'] else res['ok']}"))
-            posture = _scan_workspace_posture()
+                res = _run_ci_command("c_lib_test", patch_root)
+                steps.append(("PASS" if res["ok"] else "WARN", f"Rebuilt C99 library & tests: {res.get('output', '').splitlines()[-1] if res.get('output') else res.get('ok')}"))
+            posture = _scan_workspace_posture(patch_root)
             steps.append(("PASS", f"Re-audited workspace security posture: {posture['posture_score']}/100"))
         except Exception as e:
-            steps.append(("WARN", f"Patch failed: {e}"))
+            steps.append(("WARN", f"Patch execution failed: {e}"))
         return steps
 
     if act.action_type == "secret_hygiene":
-        posture = _scan_workspace_posture()
-        steps.append((posture["checks"][0]["status"], f"Re-ran source secret scan: {posture['checks'][0]['detail']}"))
-    elif act.action_type == "route_quarantine":
-        calls = get_call_analytics(db)
-        bad_routes = [r for r in calls.get("routes", []) if r.get("routing_fail_pct", 0) >= 25][:3]
-        if bad_routes:
-            desc_str = ", ".join(f"{r['Ingress-SBC']}:{r['orig_trunk']}->{r['term_trunk']} ({r['routing_fail_pct']}% err)" for r in bad_routes)
-            steps.append(("DONE", f"Verified {len(bad_routes)} high-failure trunk route(s): {desc_str}"))
-        else:
-            steps.append(("PASS", "Verified live route table: no routes exceed 25% failure threshold."))
-    elif act.action_type == "collector_restart":
-        net = get_network_analytics(db)
-        co = net.get("co_incidents", [])
-        steps.append(("DONE", f"Correlated {len(co)} simultaneous multi-node incident(s) across {net.get('kpis', {}).get('node_count', 0)} nodes."))
+        posture = _scan_workspace_posture(root)
+        steps.append((posture["checks"][0]["status"], f"Secret scan: {posture['checks'][0]['detail']}"))
     else:
-        posture = _scan_workspace_posture()
-        steps.append(("DONE", f"Re-ran workspace posture check: score {posture['posture_score']}/100."))
+        c_res = _run_ci_command("c_lib_test", root) if (root / "c_lib" / "Makefile").exists() else {"ok": True, "output": "Skipped C build"}
+        if "output" in c_res:
+            steps.append(("PASS" if c_res["ok"] else "WARN", f"Build/test check: {c_res['output'].splitlines()[-1]}"))
+        posture = _scan_workspace_posture(root)
+        steps.append(("DONE", f"Re-verified repository posture ({posture['posture_score']}/100)."))
     return steps
 
 
-def execute_agent_action(db: Session, action_id: int) -> dict[str, Any] | None:
+def execute_agent_action(db: Session, action_id: int, repo_path: str | None = None) -> dict[str, Any] | None:
     act = db.get(AgentAction, action_id)
     if not act:
         return None
-    steps = _execute_action_steps(db, act)
+    root = _resolve_repo_root(repo_path)
+    steps = _execute_action_steps(db, act, root)
     act.status = "executed"
     act.output_log = "\n".join(msg for _, msg in steps)
     db.commit()
@@ -558,15 +529,21 @@ def _sse(payload: dict[str, Any]) -> str:
     return f"data: {json.dumps(payload)}\n\n"
 
 
-def stream_execute_agent_action(db: Session, action_id: int) -> Iterator[str]:
+def stream_execute_agent_action(db: Session, action_id: int, repo_path: str | None = None) -> Iterator[str]:
     act = db.get(AgentAction, action_id)
     if not act:
         yield _sse({"type": "error", "message": f"Action #{action_id} not found."})
         yield _sse({"type": "done"})
         return
+    try:
+        root = _resolve_repo_root(repo_path)
+    except ValueError as e:
+        yield _sse({"type": "error", "message": str(e)})
+        yield _sse({"type": "done"})
+        return
 
     yield _sse({"type": "tool_start", "tool": act.action_type, "label": f"Executing #{act.id}: {act.title}"})
-    steps = _execute_action_steps(db, act)
+    steps = _execute_action_steps(db, act, root)
     for st, line in steps:
         yield _sse({"type": "tool_result", "tool": act.action_type, "status": st, "output": line})
 
@@ -574,7 +551,7 @@ def stream_execute_agent_action(db: Session, action_id: int) -> Iterator[str]:
     act.output_log = "\n".join(msg for _, msg in steps)
     db.commit()
     db.refresh(act)
-    posture = _scan_workspace_posture()
+    posture = _scan_workspace_posture(root)
     yield _sse({"type": "action_updated", "action": _serialize_action(act)})
     yield _sse({
         "type": "message",
@@ -593,11 +570,13 @@ def stream_devsecops_chat(
     message: str,
     history: list[dict[str, str]] | None = None,
     use_ai: bool = True,
+    repo_path: str | None = None,
 ) -> Iterator[str]:
-    msg = message.strip()
-    id_match = re.search(r"\b(?:approve|run|execute|apply)\s*#?(\d+)\b", msg.lower())
-    if id_match:
-        yield from stream_execute_agent_action(db, int(id_match.group(1)))
+    try:
+        root = _resolve_repo_root(repo_path)
+    except ValueError as e:
+        yield _sse({"type": "error", "message": str(e)})
+        yield _sse({"type": "done"})
         return
 
     contents: list[dict[str, Any]] = []
@@ -606,15 +585,16 @@ def stream_devsecops_chat(
         txt = str(turn.get("text") or "").strip()
         if txt:
             contents.append({"role": role, "parts": [{"text": txt}]})
-    contents.append({"role": "user", "parts": [{"text": msg}]})
+    contents.append({"role": "user", "parts": [{"text": f"[Target repo: {root}]\n{message.strip()}"}]})
 
     staged: list[dict[str, Any]] = []
+    updated: list[dict[str, Any]] = []
     last_posture: list[dict[str, Any]] = []
     provider = ""
     final_text = ""
 
-    # Multi-turn ReAct tool-calling loop driven strictly by Gemini (no fallback)
-    for _ in range(1, 7):
+    # Multi-turn ReAct tool-calling loop driven strictly by Gemini (up to 10 steps)
+    for _ in range(1, 11):
         try:
             model_content, prov = call_gemini_tools(contents, _TOOL_DECLARATIONS, _SYSTEM_PROMPT, use_ai=use_ai)
         except GeminiError as e:
@@ -622,7 +602,6 @@ def stream_devsecops_chat(
             yield _sse({"type": "done"})
             return
         provider = prov
-
         contents.append(model_content)
         parts = model_content.get("parts", [])
         fcs = [p["functionCall"] for p in parts if isinstance(p, dict) and "functionCall" in p]
@@ -639,10 +618,12 @@ def stream_devsecops_chat(
             arg_str = ", ".join(f"{k}={json.dumps(v)}" for k, v in list(t_args.items())[:3])
             yield _sse({"type": "tool_start", "tool": t_name, "label": f"{t_name}({arg_str})"})
             try:
-                before_n = len(staged)
-                resp_obj, st, summary = _dispatch_tool(db, t_name, t_args, staged, last_posture)
-                for act in staged[before_n:]:
+                before_s, before_u = len(staged), len(updated)
+                resp_obj, st, summary = _dispatch_tool(db, t_name, t_args, root, staged, updated, last_posture)
+                for act in staged[before_s:]:
                     yield _sse({"type": "proposal", "action": act})
+                for act in updated[before_u:]:
+                    yield _sse({"type": "action_updated", "action": act})
                 yield _sse({"type": "tool_result", "tool": t_name, "status": st, "output": summary})
             except Exception as e:
                 resp_obj = {"error": str(e)}
@@ -653,7 +634,12 @@ def stream_devsecops_chat(
             fn_responses.append({"functionResponse": fn_resp})
         contents.append({"role": "user", "parts": fn_responses})
     else:
-        final_text = "Completed multi-step DevSecOps inspection across workspace and telemetry tools."
+        # Final synthesis call with tools disabled if budget reached mid-tool
+        try:
+            summary_content, provider = call_gemini_tools(contents, [], _SYSTEM_PROMPT + "\nProvide final summary now.", use_ai=use_ai)
+            final_text = "\n".join(str(p.get("text", "")) for p in summary_content.get("parts", []) if isinstance(p, dict) and p.get("text") and not p.get("thought")).strip()
+        except GeminiError:
+            final_text = "Completed multi-step DevSecOps execution across repository tools."
 
     posture_now = last_posture[0] if last_posture else None
     yield _sse({
