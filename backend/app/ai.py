@@ -74,29 +74,43 @@ class GeminiError(RuntimeError):
     """Raised when Gemini is unconfigured, unreachable, or returns an invalid response."""
 
 
-def test_gemini_connection() -> dict[str, Any]:
+def _post_gemini(body: dict[str, Any], timeout: float = 25.0) -> tuple[dict[str, Any], str]:
     import time
 
     key, model = _resolve_gemini_config()
     if not key:
         raise GeminiError("GEMINI_API_KEY is not configured. Add it in .env or Data Sources.")
+    url = f"{GEMINI_API_BASE}/{model}:generateContent"
+    headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
+    last_err: str | None = None
+    for attempt in range(2):
+        try:
+            r = httpx.post(url, headers=headers, json=body, timeout=timeout)
+        except Exception as e:
+            raise GeminiError(f"Gemini request failed: {e}") from e
+        if r.status_code == 200:
+            return r.json(), model
+        last_err = f"Gemini HTTP {r.status_code}: {getattr(r, 'text', '')[:240]}"
+        if r.status_code in (429, 503) and attempt == 0:
+            time.sleep(0.8)
+            continue
+        break
+    raise GeminiError(last_err or "Gemini request failed.")
+
+
+def test_gemini_connection() -> dict[str, Any]:
+    import time
+
     t0 = time.perf_counter()
-    try:
-        r = httpx.post(
-            f"{GEMINI_API_BASE}/{model}:generateContent",
-            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": 'Reply with JSON: {"ok": true, "status": "connected"}'}]}],
-                "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
-            },
-            timeout=15.0,
-        )
-    except Exception as e:
-        raise GeminiError(f"Gemini request failed: {e}") from e
+    data, model = _post_gemini(
+        {
+            "contents": [{"parts": [{"text": 'Reply with JSON: {"ok": true, "status": "connected"}'}]}],
+            "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+        },
+        timeout=15.0,
+    )
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
-    if r.status_code != 200:
-        raise GeminiError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
-    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     raw_text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought"))
     parsed = _extract_json(raw_text)
     if not parsed:
@@ -128,24 +142,13 @@ def _extract_json(text: str) -> dict[str, Any] | None:
 def ask_gemini_json(prompt: str, use_ai: bool = True) -> tuple[dict[str, Any], str]:
     if not use_ai:
         raise GeminiError("Fallback disabled: Gemini AI execution is required.")
-    key, model = _resolve_gemini_config()
-    if not key:
-        raise GeminiError("GEMINI_API_KEY is not configured. Fallback disabled.")
-    try:
-        r = httpx.post(
-            f"{GEMINI_API_BASE}/{model}:generateContent",
-            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
-            },
-            timeout=25.0,
-        )
-    except Exception as e:
-        raise GeminiError(f"Gemini connection error: {e}") from e
-    if r.status_code != 200:
-        raise GeminiError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
-    data = r.json()
+    data, model = _post_gemini(
+        {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+        },
+        timeout=25.0,
+    )
     parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     raw_text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought"))
     parsed = _extract_json(raw_text)
@@ -162,26 +165,15 @@ def call_gemini_tools(
 ) -> tuple[dict[str, Any], str]:
     if not use_ai:
         raise GeminiError("Fallback disabled: Gemini AI execution is required.")
-    key, model = _resolve_gemini_config()
-    if not key:
-        raise GeminiError("GEMINI_API_KEY is not configured. Fallback disabled.")
-    try:
-        r = httpx.post(
-            f"{GEMINI_API_BASE}/{model}:generateContent",
-            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
-            json={
-                "systemInstruction": {"parts": [{"text": system_instruction}]},
-                "contents": contents,
-                "tools": tools,
-                "generationConfig": {"temperature": 0.15},
-            },
-            timeout=30.0,
-        )
-    except Exception as e:
-        raise GeminiError(f"Gemini tool-call connection error: {e}") from e
-    if r.status_code != 200:
-        raise GeminiError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
-    data = r.json()
+    data, model = _post_gemini(
+        {
+            "systemInstruction": {"parts": [{"text": system_instruction}]},
+            "contents": contents,
+            "tools": tools,
+            "generationConfig": {"temperature": 0.15},
+        },
+        timeout=45.0,
+    )
     content = data.get("candidates", [{}])[0].get("content")
     if isinstance(content, dict) and content.get("parts"):
         return content, f"gemini/{model}"
