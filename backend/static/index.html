@@ -3,26 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TelecomOps AI — Operations Console</title>
+  <title>TelecomOps AI — Internal NOC &amp; DevSecOps Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-shell: #161616;
-      --bg-canvas: #f4f4f4;
+      --bg-shell: #0f1d3a;
+      --bg-shell-hover: #1b315c;
+      --bg-canvas: #f4f6fa;
       --bg-tile: #ffffff;
-      --bg-hover: #e8e8e8;
-      --border-subtle: #e0e0e0;
-      --border-strong: #8d8d8d;
-      --ink-primary: #161616;
-      --ink-secondary: #525252;
+      --bg-hover: #eaf0f7;
+      --bg-tint: #eef3fa;
+      --bg-warm-tint: #fff4ee;
+      --border-subtle: #dce3ee;
+      --border-strong: #8d99ae;
+      --ink-primary: #111827;
+      --ink-secondary: #4b5563;
       --ink-inverse: #ffffff;
-      --blue-60: #0f62fe;
-      --blue-70: #0043ce;
-      --red-60: #da1e28;
-      --green-60: #198038;
-      --amber-30: #f1c21b;
+      --brand-orange: #f26522;
+      --brand-orange-hover: #d9531e;
+      --brand-navy: #1b3b6f;
+      --red-60: #dc2626;
+      --green-60: #15803d;
+      --amber-30: #d97706;
     }
 
     * { box-sizing: border-box; }
@@ -36,16 +40,16 @@
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
-    :focus-visible { outline: 2px solid var(--blue-60); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
 
     /* Shell Header */
-    .shell-header { background: var(--bg-shell); color: var(--ink-inverse); border-bottom: 1px solid #393939; }
-    .shell-bar { max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
-    .brand-sub { font-weight: 400; color: #c6c6c6; }
-    .shell-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #c6c6c6; }
-    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #42be65; }
-    .dot.muted { background: var(--amber-30); }
+    .shell-header { background: var(--bg-shell); color: var(--ink-inverse); border-top: 3px solid var(--brand-orange); border-bottom: 1px solid #223866; }
+    .shell-bar { max-width: 1320px; margin: 0 auto; padding: 0 24px; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-sub { font-weight: 400; font-size: 12px; color: #cbd5e1; border-left: 1px solid #334a7a; padding-left: 10px; }
+    .shell-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: #e2e8f0; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #22c55e; }
+    .dot.muted { background: #f59e0b; }
 
     /* Tabs */
     .nav-bar { background: var(--bg-tile); border-bottom: 1px solid var(--border-subtle); }
@@ -53,29 +57,29 @@
     .tabs { display: flex; overflow-x: auto; }
     .tab { background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 13px 18px; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink-secondary); cursor: pointer; white-space: nowrap; }
     .tab:hover { color: var(--ink-primary); background: var(--bg-canvas); }
-    .tab[aria-selected="true"] { color: var(--ink-primary); font-weight: 600; border-bottom-color: var(--blue-60); }
+    .tab[aria-selected="true"] { color: var(--brand-navy); font-weight: 600; border-bottom-color: var(--brand-orange); }
 
     /* Controls */
-    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 500; border: 1px solid transparent; border-radius: 0; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 500; border: 1px solid transparent; border-radius: 2px; cursor: pointer; text-decoration: none; white-space: nowrap; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--blue-60); color: var(--ink-inverse); }
-    .btn-primary:hover:not(:disabled) { background: var(--blue-70); }
-    .btn-secondary { background: var(--bg-tile); color: var(--ink-primary); border-color: var(--border-strong); }
+    .btn-primary { background: var(--brand-orange); color: var(--ink-inverse); }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-orange-hover); }
+    .btn-secondary { background: var(--bg-tile); color: var(--brand-navy); border-color: var(--border-strong); }
     .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
-    .btn-ghost { background: transparent; color: #fff; border-color: #525252; }
-    .btn-ghost:hover { background: #262626; }
+    .btn-ghost { background: transparent; color: #ffffff; border-color: #476094; }
+    .btn-ghost:hover { background: var(--bg-shell-hover); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    .input, .select { border: 1px solid var(--border-strong); padding: 7px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink-primary); border-radius: 0; }
+    .input, .select { border: 1px solid var(--border-strong); padding: 7px 10px; font-family: inherit; font-size: 13px; background: #fff; color: var(--ink-primary); border-radius: 2px; }
 
     /* Layout */
     .container { max-width: 1320px; margin: 0 auto; padding: 24px; }
     .page-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
-    .page-title { margin: 0; font-size: 22px; font-weight: 400; }
+    .page-title { margin: 0; font-size: 22px; font-weight: 500; color: var(--bg-shell); }
     .page-sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-secondary); }
 
-    .banner { background: #edf5ff; border-left: 3px solid var(--blue-60); padding: 10px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .banner.error { background: #fff1f1; border-left-color: var(--red-60); }
+    .banner { background: var(--bg-tint); border-left: 3px solid var(--brand-navy); padding: 10px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .banner.error { background: #fef2f2; border-left-color: var(--red-60); }
     .banner.hidden { display: none; }
 
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
@@ -86,54 +90,67 @@
     .grid-4 .tile, .grid-2 .tile, .split-studio .tile { margin-bottom: 0; }
 
     .kpi-label { font-size: 12px; color: var(--ink-secondary); margin-bottom: 6px; }
-    .kpi-value { font-size: 26px; font-weight: 400; line-height: 1.2; }
+    .kpi-value { font-size: 26px; font-weight: 500; line-height: 1.2; color: var(--bg-shell); }
     .kpi-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 6px; }
     .tile-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-    .tile-title { margin: 0; font-size: 15px; font-weight: 600; }
+    .tile-title { margin: 0; font-size: 15px; font-weight: 600; color: var(--bg-shell); }
 
-    .tag { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 500; border-radius: 10px; }
-    .tag-crit { background: #ffd7d9; color: #a2191f; }
-    .tag-high { background: #fff1c7; color: #8e6a00; }
-    .tag-ok { background: #defbe6; color: #0e6027; }
-    .tag-info { background: #d0e2ff; color: #0043ce; }
+    .tag { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 10px; }
+    .tag-crit { background: #fee2e2; color: #b91c1c; }
+    .tag-high { background: #ffedd5; color: #c2410c; }
+    .tag-ok { background: #dcfce7; color: #15803d; }
+    .tag-info { background: #dbeafe; color: #1e40af; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
-    thead th { background: #e0e0e0; font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    thead th { background: #ebf0f7; color: var(--bg-shell); font-weight: 600; padding: 9px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
     tbody td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); }
     tbody tr.clickable { cursor: pointer; }
-    tbody tr.selected { background: #edf5ff; }
+    tbody tr.selected { background: var(--bg-tint); }
     tbody tr:hover { background: var(--bg-canvas); }
 
     .strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; }
     .strip-cell { border: 1px solid var(--border-subtle); padding: 9px 10px; background: var(--bg-canvas); cursor: pointer; }
-    .strip-cell.down { border-left: 3px solid var(--red-60); background: #fff1f1; }
+    .strip-cell.down { border-left: 3px solid var(--red-60); background: #fef2f2; }
     .strip-cell.deg { border-left: 3px solid var(--amber-30); }
     .strip-cell.ok { border-left: 3px solid var(--green-60); }
 
     .action-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; border: 1px solid var(--border-subtle); padding: 12px; margin-bottom: 8px; }
     .action-row:last-child { margin-bottom: 0; }
 
-    .ask-box { background: var(--bg-tile); border: 1px solid var(--border-subtle); border-left: 3px solid var(--blue-60); padding: 16px; margin-bottom: 16px; }
+    .ask-box { background: var(--bg-tile); border: 1px solid var(--border-subtle); border-left: 3px solid var(--brand-orange); padding: 16px; margin-bottom: 16px; }
     .ask-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .ask-row .input { flex: 1; min-width: 240px; }
     .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { background: var(--bg-canvas); border: 1px solid var(--border-subtle); padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
-    .chip:hover { background: var(--bg-hover); }
+    .chip { background: var(--bg-canvas); border: 1px solid var(--border-subtle); padding: 4px 10px; font-size: 12px; cursor: pointer; font-family: inherit; color: var(--brand-navy); }
+    .chip:hover { background: var(--bg-hover); border-color: var(--brand-navy); }
 
     .rep-item { width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid var(--border-subtle); padding: 12px; cursor: pointer; font-family: inherit; }
     .rep-item:hover { background: var(--bg-canvas); }
-    .rep-item.active { background: #edf5ff; border-left: 3px solid var(--blue-60); }
+    .rep-item.active { background: var(--bg-warm-tint); border-left: 3px solid var(--brand-orange); }
 
     .checklist-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(22, 22, 22, 0.5); display: flex; justify-content: flex-end; z-index: 50; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 29, 58, 0.55); display: flex; justify-content: flex-end; z-index: 50; }
     .modal-backdrop.hidden { display: none; }
     .drawer { width: min(440px, 100%); background: #fff; height: 100%; padding: 24px; overflow-y: auto; border-left: 1px solid var(--border-subtle); }
 
     details.audit { margin-top: 16px; background: var(--bg-tile); border: 1px solid var(--border-subtle); padding: 12px 16px; }
     details.audit summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--ink-secondary); }
 
+    /* DevSecOps Live Chat & Execution Feed */
+    .agent-split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; align-items: start; }
+    .chat-feed { max-height: 480px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; margin-bottom: 12px; }
+    .chat-msg { padding: 12px; border: 1px solid var(--border-subtle); background: #ffffff; }
+    .chat-msg.user { background: var(--bg-tint); border-left: 3px solid var(--brand-navy); align-self: flex-end; width: min(88%, 620px); }
+    .chat-msg.agent { border-left: 3px solid var(--brand-orange); }
+    .exec-console { background: #0b152a; color: #e2e8f0; padding: 10px 12px; font-size: 12px; margin: 8px 0; border-radius: 2px; }
+    .exec-line { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; }
+    @keyframes pulseDot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--brand-orange); animation: pulseDot 1s infinite; margin-top: 5px; flex-shrink: 0; }
+    .prop-inline { border: 1px solid var(--border-subtle); background: var(--bg-canvas); padding: 10px; margin-top: 8px; }
+
+    @media (max-width: 960px) { .agent-split { grid-template-columns: 1fr; } }
     @media (max-width: 860px) { .split-studio { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .container { padding: 16px; } }
   </style>
@@ -143,7 +160,7 @@
     <div class="shell-bar">
       <div class="brand">
         <span>TelecomOps AI</span>
-        <span class="brand-sub">Operations &amp; Incident Console</span>
+        <span class="brand-sub">Internal NOC &amp; DevSecOps Console</span>
       </div>
       <div class="shell-right">
         <span><span id="dot-ai" class="dot"></span><span id="txt-ai">Assistant Ready</span></span>
@@ -198,8 +215,8 @@
       </div>
 
       <div class="tile">
-        <div class="kpi-label">Google Gemini Free Tier (Optional AI Engine)</div>
-        <p class="kpi-sub" style="margin-bottom:10px;">Stored in process memory only for this session — never written to disk or git.</p>
+        <div class="kpi-label">Google Gemini API (Required AI Engine)</div>
+        <p class="kpi-sub" style="margin-bottom:10px;">Stored in process memory for this session (or auto-loaded from <code class="mono">.env</code>).</p>
         <div style="display:flex;flex-direction:column;gap:8px;">
           <input id="gemini-key-input" type="password" class="input" placeholder="Paste Gemini API key (AIza... or AQ...)" autocomplete="off" />
           <select id="gemini-model-select" class="select">
@@ -207,8 +224,9 @@
             <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Fastest Free Tier)</option>
             <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Reasoning)</option>
           </select>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-primary btn-sm" onclick="saveGeminiKey(false)">Save Session Key</button>
+            <button class="btn btn-secondary btn-sm" onclick="testGeminiConnection()">Test Connection</button>
             <button class="btn btn-secondary btn-sm" onclick="saveGeminiKey(true)">Clear Key</button>
           </div>
           <div id="drawer-gemini-status" class="kpi-sub"></div>
@@ -267,6 +285,9 @@
       reports: [],
       agentActions: [],
       agentScan: null,
+      agentChatInput: '',
+      agentStreaming: false,
+      agentMessages: [],
     };
 
     function showBanner(msg, isError = false) {
@@ -309,19 +330,19 @@
       }
 
       document.getElementById('dot-ai').className = 'dot ' + (status.gemini_configured ? '' : 'muted');
-      document.getElementById('txt-ai').textContent = status.gemini_configured ? `Gemini (${status.gemini_model})` : 'Built-in Analyzer';
+      document.getElementById('txt-ai').textContent = status.gemini_configured ? `Gemini (${status.gemini_model})` : 'Gemini Not Configured';
       document.getElementById('tab-reports').textContent = `Report Studio (${reports.length})`;
       document.getElementById('tab-devsecops').textContent = `DevSecOps Agent (${status.pending_agent_actions || 0})`;
       document.getElementById('drawer-cdr-count').textContent = `${Number(status.cdr_rows || 0).toLocaleString()} calls`;
       document.getElementById('drawer-net-count').textContent = `${Number(status.network_rows || 0).toLocaleString()} intervals`;
       document.getElementById('drawer-gemini-status').textContent = status.gemini_configured
         ? `Active key: ${status.gemini_masked_key} (${status.gemini_model})`
-        : 'No Gemini key configured — using deterministic fallback.';
+        : 'No Gemini key configured — set GEMINI_API_KEY in .env or paste one above.';
       const modelSel = document.getElementById('gemini-model-select');
       if (modelSel && status.gemini_model) modelSel.value = status.gemini_model;
       document.getElementById('drawer-engine-info').innerHTML = `
         <div>Fast Native Analyzer: <strong>${status.c_library_available ? 'Active' : 'Unavailable'}</strong> (${calls.c_elapsed_ms ?? 0} ms)</div>
-        <div>AI Assistant: <strong>${status.gemini_configured ? esc('Gemini / ' + status.gemini_model) : 'Built-in Analytical Engine'}</strong></div>
+        <div>AI Engine: <strong>${status.gemini_configured ? esc('Gemini / ' + status.gemini_model) : 'Unconfigured (Error Mode)'}</strong></div>
       `;
       render();
     }
@@ -366,7 +387,9 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ question: q, use_ai: true }),
         });
-        state.askReply = await res.json();
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Assistant request failed');
+        state.askReply = data;
       } catch (e) {
         showBanner(e.message || 'Could not answer question', true);
       } finally {
@@ -423,6 +446,7 @@
           body: JSON.stringify({ node_id: null, use_ai: true }),
         });
         const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Executive digest failed');
         state.selectedReportId = data.id;
         showBanner(`Executive digest #${data.id} ready.`);
         state.busy = false;
@@ -444,35 +468,138 @@
         });
         const data = await res.json();
         if (keyEl) keyEl.value = '';
-        showBanner(data.configured ? `Gemini session key active (${data.model}).` : 'Gemini session key cleared; using deterministic fallback.');
+        showBanner(data.configured ? `Gemini session key active (${data.model}).` : 'Gemini session key cleared.');
         await refresh();
       } catch (e) { showBanner(e.message || 'Failed to update Gemini settings', true); }
     }
 
-    async function runAgentScan() {
-      state.busy = true; render();
-      showBanner('Running autonomous DevSecOps posture & incident scan…');
+    async function testGeminiConnection() {
+      const statusEl = document.getElementById('drawer-gemini-status');
+      if (statusEl) statusEl.textContent = 'Testing live connection to Gemini…';
       try {
-        const res = await fetch('/api/v1/agent/scan', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node_id: null, use_ai: true }),
-        });
+        const res = await fetch('/api/v1/settings/gemini/test', { method: 'POST' });
         const data = await res.json();
-        state.agentScan = data;
-        showBanner(`DevSecOps posture scan complete (score ${data.posture_score}/100).`);
-        state.busy = false;
-        await refresh();
-      } catch (e) { state.busy = false; showBanner(e.message || 'Scan failed', true); render(); }
+        if (!res.ok) throw new Error(data.detail || 'Gemini connection test failed');
+        const msg = `Connected to ${data.provider} in ${data.latency_ms} ms.`;
+        if (statusEl) statusEl.textContent = msg;
+        showBanner(msg);
+      } catch (e) {
+        if (statusEl) statusEl.textContent = `Connection failed: ${e.message}`;
+        showBanner(e.message || 'Gemini connection test failed', true);
+      }
     }
 
-    async function approveAgentAction(id) {
-      state.busy = true; render();
+    function _applyStreamEvent(ev, agentMsg) {
+      if (ev.type === 'tool_start') {
+        agentMsg.steps.push({ tool: ev.tool, label: ev.label, status: 'RUNNING', output: '' });
+      } else if (ev.type === 'tool_result') {
+        const step = [...agentMsg.steps].reverse().find((s) => s.tool === ev.tool && s.status === 'RUNNING');
+        if (step) {
+          step.status = ev.status || 'DONE';
+          step.output = ev.output || '';
+        } else {
+          agentMsg.steps.push({ tool: ev.tool, label: ev.tool, status: ev.status || 'DONE', output: ev.output || '' });
+        }
+      } else if (ev.type === 'proposal' && ev.action) {
+        const idx = agentMsg.proposals.findIndex((p) => p.id === ev.action.id);
+        if (idx >= 0) agentMsg.proposals[idx] = ev.action;
+        else agentMsg.proposals.push(ev.action);
+      } else if (ev.type === 'action_updated' && ev.action) {
+        const idx = state.agentActions.findIndex((a) => a.id === ev.action.id);
+        if (idx >= 0) state.agentActions[idx] = ev.action;
+        for (const m of state.agentMessages) {
+          const pi = (m.proposals || []).findIndex((p) => p.id === ev.action.id);
+          if (pi >= 0) m.proposals[pi] = ev.action;
+        }
+      } else if (ev.type === 'message') {
+        agentMsg.text = ev.text || '';
+        agentMsg.highlights = ev.highlights || [];
+        agentMsg.ai_provider = ev.ai_provider || 'deterministic-fallback';
+        if (ev.checks?.length || ev.posture_score != null) {
+          state.agentScan = {
+            posture_score: ev.posture_score ?? state.agentScan?.posture_score ?? 0,
+            checks: ev.checks?.length ? ev.checks : (state.agentScan?.checks || []),
+            ai_provider: agentMsg.ai_provider,
+            summary: agentMsg.text,
+          };
+        }
+        if (Array.isArray(ev.actions)) state.agentActions = ev.actions;
+      } else if (ev.type === 'error') {
+        agentMsg.text = ev.message || 'Execution error.';
+      }
+    }
+
+    async function _streamSse(url, payload, agentMsg) {
+      state.agentStreaming = true;
+      renderAgentLive();
       try {
-        await fetch(`/api/v1/agent/actions/${id}/run`, { method: 'POST' });
-        showBanner(`Executed dry-run remediation #${id}.`);
-        state.busy = false;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {}),
+        });
+        if (!res.ok || !res.body) throw new Error('Stream failed');
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const frames = buf.split('\n\n');
+          buf = frames.pop() || '';
+          for (const frame of frames) {
+            for (const line of frame.split('\n')) {
+              if (!line.startsWith('data: ')) continue;
+              try {
+                const ev = JSON.parse(line.slice(6));
+                _applyStreamEvent(ev, agentMsg);
+              } catch (_) {}
+            }
+          }
+          renderAgentLive();
+        }
+      } catch (e) {
+        agentMsg.text = e.message || 'Agent stream interrupted.';
+      } finally {
+        agentMsg.done = true;
+        state.agentStreaming = false;
         await refresh();
-      } catch (e) { state.busy = false; showBanner(e.message || 'Execution failed', true); render(); }
+      }
+    }
+
+    function sendAgentChat(preset) {
+      const text = (preset || state.agentChatInput || '').trim();
+      if (!text || state.agentStreaming) return;
+      if (!preset) state.agentChatInput = '';
+      const inp = document.getElementById('agent-chat-input');
+      if (inp && !preset) inp.value = '';
+      const history = state.agentMessages
+        .filter((m) => m.text)
+        .slice(-8)
+        .map((m) => ({ role: m.role, text: m.text }));
+      state.agentMessages.push({ role: 'user', text });
+      const agentMsg = { role: 'agent', steps: [], proposals: [], highlights: [], text: '', ai_provider: '', done: false };
+      state.agentMessages.push(agentMsg);
+      return _streamSse('/api/v1/agent/chat/stream', { message: text, history, use_ai: true }, agentMsg);
+    }
+
+    function newAgentChat() {
+      if (state.agentStreaming) return;
+      state.agentMessages = [];
+      renderAgentLive();
+    }
+
+    function runAgentScan() {
+      return sendAgentChat('Run full security & posture scan');
+    }
+
+    function approveAgentAction(id) {
+      if (state.agentStreaming) return;
+      state.agentMessages.push({ role: 'user', text: `Approve & dry-run action #${id}` });
+      const agentMsg = { role: 'agent', steps: [], proposals: [], highlights: [], text: '', ai_provider: '', done: false };
+      state.agentMessages.push(agentMsg);
+      return _streamSse(`/api/v1/agent/actions/${id}/run/stream`, {}, agentMsg);
     }
 
     async function dismissAgentAction(id) {
@@ -536,7 +663,7 @@
             <line x1="${pad}" y1="20" x2="${w - pad}" y2="20" stroke="#e0e0e0" />
             <line x1="${pad}" y1="114" x2="${w - pad}" y2="114" stroke="#8d8d8d" />
             ${shade}${baseLine}
-            <path d="${path}" fill="none" stroke="#0f62fe" stroke-width="2" />
+            <path d="${path}" fill="none" stroke="#1b3b6f" stroke-width="2" />
             <text x="${pad}" y="135" font-size="10" fill="#525252" class="mono">${esc(String(clean[0][labelKey]).slice(0, 16))}</text>
             <text x="${w - pad - 85}" y="135" font-size="10" fill="#525252" class="mono">${esc(String(clean[clean.length - 1][labelKey]).slice(0, 16))}</text>
           </svg>
@@ -625,7 +752,7 @@
           </div>
 
           <section class="ask-box">
-            <div class="kpi-label" style="font-weight:600;color:#161616;">Ask Operations Assistant</div>
+            <div class="kpi-label" style="font-weight:600;color:var(--bg-shell);">Ask Operations Assistant</div>
             <div class="ask-row">
               <input id="ask-input" name="ask_input" class="input" placeholder="Ask about failing calls, voice quality, or network outages…" value="${esc(state.askText)}" oninput="state.askText=this.value" onkeydown="if(event.key==='Enter')askQuestion()" />
               <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="askQuestion()">${busy ? 'Thinking…' : 'Ask'}</button>
@@ -831,7 +958,7 @@
               ` : '<p class="kpi-sub">Select any outage or anomaly row on the left to inspect its timeline.</p>'}
               ${corrPairs.length ? `
                 <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e0e0e0;">
-                  <div class="kpi-label" style="font-weight:600;color:#161616;">Nodes That Move &amp; Fail Together</div>
+                  <div class="kpi-label" style="font-weight:600;color:var(--bg-shell);">Nodes That Move &amp; Fail Together</div>
                   <div style="font-size:12.5px;color:#525252;">
                     ${corrPairs.slice(0, 4).map((p) => `<div>• <strong>${esc(p.node_a)}</strong> &amp; <strong>${esc(p.node_b)}</strong> move together (${Math.round(p.correlation * 100)}% match) — likely share upstream infrastructure.</div>`).join('')}
                   </div>
@@ -884,7 +1011,7 @@
                 <div class="tile-head" style="border-bottom:1px solid #e0e0e0;padding-bottom:12px;">
                   <div>
                     <h2 class="tile-title" style="font-size:18px;">${esc(active.title)}</h2>
-                    <div class="kpi-sub">${new Date(active.created_at).toLocaleString()} · Generated by ${esc(active.ai_provider.includes('gemini') ? active.ai_provider : 'Built-in Analyzer')}</div>
+                    <div class="kpi-sub">${new Date(active.created_at).toLocaleString()} · Generated by ${esc(active.ai_provider)}</div>
                   </div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                     ${badge(active.severity)}
@@ -901,74 +1028,172 @@
       }
 
       if (state.tab === 'devsecops') {
-        const scan = state.agentScan;
-        const actions = state.agentActions || [];
-        const pending = actions.filter((a) => a.status === 'pending_approval').length;
-        view.innerHTML = `
-          <div class="tile" style="margin-bottom:16px;">
-            <div class="tile-head">
-              <div>
-                <h2 class="tile-title" style="font-size:18px;">Autonomous DevSecOps Agent</h2>
-                <div class="kpi-sub">Scans secrets, C99 build hardening, container/dependency hygiene, and proposes incident-driven remediations with human-in-the-loop approval.</div>
-              </div>
-              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runAgentScan()">${busy ? 'Scanning…' : 'Run Security & Config Scan'}</button>
-            </div>
-            ${scan ? `
-              <div style="margin-top:12px;padding:12px;background:#f4f4f4;border-left:3px solid #0f62fe;">
-                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <strong>Posture Score: ${scan.posture_score}/100</strong>
-                  <span class="kpi-sub">Engine: ${esc(scan.ai_provider)}</span>
-                </div>
-                <p style="margin-top:6px;">${esc(scan.summary)}</p>
-              </div>
-              <div class="grid g-4" style="margin-top:12px;">
-                ${(scan.checks || []).map((c) => `
-                  <div class="tile" style="margin-bottom:0;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                      <strong style="font-size:13px;">${esc(c.title)}</strong>
-                      <span class="tag ${c.status === 'PASS' ? 'tag-low' : 'tag-high'}">${esc(c.status)}</span>
-                    </div>
-                    <div class="kpi-sub">${esc(c.detail)}</div>
-                  </div>`).join('')}
-              </div>
-            ` : '<p class="kpi-sub" style="margin-top:8px;">Click <strong>Run Security &amp; Config Scan</strong> to inspect platform security posture, or trigger a Call/Network report to auto-stage incident remediations.</p>'}
-          </div>
+        view.innerHTML = renderDevSecOpsHtml();
+        const feed = document.getElementById('agent-chat-feed');
+        if (feed) feed.scrollTop = feed.scrollHeight;
+      }
+    }
 
-          <div class="tile">
-            <div class="tile-head">
-              <h2 class="tile-title">Remediation Proposals &amp; Audit Queue</h2>
-              <span class="kpi-sub">${pending} awaiting operator approval · ${actions.length} total logged</span>
+    function renderAgentLive() {
+      if (state.tab !== 'devsecops') return;
+      const feed = document.getElementById('agent-chat-feed');
+      const side = document.getElementById('agent-side-panel');
+      if (!feed || !side) return render();
+      feed.innerHTML = renderAgentFeedHtml();
+      feed.scrollTop = feed.scrollHeight;
+      side.innerHTML = renderAgentSideHtml();
+    }
+
+    function renderProposedActionCmd(a) {
+      if (a.action_type === 'file_patch') {
+        try {
+          const parsed = JSON.parse(a.proposed_command || '{}');
+          if (parsed.diff) {
+            return `<pre class="mono" style="margin:6px 0 0;padding:8px;background:#0b152a;color:#e2e8f0;font-size:11px;overflow-x:auto;white-space:pre;">${esc(parsed.diff)}</pre>`;
+          }
+        } catch (_) {}
+      }
+      return `<div class="mono kpi-sub" style="margin-top:4px;">${esc(a.proposed_command)}</div>`;
+    }
+
+    function renderAgentFeedHtml() {
+      if (!state.agentMessages.length) {
+        return `
+          <div class="chat-msg agent">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>DevSecOps Agent</strong>
+              <span class="tag tag-info">Gemini ReAct Ready</span>
             </div>
-            ${actions.length ? `
-              <table>
-                <thead><tr><th>Risk</th><th>Source</th><th>Target</th><th>Proposal &amp; Dry-Run Action</th><th>Status</th><th>Decision</th></tr></thead>
-                <tbody>
-                  ${actions.map((a) => `
-                    <tr>
-                      <td>${badge(a.risk_level)}</td>
-                      <td class="mono">${esc(a.trigger_type)}</td>
-                      <td class="mono">${esc(a.target_node)}</td>
-                      <td>
-                        <strong>${esc(a.title)}</strong>
-                        <div class="kpi-sub">${esc(a.rationale)}</div>
-                        <div class="mono kpi-sub" style="margin-top:4px;">${esc(a.proposed_command)}</div>
-                        ${a.output_log ? `<div class="mono" style="margin-top:6px;padding:6px 8px;background:#f4f4f4;font-size:12px;">${esc(a.output_log)}</div>` : ''}
-                      </td>
-                      <td><span class="tag ${a.status === 'executed' ? 'tag-low' : (a.status === 'dismissed' ? 'tag-info' : 'tag-high')}">${esc(a.status)}</span></td>
-                      <td>
-                        ${a.status === 'pending_approval' ? `
-                          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="approveAgentAction(${a.id})">Approve / Dry-Run</button>
-                            <button class="btn btn-secondary btn-sm" ${busy ? 'disabled' : ''} onclick="dismissAgentAction(${a.id})">Dismiss</button>
-                          </div>
-                        ` : `<span class="kpi-sub">—</span>`}
-                      </td>
-                    </tr>`).join('')}
-                </tbody>
-              </table>
-            ` : '<p class="kpi-sub">No DevSecOps proposals staged yet.</p>'}
+            <p style="margin:0;">Ask me to inspect real repo files (<code class="mono">Dockerfile</code>, <code class="mono">c_lib/Makefile</code>), run diagnostics (<code class="mono">git status</code>, C99 unit tests, listening ports), query live call/network anomalies, or stage real file patches for approval.</p>
           </div>`;
       }
+      return state.agentMessages.map((m) => {
+        if (m.role === 'user') {
+          return `<div class="chat-msg user"><div class="kpi-label" style="margin-bottom:2px;">Operator</div><div>${esc(m.text)}</div></div>`;
+        }
+        const live = !m.done;
+        return `
+          <div class="chat-msg agent">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <strong>DevSecOps Agent</strong>
+              <span class="kpi-sub">${live ? 'Streaming live tool execution…' : esc(m.ai_provider || 'completed')}</span>
+            </div>
+            ${m.steps.length ? `
+              <div class="exec-console mono">
+                ${m.steps.map((s) => `
+                  <div class="exec-line">
+                    ${s.status === 'RUNNING' ? '<span class="pulse-dot"></span>' : `<span class="tag ${s.status === 'WARN' ? 'tag-high' : 'tag-ok'}" style="flex-shrink:0;">${esc(s.status)}</span>`}
+                    <div>
+                      <div>${esc(s.label)}</div>
+                      ${s.output ? `<div style="color:#94a3b8;margin-top:2px;">${esc(s.output)}</div>` : ''}
+                    </div>
+                  </div>`).join('')}
+              </div>` : ''}
+            ${m.text ? `<div style="margin-top:8px;">${formatMarkdownSections(m.text)}</div>` : ''}
+            ${m.highlights?.length ? `<ul style="margin:6px 0 0;padding-left:18px;">${m.highlights.map((h) => `<li>${formatInlineMd(h)}</li>`).join('')}</ul>` : ''}
+            ${m.proposals?.length ? m.proposals.map((a) => `
+              <div class="prop-inline">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <strong>#${a.id} · ${esc(a.title)}</strong>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    ${badge(a.risk_level)}
+                    <span class="tag ${a.status === 'executed' ? 'tag-ok' : (a.status === 'dismissed' ? 'tag-info' : 'tag-high')}">${esc(a.status)}</span>
+                  </div>
+                </div>
+                <div class="kpi-sub" style="margin-top:4px;">${esc(a.rationale)}</div>
+                ${renderProposedActionCmd(a)}
+                ${a.status === 'pending_approval' ? `
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="btn btn-primary btn-sm" ${state.agentStreaming ? 'disabled' : ''} onclick="approveAgentAction(${a.id})">${a.action_type === 'file_patch' ? 'Approve & Apply Patch' : 'Approve & Verify'}</button>
+                    <button class="btn btn-secondary btn-sm" ${state.agentStreaming ? 'disabled' : ''} onclick="dismissAgentAction(${a.id})">Dismiss</button>
+                  </div>` : ''}
+              </div>`).join('') : ''}
+          </div>`;
+      }).join('');
+    }
+
+    function renderAgentSideHtml() {
+      const scan = state.agentScan;
+      const actions = state.agentActions || [];
+      const pending = actions.filter((a) => a.status === 'pending_approval').length;
+      return `
+        <div class="tile">
+          <div class="tile-head">
+            <h2 class="tile-title">Posture Score</h2>
+            ${scan ? `<strong>${scan.posture_score}/100</strong>` : '<span class="kpi-sub">Run scan to score</span>'}
+          </div>
+          ${scan?.checks?.length ? `
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${scan.checks.map((c) => `
+                <div style="border:1px solid var(--border-subtle);padding:10px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong style="font-size:13px;">${esc(c.title)}</strong>
+                    <span class="tag ${c.status === 'PASS' ? 'tag-ok' : 'tag-high'}">${esc(c.status)}</span>
+                  </div>
+                  <div class="kpi-sub">${esc(c.detail)}</div>
+                </div>`).join('')}
+            </div>` : '<p class="kpi-sub">Send a scan command in the chat stream to inspect workspace secrets, C99 build flags, Dockerfile &amp; Python dependencies.</p>'}
+        </div>
+
+        <div class="tile">
+          <div class="tile-head">
+            <h2 class="tile-title">Remediation Queue</h2>
+            <span class="kpi-sub">${pending} pending · ${actions.length} logged</span>
+          </div>
+          <div style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;">
+            ${actions.length ? actions.map((a) => `
+              <div style="border:1px solid var(--border-subtle);padding:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <span class="mono kpi-sub" style="margin:0;">#${a.id} · ${esc(a.target_node)}</span>
+                  <div>${badge(a.risk_level)} <span class="tag ${a.status === 'executed' ? 'tag-ok' : (a.status === 'dismissed' ? 'tag-info' : 'tag-high')}">${esc(a.status)}</span></div>
+                </div>
+                <strong style="display:block;margin-top:4px;font-size:13px;">${esc(a.title)}</strong>
+                ${a.action_type === 'file_patch' ? renderProposedActionCmd(a) : ''}
+                ${a.output_log ? `<div class="mono" style="margin-top:6px;padding:6px;background:var(--bg-canvas);font-size:11px;white-space:pre-wrap;">${esc(a.output_log)}</div>` : ''}
+                ${a.status === 'pending_approval' ? `
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="btn btn-primary btn-sm" ${state.agentStreaming ? 'disabled' : ''} onclick="approveAgentAction(${a.id})">${a.action_type === 'file_patch' ? 'Approve & Apply Patch' : 'Approve & Verify'}</button>
+                    <button class="btn btn-secondary btn-sm" ${state.agentStreaming ? 'disabled' : ''} onclick="dismissAgentAction(${a.id})">Dismiss</button>
+                  </div>` : ''}
+              </div>`).join('') : '<p class="kpi-sub">No proposals staged yet.</p>'}
+          </div>
+        </div>`;
+    }
+
+    function renderDevSecOpsHtml() {
+      const scan = state.agentScan;
+      const pending = (state.agentActions || []).filter((a) => a.status === 'pending_approval').length;
+      return `
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Autonomous DevSecOps Agent</h1>
+            <p class="page-sub">Real-time streaming execution console for security posture audits, telecom incident correlation, and gated dry-run remediation.</p>
+          </div>
+          <button class="btn btn-primary" ${state.agentStreaming ? 'disabled' : ''} onclick="runAgentScan()">${state.agentStreaming ? 'Streaming…' : 'Run Full Security & Telemetry Scan'}</button>
+        </div>
+        <div class="agent-split">
+          <section class="tile" style="margin-bottom:0;">
+            <div class="tile-head">
+              <h2 class="tile-title">Live Execution &amp; Chat Console</h2>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="kpi-sub">${scan ? `Score ${scan.posture_score}/100 · ` : ''}${pending} awaiting approval</span>
+                <button class="btn btn-secondary btn-sm" ${state.agentStreaming ? 'disabled' : ''} onclick="newAgentChat()">New Chat</button>
+              </div>
+            </div>
+            <div id="agent-chat-feed" class="chat-feed">${renderAgentFeedHtml()}</div>
+            <div class="ask-row">
+              <input id="agent-chat-input" class="input" placeholder="Ask anything (e.g., Inspect Dockerfile and propose a non-root patch, compare Mia-Site vs Lon-Site)…" value="${esc(state.agentChatInput)}" oninput="state.agentChatInput=this.value" onkeydown="if(event.key==='Enter')sendAgentChat()" />
+              <button class="btn btn-primary" ${state.agentStreaming ? 'disabled' : ''} onclick="sendAgentChat()">${state.agentStreaming ? 'Running…' : 'Send'}</button>
+            </div>
+            <div class="chip-row">
+              <button class="chip" onclick="sendAgentChat('Audit security posture and propose real fixes for any warnings')">Audit &amp; propose fixes</button>
+              <button class="chip" onclick="sendAgentChat('Inspect Dockerfile and propose a non-root USER patch')">Harden Dockerfile</button>
+              <button class="chip" onclick="sendAgentChat('Check C99 tests and Makefile hardening flags')">Verify C99 build &amp; flags</button>
+              <button class="chip" onclick="sendAgentChat('Which SBC site and trunk has the highest SIP failure rate?')">Top failing SBC route</button>
+            </div>
+          </section>
+          <aside id="agent-side-panel">${renderAgentSideHtml()}</aside>
+        </div>`;
     }
 
     refresh().catch((e) => showBanner(e.message || 'Failed to connect to backend.', true));

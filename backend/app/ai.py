@@ -66,8 +66,42 @@ def gemini_status() -> dict[str, Any]:
         "configured": configured,
         "model": model,
         "masked_key": masked,
-        "provider": f"gemini/{model}" if configured else "deterministic-fallback",
+        "provider": f"gemini/{model}" if configured else "unconfigured",
     }
+
+
+class GeminiError(RuntimeError):
+    """Raised when Gemini is unconfigured, unreachable, or returns an invalid response."""
+
+
+def test_gemini_connection() -> dict[str, Any]:
+    import time
+
+    key, model = _resolve_gemini_config()
+    if not key:
+        raise GeminiError("GEMINI_API_KEY is not configured. Add it in .env or Data Sources.")
+    t0 = time.perf_counter()
+    try:
+        r = httpx.post(
+            f"{GEMINI_API_BASE}/{model}:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            json={
+                "contents": [{"parts": [{"text": 'Reply with JSON: {"ok": true, "status": "connected"}'}]}],
+                "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+            },
+            timeout=15.0,
+        )
+    except Exception as e:
+        raise GeminiError(f"Gemini request failed: {e}") from e
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+    if r.status_code != 200:
+        raise GeminiError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
+    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    raw_text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought"))
+    parsed = _extract_json(raw_text)
+    if not parsed:
+        raise GeminiError("Gemini returned non-JSON response on health check.")
+    return {"ok": True, "model": model, "provider": f"gemini/{model}", "latency_ms": latency_ms, "reply": parsed}
 
 
 def _extract_json(text: str) -> dict[str, Any] | None:
@@ -91,12 +125,12 @@ def _extract_json(text: str) -> dict[str, Any] | None:
     return None
 
 
-def ask_gemini_json(prompt: str, use_ai: bool = True) -> tuple[dict[str, Any] | None, str]:
+def ask_gemini_json(prompt: str, use_ai: bool = True) -> tuple[dict[str, Any], str]:
     if not use_ai:
-        return None, "deterministic-fallback"
+        raise GeminiError("Fallback disabled: Gemini AI execution is required.")
     key, model = _resolve_gemini_config()
     if not key:
-        return None, "deterministic-fallback"
+        raise GeminiError("GEMINI_API_KEY is not configured. Fallback disabled.")
     try:
         r = httpx.post(
             f"{GEMINI_API_BASE}/{model}:generateContent",
@@ -107,17 +141,51 @@ def ask_gemini_json(prompt: str, use_ai: bool = True) -> tuple[dict[str, Any] | 
             },
             timeout=25.0,
         )
-        if r.status_code != 200:
-            return None, "deterministic-fallback"
-        data = r.json()
-        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-        raw_text = "".join(str(p.get("text", "")) for p in parts)
-        parsed = _extract_json(raw_text)
-        if parsed is not None:
-            return parsed, f"gemini/{model}"
-    except Exception:
-        pass
-    return None, "deterministic-fallback"
+    except Exception as e:
+        raise GeminiError(f"Gemini connection error: {e}") from e
+    if r.status_code != 200:
+        raise GeminiError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
+    data = r.json()
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    raw_text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought"))
+    parsed = _extract_json(raw_text)
+    if parsed is None:
+        raise GeminiError("Gemini returned an unparseable JSON payload.")
+    return parsed, f"gemini/{model}"
+
+
+def call_gemini_tools(
+    contents: list[dict[str, Any]],
+    tools: list[dict[str, Any]],
+    system_instruction: str,
+    use_ai: bool = True,
+) -> tuple[dict[str, Any], str]:
+    if not use_ai:
+        raise GeminiError("Fallback disabled: Gemini AI execution is required.")
+    key, model = _resolve_gemini_config()
+    if not key:
+        raise GeminiError("GEMINI_API_KEY is not configured. Fallback disabled.")
+    try:
+        r = httpx.post(
+            f"{GEMINI_API_BASE}/{model}:generateContent",
+            headers={"x-goog-api-key": key, "Content-Type": "application/json"},
+            json={
+                "systemInstruction": {"parts": [{"text": system_instruction}]},
+                "contents": contents,
+                "tools": tools,
+                "generationConfig": {"temperature": 0.15},
+            },
+            timeout=30.0,
+        )
+    except Exception as e:
+        raise GeminiError(f"Gemini tool-call connection error: {e}") from e
+    if r.status_code != 200:
+        raise GeminiError(f"Gemini HTTP {r.status_code}: {r.text[:240]}")
+    data = r.json()
+    content = data.get("candidates", [{}])[0].get("content")
+    if isinstance(content, dict) and content.get("parts"):
+        return content, f"gemini/{model}"
+    raise GeminiError("Gemini returned an empty candidate response.")
 
 
 class WorkflowState(TypedDict, total=False):
@@ -156,22 +224,11 @@ def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = Tru
         ai_json, provider = ask_gemini_json(prompt, s.get("use_ai", True))
         findings = ev.get("findings", [])
         sev = "CRITICAL" if any(f["severity"] == "CRITICAL" for f in findings) else ("HIGH" if findings else "LOW")
-
-        if ai_json and "summary" in ai_json:
-            summary = str(ai_json["summary"])
-            causes = [str(x) for x in ai_json.get("causes", [])]
-            actions = [str(x) for x in ai_json.get("actions", [])]
-        else:
-            k = ev["kpis"]
-            tr = ev.get("triage", {})
-            summary = (
-                f"Reviewed {k['total_calls']:,} call logs: {k['success_rate']}% connected cleanly, "
-                f"{tr.get('routing_signaling_errors', 0):,} failed to connect or dropped early, and "
-                f"{tr.get('media_degraded_answered', 0):,} experienced choppy audio or lag "
-                f"(average setup time {round(k['avg_pdd_ms'])} ms, voice clarity {k['avg_mos']}/4.4)."
-            )
-            causes = [f"{f['node_id']} ({f['top_code']}): {f['probable_cause']}" for f in findings]
-            actions = [f"{f['node_id']}: {f['recommended_action']}" for f in findings]
+        if "summary" not in ai_json:
+            raise GeminiError("Gemini Call RCA response missing required 'summary' field.")
+        summary = str(ai_json["summary"])
+        causes = [str(x) for x in ai_json.get("causes", [])]
+        actions = [str(x) for x in ai_json.get("actions", [])]
 
         md = "\n".join([
             "# Call Log Root Cause Analysis",
@@ -240,37 +297,11 @@ def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool
         )
         ai_json, provider = ask_gemini_json(prompt, s.get("use_ai", True))
         sev = "CRITICAL" if sum(1 for a in anoms if a["severity"] == "CRITICAL") >= 3 or any(c.get("has_blackout") for c in co) else ("HIGH" if anoms else "LOW")
-
-        if ai_json and "summary" in ai_json:
-            summary = str(ai_json["summary"])
-            anom_lines = [str(x) for x in ai_json.get("anomalies", [])]
-            recs = [str(x) for x in ai_json.get("recommendations", [])]
-        else:
-            k = ev["kpis"]
-            fam_notes = [f"{f['kpi_name']}: {f['nodes']} nodes, mean {f['mean']} (median {f['median']}, max {f['max']})" for f in ev.get("kpi_families", [])]
-            corr = ev.get("correlated_pairs", [])
-            summary = (
-                f"Analyzed {k['total_samples']:,} network measurements across {k['node_count']} locations "
-                f"({', '.join(k['kpi_types'])}). Detected {len(anoms)} unusual service windows and "
-                f"{len(co)} simultaneous multi-location outages."
-            )
-            anom_lines = [
-                f"Shared {c['kpi_name']} outage ({c.get('start_time', '')}, {c.get('duration_mins', 5)} mins) across {', '.join(c['nodes'])}"
-                for c in co[:4]
-            ] + [
-                f"{a['node_id']} ({a['kpi_name']}) during {a.get('start_time', '')}–{a.get('end_time', '')} "
-                f"({a.get('duration_mins', 5)} mins): dropped {a.get('drop_pct', 0)}% below normal "
-                f"(range {a['min_val']}–{a['max_val']} vs baseline {a.get('baseline_val', '-')})"
-                for a in anoms[:8]
-            ]
-            recs = [
-                "Inspect shared upstream collectors or switches where multiple session nodes dropped to zero simultaneously.",
-                "Review multi-day VPN and downstream traffic shifts against recent routing or tunnel changes.",
-            ]
-            if corr:
-                recs.append(f"Correlated pair check: {corr[0]['node_a']} and {corr[0]['node_b']} move together (r={corr[0]['correlation']}); audit shared transit paths.")
-            if fam_notes:
-                recs.append("KPI baselines — " + "; ".join(fam_notes) + ".")
+        if "summary" not in ai_json:
+            raise GeminiError("Gemini Network Report response missing required 'summary' field.")
+        summary = str(ai_json["summary"])
+        anom_lines = [str(x) for x in ai_json.get("anomalies", [])]
+        recs = [str(x) for x in ai_json.get("recommendations", [])]
 
         md = "\n".join([
             "# Network Health & Anomaly Report",
@@ -330,25 +361,11 @@ def run_combined_digest(db: Session, use_ai: bool = True) -> Report:
         })
     )
     ai_json, provider = ask_gemini_json(prompt, use_ai)
-
-    if ai_json and "summary" in ai_json:
-        summary = str(ai_json["summary"])
-        causes = [str(x) for x in ai_json.get("causes", [])]
-        actions = [str(x) for x in ai_json.get("actions", [])]
-    else:
-        summary = (
-            f"Combined Operations Digest: {ck.get('total_calls', 0):,} call records "
-            f"({ck.get('success_rate', 0)}% connected cleanly, {tr.get('media_degraded_answered', 0):,} with poor audio) "
-            f"and {net.get('kpis', {}).get('total_samples', 0):,} network measurements across "
-            f"{net.get('kpis', {}).get('node_count', 0)} locations ({len(co)} multi-location outages detected)."
-        )
-        causes = [f"Call Site {f['node_id']}: {f['probable_cause']}" for f in findings] + [
-            f"Shared {c['kpi_name']} outage ({c.get('start_time', '')}, {c.get('duration_mins', 5)} mins) across {', '.join(c['nodes'])}"
-            for c in co[:4]
-        ]
-        actions = [f"{f['node_id']}: {f['recommended_action']}" for f in findings] + [
-            "Verify shared upstream collector/router health during multi-node session drops."
-        ]
+    if "summary" not in ai_json:
+        raise GeminiError("Gemini Combined Digest response missing required 'summary' field.")
+    summary = str(ai_json["summary"])
+    causes = [str(x) for x in ai_json.get("causes", [])]
+    actions = [str(x) for x in ai_json.get("actions", [])]
 
     sev = "CRITICAL" if (findings or any(c.get("has_blackout") for c in co)) else "HIGH"
     md = "\n".join([
@@ -400,72 +417,11 @@ def answer_operator_question(db: Session, question: str, use_ai: bool = True) ->
         f"Question: {q}\nData: {json.dumps(context)}"
     )
     ai_json, provider = ask_gemini_json(prompt, use_ai)
-    if ai_json and "answer" in ai_json:
-        return {
-            "answer": str(ai_json["answer"]),
-            "highlights": [str(x) for x in ai_json.get("highlights", [])],
-            "suggested_tab": str(ai_json.get("suggested_tab", "overview")),
-            "provider": provider,
-        }
-
-    ql = q.lower()
-    ck = calls.get("kpis", {})
-    tr = calls.get("triage", {})
-    co = net.get("co_incidents", [])
-    nodes = calls.get("nodes", [])
-
-    matched_site = next((n for n in nodes if n["node_id"].lower() in ql), None)
-    if matched_site:
-        ans = (
-            f"At {matched_site['node_id']}, {matched_site['problem_rate']}% of {matched_site['total_calls']:,} calls "
-            f"failed or dropped early (mostly {matched_site['top_code']}). Connected calls had an average audio clarity "
-            f"of {matched_site['avg_mos']}/4.4 and took {round(matched_site['avg_pdd_ms'])} ms to set up."
-        )
-        return {
-            "answer": ans,
-            "highlights": [
-                f"Total calls: {matched_site['total_calls']:,}",
-                f"Media quality issues: {matched_site['media_degraded_calls']:,} calls ({matched_site['media_degraded_rate']}%)",
-                f"Dropped audio packets: {int(matched_site['total_rtp_lost']):,}",
-            ],
-            "suggested_tab": "calls",
-            "provider": "deterministic-fallback",
-        }
-
-    if any(w in ql for w in ("network", "session", "outage", "blackout", "node", "r2", "r8", "r9", "vpn", "traffic")):
-        top_co = co[0] if co else None
-        ans = (
-            f"Across {net.get('kpis', {}).get('node_count', 0)} monitored network nodes, {len(co)} simultaneous "
-            "multi-node disruptions occurred."
-            + (
-                f" The largest happened on {top_co['start_time']} ({top_co['duration_mins']} mins), affecting "
-                f"{len(top_co['nodes'])} {top_co['kpi_name']} nodes together."
-                if top_co
-                else ""
-            )
-        )
-        return {
-            "answer": ans,
-            "highlights": [
-                f"KPI families tracked: {', '.join(f['kpi_name'] for f in net.get('kpi_families', []))}",
-                f"Total unusual windows: {len(net.get('anomalies', []))}",
-            ],
-            "suggested_tab": "network",
-            "provider": "deterministic-fallback",
-        }
-
-    ans = (
-        f"Out of {ck.get('total_calls', 0):,} call logs, {ck.get('success_rate', 0)}% connected cleanly, "
-        f"{tr.get('routing_signaling_errors', 0):,} failed to connect (mostly unreachable routes or early hang-ups), "
-        f"and {tr.get('media_degraded_answered', 0):,} connected calls suffered poor audio clarity or packet loss."
-    )
+    if "answer" not in ai_json:
+        raise GeminiError("Gemini Q&A response missing required 'answer' field.")
     return {
-        "answer": ans,
-        "highlights": [
-            f"Average call setup time: {round(ck.get('avg_pdd_ms', 0))} ms",
-            f"Voice clarity score: {ck.get('avg_mos', 0)} / 4.4",
-            f"Simultaneous network outages: {len(co)}",
-        ],
-        "suggested_tab": "calls",
-        "provider": "deterministic-fallback",
+        "answer": str(ai_json["answer"]),
+        "highlights": [str(x) for x in ai_json.get("highlights", [])],
+        "suggested_tab": str(ai_json.get("suggested_tab", "overview")),
+        "provider": provider,
     }

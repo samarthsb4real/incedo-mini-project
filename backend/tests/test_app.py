@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
@@ -14,7 +15,7 @@ from sqlalchemy.orm import sessionmaker
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai import run_call_rca, run_network_report, set_gemini_config  # noqa: E402
+from app.ai import GeminiError, run_call_rca, run_network_report, set_gemini_config  # noqa: E402
 from app.db import Base, get_db  # noqa: E402
 from app.engine import (  # noqa: E402
     analyze_cdr_csv_with_c,
@@ -81,14 +82,13 @@ def test_end_to_end_api_gemini_mock_and_devsecops_agent(db, monkeypatch):
     set_gemini_config(clear_key=True, model="gemini-2.5-flash")
     assert get_call_analytics(db)["triage"]["routing_signaling_errors"] > 0
 
-    # Deterministic fallback workflows
-    rep1 = run_call_rca(db, use_ai=False)
-    rep2 = run_network_report(db, use_ai=False)
-    assert rep1.module == "call_rca"
-    assert rep1.ai_provider == "deterministic-fallback"
-    assert rep2.module == "network_report"
+    # No-fallback guarantee: unconfigured Gemini must raise GeminiError instead of falling back
+    with pytest.raises(GeminiError):
+        run_call_rca(db, use_ai=True)
+    with pytest.raises(GeminiError):
+        run_network_report(db, use_ai=True)
 
-    # Mocked Google Gemini Free Tier REST path
+    # Mocked Google Gemini REST path
     class FakeResp:
         def __init__(self, payload):
             self.status_code = 200
@@ -97,23 +97,31 @@ def test_end_to_end_api_gemini_mock_and_devsecops_agent(db, monkeypatch):
         def json(self):
             return self._p
 
-    def fake_post(url, **kw):
+    def fake_gemini_router(url, **kw):
         assert "generativelanguage.googleapis.com" in url
-        assert kw["headers"]["x-goog-api-key"] == "AIzaFakeTestKey1234567890"
-        return FakeResp({
-            "candidates": [{
-                "content": {
-                    "parts": [{"text": '{"summary":"Lon-Site SIP 404 surge.","causes":["Route miss"],"actions":["Fix trunk"]}'}]
-                }
-            }]
-        })
+        prompt_text = json.dumps(kw.get("json", {}))
+        if '"status": "connected"' in prompt_text:
+            reply = '{"ok": true, "status": "connected"}'
+        elif "Network Performance Analyst" in prompt_text:
+            reply = '{"summary":"14 nodes analyzed across 4 KPI families.","anomalies":["r2 blackout"],"recommendations":["Audit collector"]}'
+        elif "Principal Telecom SRE" in prompt_text:
+            reply = '{"summary":"Combined digest correlates Lon-Site SIP 404 with session drops.","causes":["Route miss"],"actions":["Fix trunk"]}'
+        elif "Telecom Operations Assistant" in prompt_text:
+            reply = '{"answer":"Calls are failing at Lon-Site due to SIP 404 No Route.","highlights":["964 problem calls"],"suggested_tab":"calls"}'
+        elif "DevSecOps Agent" in prompt_text:
+            reply = '{"summary":"Posture score 50/100 with container warning.","proposals":[{"target_node":"container","action_type":"config_hardening","title":"Add non-root USER","rationale":"Root default","risk_level":"HIGH"}]}'
+        else:
+            reply = '{"summary":"Lon-Site SIP 404 surge.","causes":["Route miss"],"actions":["Fix trunk"]}'
+        return FakeResp({"candidates": [{"content": {"parts": [{"text": reply}]}}]})
 
-    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(httpx, "post", fake_gemini_router)
     set_gemini_config(api_key="AIzaFakeTestKey1234567890", model="gemini-2.5-flash")
     try:
-        rep_ai = run_call_rca(db, use_ai=True)
-        assert rep_ai.ai_provider == "gemini/gemini-2.5-flash"
-        assert "Lon-Site" in rep_ai.summary
+        rep1 = run_call_rca(db, use_ai=True)
+        rep2 = run_network_report(db, use_ai=True)
+        assert rep1.ai_provider == "gemini/gemini-2.5-flash"
+        assert rep2.ai_provider == "gemini/gemini-2.5-flash"
+        assert "Lon-Site" in rep1.summary
     finally:
         set_gemini_config(clear_key=True, model="gemini-2.5-flash")
 
@@ -126,12 +134,16 @@ def test_end_to_end_api_gemini_mock_and_devsecops_agent(db, monkeypatch):
         assert status_json["cdr_rows"] == 5000
         assert status_json["gemini_model"] == "gemini-2.5-flash"
 
-        # Runtime Gemini key update in memory (never written to disk)
-        cfg_res = client.post("/api/v1/settings/gemini", json={"api_key": "AIzaFakeRuntimeKey9999999", "model": "gemini-2.5-flash-lite"}).json()
+        # Missing key must return HTTP 502 instead of falling back
+        assert client.post("/api/v1/ask", json={"question": "Test", "use_ai": True}).status_code == 502
+        assert client.post("/api/v1/settings/gemini/test").status_code == 502
+
+        # Runtime Gemini key update + connection test endpoint
+        cfg_res = client.post("/api/v1/settings/gemini", json={"api_key": "AIzaFakeRuntimeKey9999999", "model": "gemini-2.5-flash"}).json()
         assert cfg_res["configured"] is True
-        assert cfg_res["model"] == "gemini-2.5-flash-lite"
-        clear_res = client.post("/api/v1/settings/gemini", json={"clear_key": True, "model": "gemini-2.5-flash"}).json()
-        assert clear_res["configured"] is False
+        test_res = client.post("/api/v1/settings/gemini/test")
+        assert test_res.status_code == 200
+        assert test_res.json()["ok"] is True
 
         calls_json = client.get("/api/v1/calls").json()
         assert calls_json["triage"]["routing_signaling_errors"] > 0
@@ -148,17 +160,20 @@ def test_end_to_end_api_gemini_mock_and_devsecops_agent(db, monkeypatch):
         search_rows = client.get("/api/v1/calls/search?outcome=Failed&q=404").json()
         assert len(search_rows) > 0 and "diagnosis" in search_rows[0]
 
-        ask_json = client.post("/api/v1/ask", json={"question": "Why are calls failing at Lon-Site?", "use_ai": False}).json()
+        ask_json = client.post("/api/v1/ask", json={"question": "Why are calls failing at Lon-Site?", "use_ai": True}).json()
+        assert ask_json["provider"] == "gemini/gemini-2.5-flash"
         assert "Lon-Site" in ask_json["answer"]
 
-        digest_json = client.post("/api/v1/reports/digest", json={"use_ai": False}).json()
+        digest_json = client.post("/api/v1/reports/digest", json={"use_ai": True}).json()
         assert digest_json["id"] >= 1
-        assert len(client.get("/api/v1/reports").json()) == 4
+        assert digest_json["ai_provider"] == "gemini/gemini-2.5-flash"
+        assert len(client.get("/api/v1/reports").json()) == 3
         assert client.get(f"/api/v1/reports/{rep1.id}/download?format=md").status_code == 200
         assert client.get(f"/api/v1/reports/{rep1.id}/download?format=html").status_code == 200
 
-        # Autonomous DevSecOps AI Agent endpoints
-        scan_json = client.post("/api/v1/agent/scan", json={"use_ai": False}).json()
+        # Autonomous DevSecOps AI Agent endpoints (batch + real-time SSE streams)
+        scan_json = client.post("/api/v1/agent/scan", json={"use_ai": True}).json()
+        assert scan_json["ai_provider"] == "gemini/gemini-2.5-flash"
         assert scan_json["posture_score"] >= 0
         assert len(scan_json["checks"]) >= 2
         actions = client.get("/api/v1/agent/actions").json()["actions"]
@@ -167,7 +182,46 @@ def test_end_to_end_api_gemini_mock_and_devsecops_agent(db, monkeypatch):
         run_res = client.post(f"/api/v1/agent/actions/{first_id}/run").json()
         assert run_res["status"] == "executed"
         assert "Approved by operator" in run_res["output_log"]
+
+        # Unconfigured SSE chat must emit explicit error (never silent fallback)
+        clear_res = client.post("/api/v1/settings/gemini", json={"clear_key": True, "model": "gemini-2.5-flash"}).json()
+        assert clear_res["configured"] is False
+        err_stream = client.post("/api/v1/agent/chat/stream", json={"message": "Run scan", "use_ai": True})
+        assert '"type": "error"' in err_stream.text
+
+        # Multi-turn Gemini ReAct tool-calling mock (read Dockerfile -> stage real unified diff -> final answer)
+        react_turns = iter([
+            {"candidates": [{"content": {"role": "model", "parts": [{"functionCall": {"name": "read_repo_file", "args": {"path": "Dockerfile"}, "id": "c1"}}]}}]},
+            {"candidates": [{"content": {"role": "model", "parts": [{"functionCall": {"name": "propose_file_patch", "args": {"target_file": "Dockerfile", "old_snippet": 'EXPOSE 8000\nCMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]', "new_snippet": 'RUN useradd -m appuser\nUSER appuser\nEXPOSE 8000\nCMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]', "title": "Run container as non-root appuser", "rationale": "Dockerfile currently runs as root.", "risk_level": "HIGH"}, "id": "c2"}}]}}]},
+            {"candidates": [{"content": {"role": "model", "parts": [{"text": "Read Dockerfile and staged a unified diff to add non-root USER appuser."}]}}]},
+        ])
+        monkeypatch.setattr(httpx, "post", lambda *a, **kw: FakeResp(next(react_turns)))
+        set_gemini_config(api_key="AIzaFakeTestKey1234567890", model="gemini-2.5-flash")
+        try:
+            react_res = client.post(
+                "/api/v1/agent/chat/stream",
+                json={"message": "Inspect Dockerfile and propose non-root fix", "history": [{"role": "user", "text": "Hi"}], "use_ai": True},
+            )
+            assert react_res.status_code == 200
+            assert "read_repo_file" in react_res.text
+            assert "propose_file_patch" in react_res.text
+            assert '"action_type": "file_patch"' in react_res.text
+            assert "USER appuser" in react_res.text
+            assert '"ai_provider": "gemini/gemini-2.5-flash"' in react_res.text
+        finally:
+            set_gemini_config(clear_key=True, model="gemini-2.5-flash")
+
+        # Security boundary check: never allow reading .env via tool
+        from app.agent import _safe_repo_path
+        with pytest.raises(ValueError):
+            _safe_repo_path(".env")
+
         if len(actions) > 1:
-            dis_res = client.post(f"/api/v1/agent/actions/{actions[1]['id']}/dismiss").json()
+            stream_exec = client.post(f"/api/v1/agent/actions/{actions[1]['id']}/run/stream")
+            assert stream_exec.status_code == 200
+            assert '"type": "action_updated"' in stream_exec.text
+            assert '"status": "executed"' in stream_exec.text
+        if len(actions) > 2:
+            dis_res = client.post(f"/api/v1/agent/actions/{actions[2]['id']}/dismiss").json()
             assert dis_res["status"] == "dismissed"
     app.dependency_overrides.clear()

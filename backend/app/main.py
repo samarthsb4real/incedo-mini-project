@@ -6,8 +6,8 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
@@ -18,14 +18,18 @@ from .agent import (
     execute_agent_action,
     list_agent_actions,
     run_devsecops_posture_scan,
+    stream_devsecops_chat,
+    stream_execute_agent_action,
 )
 from .ai import (
+    GeminiError,
     answer_operator_question,
     gemini_status,
     run_call_rca,
     run_combined_digest,
     run_network_report,
     set_gemini_config,
+    test_gemini_connection,
 )
 from .db import PUBLIC_DIR, AgentAction, CallSourceFile, NetworkKpi, Report, SessionLocal, get_db, init_db
 from .engine import (
@@ -66,6 +70,11 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="TelecomOps AI", version="2.0.0", lifespan=lifespan)
 
 
+@app.exception_handler(GeminiError)
+def gemini_error_handler(_: Request, exc: GeminiError):
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
+
+
 class ActionReq(BaseModel):
     node_id: str | None = None
     use_ai: bool = True
@@ -73,6 +82,12 @@ class ActionReq(BaseModel):
 
 class AskReq(BaseModel):
     question: str
+    use_ai: bool = True
+
+
+class AgentChatReq(BaseModel):
+    message: str
+    history: list[dict[str, str]] = []
     use_ai: bool = True
 
 
@@ -115,6 +130,11 @@ def status(db: Session = Depends(get_db)) -> dict[str, Any]:
 @app.post("/api/v1/settings/gemini")
 def update_gemini_settings(req: GeminiConfigReq) -> dict[str, Any]:
     return set_gemini_config(api_key=req.api_key, model=req.model, clear_key=req.clear_key)
+
+
+@app.post("/api/v1/settings/gemini/test")
+def test_gemini_settings() -> dict[str, Any]:
+    return test_gemini_connection()
 
 
 @app.post("/api/v1/load-public")
@@ -211,12 +231,30 @@ def agent_scan(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     return run_devsecops_posture_scan(db, req.use_ai)
 
 
+@app.post("/api/v1/agent/chat/stream")
+def agent_chat_stream(req: AgentChatReq, db: Session = Depends(get_db)) -> StreamingResponse:
+    return StreamingResponse(
+        stream_devsecops_chat(db, req.message, req.history, req.use_ai),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @app.post("/api/v1/agent/actions/{action_id}/run")
 def agent_run_action(action_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
     res = execute_agent_action(db, action_id)
     if not res:
         raise HTTPException(status_code=404, detail="Agent action not found")
     return res
+
+
+@app.post("/api/v1/agent/actions/{action_id}/run/stream")
+def agent_run_action_stream(action_id: int, db: Session = Depends(get_db)) -> StreamingResponse:
+    return StreamingResponse(
+        stream_execute_agent_action(db, action_id),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.post("/api/v1/agent/actions/{action_id}/dismiss")

@@ -19,10 +19,19 @@ int main(int argc, char **argv) {
         return 1;
     }
     const char *key = use_ai ? getenv("GEMINI_API_KEY") : NULL;
+    if (use_ai && (!key || !*key)) {
+        fprintf(stderr, "GEMINI_API_KEY is required when --ai is enabled (fallback disabled).\n");
+        return 3;
+    }
     char *json = calllog_investigate_csv_json(csv_path, NULL, key, "gemini-2.5-flash");
     if (!json) {
         fprintf(stderr, "Failed to analyze '%s'\n", csv_path);
         return 2;
+    }
+    if (use_ai && strstr(json, "\"used_ai_backend\":true") == NULL) {
+        fprintf(stderr, "Gemini AI request failed during --ai analysis (fallback disabled).\n");
+        calllog_free_str(json);
+        return 3;
     }
     printf("%s\n", json);
     calllog_free_str(json);
