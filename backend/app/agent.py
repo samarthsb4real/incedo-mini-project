@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import os
 import re
 import subprocess
 from datetime import datetime, timezone
@@ -51,12 +52,17 @@ def _serialize_action(a: AgentAction) -> dict[str, Any]:
 
 
 def _resolve_repo_root(repo_path: str | None = None) -> Path:
+    base_root = ROOT_DIR.resolve()
     raw = (repo_path or "").strip()
     if not raw or raw == ".":
-        return ROOT_DIR.resolve()
+        return base_root
     candidate = Path(raw).expanduser().resolve()
     if not candidate.is_dir():
         raise ValueError(f"Target repository directory does not exist: {raw}")
+    extra = [Path(p.strip()).expanduser().resolve() for p in os.getenv("DEVSECOPS_ALLOWED_REPOS", "").split(",") if p.strip()]
+    allowed_roots = [base_root, *extra]
+    if not any(candidate == r or r in candidate.parents for r in allowed_roots):
+        raise ValueError("Repository path is outside allowed DevSecOps workspace roots.")
     return candidate
 
 
@@ -82,7 +88,7 @@ def _scan_workspace_posture(repo_root: Path | None = None) -> dict[str, Any]:
         if not p.is_file() or any(part in _SKIP_DIRS for part in p.parts):
             continue
         rel = p.relative_to(root).as_posix()
-        if rel == ".env" or rel.startswith("data/") or p.suffix not in {".py", ".c", ".h", ".js", ".ts", ".yml", ".yaml", ".json", ".sh"}:
+        if rel == ".env" or rel.startswith(("data/", "backend/tests/")) or "tests" in p.parts or p.suffix not in {".py", ".c", ".h", ".js", ".ts", ".yml", ".yaml", ".json", ".sh"}:
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
         for idx, line in enumerate(text.splitlines(), 1):
@@ -104,11 +110,13 @@ def _scan_workspace_posture(repo_root: Path | None = None) -> dict[str, Any]:
         has_strict_warnings = "-Wall" in mk_text and "-Werror" in mk_text
         has_stack_prot = "-fstack-protector" in mk_text
         lib_exists = (root / "c_lib" / "libcalllog.so").exists()
+        c_src = "\n".join(p.read_text(encoding="utf-8", errors="ignore") for p in (root / "c_lib" / "src").glob("*.c")) if (root / "c_lib" / "src").is_dir() else ""
+        no_popen = "popen(" not in c_src
         checks.append({
             "id": "c_binary_hardening",
             "title": "Native C/C++ Build Hardening",
-            "status": "PASS" if (lib_exists and has_strict_warnings and has_stack_prot) else "WARN",
-            "detail": f"Shared lib={lib_exists}, -Wall/-Werror={has_strict_warnings}, -fstack-protector={has_stack_prot}.",
+            "status": "PASS" if (lib_exists and has_strict_warnings and has_stack_prot and no_popen) else "WARN",
+            "detail": f"Shared lib={lib_exists}, -Wall/-Werror={has_strict_warnings}, -fstack-protector={has_stack_prot}, no-shell-popen={no_popen}.",
         })
 
     dockerfile = root / "Dockerfile"
@@ -116,11 +124,14 @@ def _scan_workspace_posture(repo_root: Path | None = None) -> dict[str, Any]:
         df_text = dockerfile.read_text(encoding="utf-8", errors="ignore")
         has_user = bool(re.search(r"^\s*USER\s+(?!root\b)\S+", df_text, re.MULTILINE))
         uses_latest = bool(re.search(r"^\s*FROM\s+\S+:latest", df_text, re.MULTILINE))
+        di_file = root / ".dockerignore"
+        di_text = di_file.read_text(encoding="utf-8", errors="ignore") if di_file.exists() else ""
+        has_dockerignore = di_file.exists() and ".env" in di_text and "*.db" in di_text
         checks.append({
             "id": "container_posture",
-            "title": "Dockerfile Non-Root & Tag Hygiene",
-            "status": "PASS" if (has_user and not uses_latest) else "WARN",
-            "detail": f"Non-root USER={has_user}, unpinned :latest={uses_latest}.",
+            "title": "Container Non-Root & Build Context Hygiene",
+            "status": "PASS" if (has_user and not uses_latest and has_dockerignore) else "WARN",
+            "detail": f"Non-root USER={has_user}, :latest={uses_latest}, .dockerignore (.env/*.db)={has_dockerignore}.",
         })
 
     req_file = root / "requirements.txt"
@@ -128,23 +139,36 @@ def _scan_workspace_posture(repo_root: Path | None = None) -> dict[str, Any]:
         req_file = root / "backend" / "requirements.txt"
     if req_file.exists():
         req_lines = [ln.strip() for ln in req_file.read_text(encoding="utf-8", errors="ignore").splitlines() if ln.strip() and not ln.startswith("#")]
-        unpinned = [ln for ln in req_lines if "==" not in ln and ">=" not in ln]
+        unpinned = [ln for ln in req_lines if "==" not in ln]
         checks.append({
             "id": "dependency_hygiene",
-            "title": "Python Dependency Pinning",
+            "title": "Python Dependency Lock Pinning",
             "status": "PASS" if (req_lines and not unpinned) else "WARN",
-            "detail": f"{len(req_lines)} package spec(s) checked, {len(unpinned)} unpinned.",
+            "detail": f"{len(req_lines)} package(s) pinned cleanly (==)." if not unpinned else f"{len(req_lines)} package spec(s), {len(unpinned)} without exact == pin.",
         })
 
     gitignore = root / ".gitignore"
     gi_text = gitignore.read_text(encoding="utf-8", errors="ignore") if gitignore.exists() else ""
-    env_ignored = bool(re.search(r"^\s*\.env\s*$", gi_text, re.MULTILINE))
+    env_ignored = bool(re.search(r"^\s*\.env\s*$", gi_text, re.MULTILINE)) and "*.db" in gi_text
     checks.append({
         "id": "repo_hygiene",
-        "title": "Secret Exclusion (.gitignore)",
+        "title": "Secret & DB Exclusion (.gitignore)",
         "status": "PASS" if env_ignored else "WARN",
-        "detail": ".env excluded from git." if env_ignored else ".env is not listed in .gitignore.",
+        "detail": ".env and *.db excluded from git." if env_ignored else ".env or *.db missing from .gitignore.",
     })
+
+    main_py = root / "backend" / "app" / "main.py"
+    if main_py.exists():
+        mp_text = main_py.read_text(encoding="utf-8", errors="ignore")
+        has_token_guard = "_require_api_token" in mp_text
+        has_sec_headers = "Content-Security-Policy" in mp_text and "X-Content-Type-Options" in mp_text
+        no_wildcard_cors = 'allow_origins=["*"]' not in mp_text and "allow_origins=['*']" not in mp_text
+        checks.append({
+            "id": "api_security_hygiene",
+            "title": "API Auth Guard & Security Headers",
+            "status": "PASS" if (has_token_guard and has_sec_headers and no_wildcard_cors) else "WARN",
+            "detail": f"Token guard={has_token_guard}, CSP/nosniff headers={has_sec_headers}, no wildcard CORS={no_wildcard_cors}.",
+        })
 
     passed = sum(1 for c in checks if c["status"] == "PASS")
     score = round((passed / max(1, len(checks))) * 100)
@@ -193,6 +217,10 @@ def _run_ci_command(cmd_name: str, repo_root: Path | None = None) -> dict[str, A
         p = subprocess.run([str(py if py.exists() else "python3"), "-m", "pip", "list", "--format=json"], cwd=root, capture_output=True, text=True, timeout=15)
         pkgs = json.loads(p.stdout) if p.returncode == 0 and p.stdout.strip() else []
         return {"ok": p.returncode == 0, "count": len(pkgs), "packages": pkgs[:30]}
+    if cmd_name == "pip_check":
+        py = ROOT_DIR / ".venv" / "bin" / "python"
+        p = subprocess.run([str(py if py.exists() else "python3"), "-m", "pip", "check"], cwd=root, capture_output=True, text=True, timeout=15)
+        return {"ok": p.returncode == 0, "output": (p.stdout + "\n" + p.stderr).strip()[:1500]}
     if cmd_name == "listening_ports":
         p = subprocess.run(["ss", "-tln"], capture_output=True, text=True, timeout=10)
         return {"ok": p.returncode == 0, "output": (p.stdout or p.stderr).strip()[:1500]}
@@ -244,7 +272,7 @@ _TOOL_DECLARATIONS = [{
                 "properties": {
                     "command": {
                         "type": "string",
-                        "enum": ["git_status", "git_diff", "c_lib_test", "pytest_suite", "pip_list", "listening_ports"],
+                        "enum": ["git_status", "git_diff", "c_lib_test", "pytest_suite", "pip_list", "pip_check", "listening_ports"],
                     }
                 },
                 "required": ["command"],
@@ -471,7 +499,7 @@ def _execute_action_steps(db: Session, act: AgentAction, repo_root: Path | None 
     if act.action_type == "file_patch":
         try:
             spec = json.loads(act.proposed_command)
-            patch_root = Path(spec.get("repo_root") or root).resolve()
+            patch_root = _resolve_repo_root(spec.get("repo_root")) if spec.get("repo_root") else root
             rel = spec["target_file"]
             p = _safe_repo_path(rel, allow_write=True, repo_root=patch_root)
             content = p.read_text(encoding="utf-8")

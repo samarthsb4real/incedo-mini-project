@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS := -std=c99 -O2 -Wall -Wextra -Werror -fPIC -Iinclude
+CFLAGS := -std=c99 -O2 -Wall -Wextra -Werror -fPIC -fstack-protector-strong -D_FORTIFY_SOURCE=2 -Iinclude
 LDFLAGS := -lm
 
 .PHONY: all clean test

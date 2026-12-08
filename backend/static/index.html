@@ -4,9 +4,6 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TelecomOps AI — Internal NOC &amp; DevSecOps Console</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-shell: #0f1d3a;
@@ -163,24 +160,24 @@
   <header class="shell-header">
     <div class="shell-bar">
       <div class="brand">
-        <span>TelecomOps AI</span>
-        <span class="brand-sub">Internal NOC &amp; DevSecOps Console</span>
+        <span id="brand-title">Operations AI Suite</span>
+        <span id="brand-sub" class="brand-sub">Select Product Workbench</span>
       </div>
       <div class="shell-right">
+        <button id="btn-portal" class="btn btn-ghost btn-sm hidden" onclick="setProduct('home')">&larr; All Tools</button>
         <span><span id="dot-ai" class="dot"></span><span id="txt-ai">Assistant Ready</span></span>
         <button class="btn btn-ghost btn-sm" onclick="toggleDrawer(true)">Data Sources</button>
       </div>
     </div>
   </header>
 
-  <div class="nav-bar">
+  <div id="telecom-navbar" class="nav-bar hidden">
     <div class="nav-inner">
       <nav class="tabs" role="tablist" aria-label="Main workspaces">
         <button class="tab" role="tab" id="tab-overview" aria-selected="true" onclick="setTab('overview')">Command Center</button>
         <button class="tab" role="tab" id="tab-calls" aria-selected="false" onclick="setTab('calls')">Call Investigator</button>
         <button class="tab" role="tab" id="tab-network" aria-selected="false" onclick="setTab('network')">Network Health</button>
         <button class="tab" role="tab" id="tab-reports" aria-selected="false" onclick="setTab('reports')">Report Studio</button>
-        <button class="tab" role="tab" id="tab-devsecops" aria-selected="false" onclick="setTab('devsecops')">DevSecOps Agent</button>
       </nav>
     </div>
   </div>
@@ -208,6 +205,7 @@
           <strong class="mono" id="drawer-cdr-count">0 records</strong>
           <label class="btn btn-secondary btn-sm">Upload Call CSV <input type="file" accept=".csv" hidden onchange="uploadFile('cdrs', this)" /></label>
         </div>
+        <div class="kpi-sub">Source: <a href="https://github.com/mpruna/CDR-Based-Telecom-Service-Assement" target="_blank" rel="noopener noreferrer">GitHub · VoIP SBC CDR Dataset (5,000 calls)</a></div>
       </div>
 
       <div class="tile">
@@ -216,6 +214,7 @@
           <strong class="mono" id="drawer-net-count">0 measurements</strong>
           <label class="btn btn-secondary btn-sm">Upload Metrics CSV <input type="file" accept=".csv" hidden onchange="uploadFile('network', this)" /></label>
         </div>
+        <div class="kpi-sub">Source: <a href="https://zenodo.org/records/8147768" target="_blank" rel="noopener noreferrer">Zenodo 8147768 · Network Operator KPIs (150,332 rows)</a></div>
       </div>
 
       <div class="tile">
@@ -234,6 +233,16 @@
           </div>
           <div id="drawer-gemini-status" class="kpi-sub"></div>
         </div>
+      </div>
+
+      <div class="tile">
+        <div class="kpi-label">Optional API Access Token</div>
+        <p class="kpi-sub" style="margin-bottom:8px;">Required only if <code class="mono">TELECOMOPS_API_TOKEN</code> is set on the server. Stored in browser <code class="mono">sessionStorage</code>.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="api-token-input" type="password" class="input" style="flex:1;" placeholder="Paste X-API-Token if enabled" autocomplete="off" />
+          <button class="btn btn-secondary btn-sm" onclick="saveApiToken()">Apply Token</button>
+        </div>
+        <div id="drawer-auth-status" class="kpi-sub"></div>
       </div>
 
       <div class="tile">
@@ -266,16 +275,36 @@
     const codeName = (c) => CODE_LABELS[c] || c;
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 
+    const _loadJsonStorage = (k, fallback) => {
+      try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (_) { return fallback; }
+    };
+    const _saveSession = () => {
+      try {
+        sessionStorage.setItem('ops_ask_msgs', JSON.stringify(state.askMessages.slice(-20)));
+        sessionStorage.setItem('ops_agent_msgs', JSON.stringify(state.agentMessages.filter((m) => m.done !== false).slice(-20)));
+        sessionStorage.setItem('ops_repo_path', state.agentRepoPath || '.');
+      } catch (_) {}
+    };
+    const _parseHash = () => {
+      const h = (window.location.hash || '').replace(/^#\/?/, '').split('/');
+      const prod = ['home', 'telecom', 'devsecops'].includes(h[0]) ? h[0] : 'home';
+      const tab = ['overview', 'calls', 'network', 'reports'].includes(h[1]) ? h[1] : 'overview';
+      return { prod, tab };
+    };
+    const _initialRoute = _parseHash();
+
     const state = {
-      tab: 'overview',
+      product: _initialRoute.prod,
+      tab: _initialRoute.tab,
       busy: false,
-      nodeFilter: '',
+      callNodeFilter: '',
+      netNodeFilter: '',
       outcomeFilter: 'All',
       callQuery: '',
       selectedCall: null,
       inlineRca: null,
       askText: '',
-      askMessages: [],
+      askMessages: _loadJsonStorage('ops_ask_msgs', []),
       zoom: null,
       selectedReportId: null,
       reportQuery: '',
@@ -288,11 +317,33 @@
       reports: [],
       agentActions: [],
       agentScan: null,
-      agentRepoPath: '.',
+      agentRepoPath: (() => { try { return sessionStorage.getItem('ops_repo_path') || '.'; } catch (_) { return '.'; } })(),
       agentChatInput: '',
       agentStreaming: false,
-      agentMessages: [],
+      agentMessages: _loadJsonStorage('ops_agent_msgs', []),
+      apiToken: (() => { try { return sessionStorage.getItem('ops_api_token') || ''; } catch (_) { return ''; } })(),
     };
+
+    function apiFetch(url, opts = {}) {
+      const headers = new Headers(opts.headers || {});
+      if (state.apiToken) headers.set('X-API-Token', state.apiToken);
+      return fetch(url, { ...opts, headers });
+    }
+
+    function saveApiToken() {
+      const el = document.getElementById('api-token-input');
+      state.apiToken = (el?.value || '').trim();
+      try {
+        if (state.apiToken) sessionStorage.setItem('ops_api_token', state.apiToken);
+        else sessionStorage.removeItem('ops_api_token');
+      } catch (_) {}
+      if (el) el.value = '';
+      showBanner(state.apiToken ? 'API access token saved for this browser session.' : 'Cleared session API token.');
+      refresh().catch(() => {});
+    }
+
+    let _refreshCtrl = null;
+    let _lookupCtrl = null;
 
     function showBanner(msg, isError = false) {
       const box = document.getElementById('banner');
@@ -312,36 +363,46 @@
     }
 
     async function refresh() {
-      const q = state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : '';
+      if (_refreshCtrl) _refreshCtrl.abort();
+      _refreshCtrl = new AbortController();
+      const { signal } = _refreshCtrl;
+
+      const callQ = state.callNodeFilter ? `?node_id=${encodeURIComponent(state.callNodeFilter)}` : '';
+      const netQ = state.netNodeFilter ? `?node_id=${encodeURIComponent(state.netNodeFilter)}` : '';
       const cq = new URLSearchParams();
-      if (state.nodeFilter) cq.set('node_id', state.nodeFilter);
+      if (state.callNodeFilter) cq.set('node_id', state.callNodeFilter);
       if (state.outcomeFilter && state.outcomeFilter !== 'All') cq.set('outcome', state.outcomeFilter);
       if (state.callQuery.trim()) cq.set('q', state.callQuery.trim());
 
       const [status, calls, callRows, network, reports, agentData] = await Promise.all([
-        fetch('/api/v1/status').then((r) => r.json()),
-        fetch('/api/v1/calls' + q).then((r) => r.json()),
-        fetch('/api/v1/calls/search?' + cq.toString()).then((r) => r.json()),
-        fetch('/api/v1/network' + q).then((r) => r.json()),
-        fetch('/api/v1/reports').then((r) => r.json()),
-        fetch('/api/v1/agent/actions').then((r) => r.json()),
+        fetch('/api/v1/status', { signal }).then((r) => r.json()),
+        fetch('/api/v1/calls' + callQ, { signal }).then((r) => r.json()),
+        fetch('/api/v1/calls/search?' + cq.toString(), { signal }).then((r) => r.json()),
+        fetch('/api/v1/network' + netQ, { signal }).then((r) => r.json()),
+        fetch('/api/v1/reports', { signal }).then((r) => r.json()),
+        fetch('/api/v1/agent/actions', { signal }).then((r) => r.json()),
       ]);
       Object.assign(state, { status, calls, callRows, network, reports, agentActions: agentData?.actions || [] });
       if (!state.selectedReportId && reports.length) state.selectedReportId = reports[0].id;
       if (!state.zoom && network?.co_incidents?.length) {
         const top = network.co_incidents[0];
-        inspectWindow(top.nodes[0], top.start_step, top.end_step, false, true);
+        await inspectWindow(top.nodes[0], top.start_step, top.end_step, false, true);
       }
 
       document.getElementById('dot-ai').className = 'dot ' + (status.gemini_configured ? '' : 'muted');
       document.getElementById('txt-ai').textContent = status.gemini_configured ? `Gemini (${status.gemini_model})` : 'Gemini Not Configured';
       document.getElementById('tab-reports').textContent = `Report Studio (${reports.length})`;
-      document.getElementById('tab-devsecops').textContent = `DevSecOps Agent (${status.pending_agent_actions || 0})`;
-      document.getElementById('drawer-cdr-count').textContent = `${Number(status.cdr_rows || 0).toLocaleString()} calls`;
+      document.getElementById('drawer-cdr-count').textContent = `${Number(status.cdr_rows || 0).toLocaleString()} calls${status.cdr_source_file ? ' (' + status.cdr_source_file + ')' : ''}`;
       document.getElementById('drawer-net-count').textContent = `${Number(status.network_rows || 0).toLocaleString()} intervals`;
       document.getElementById('drawer-gemini-status').textContent = status.gemini_configured
         ? `Active key: ${status.gemini_masked_key} (${status.gemini_model})`
         : 'No Gemini key configured — set GEMINI_API_KEY in .env or paste one above.';
+      const authEl = document.getElementById('drawer-auth-status');
+      if (authEl) {
+        authEl.textContent = status.auth_required
+          ? (state.apiToken ? 'Server requires API token (session token set).' : 'Server requires TELECOMOPS_API_TOKEN for mutations — paste token above.')
+          : 'Open local mode (TELECOMOPS_API_TOKEN not enforced).';
+      }
       const modelSel = document.getElementById('gemini-model-select');
       if (modelSel && status.gemini_model) modelSel.value = status.gemini_model;
       document.getElementById('drawer-engine-info').innerHTML = `
@@ -352,25 +413,82 @@
     }
 
     async function refreshCallLookup() {
+      if (_lookupCtrl) _lookupCtrl.abort();
+      _lookupCtrl = new AbortController();
       const cq = new URLSearchParams();
-      if (state.nodeFilter) cq.set('node_id', state.nodeFilter);
+      if (state.callNodeFilter) cq.set('node_id', state.callNodeFilter);
       if (state.outcomeFilter && state.outcomeFilter !== 'All') cq.set('outcome', state.outcomeFilter);
       if (state.callQuery.trim()) cq.set('q', state.callQuery.trim());
-      state.callRows = await fetch('/api/v1/calls/search?' + cq.toString()).then((r) => r.json());
+      state.callRows = await fetch('/api/v1/calls/search?' + cq.toString(), { signal: _lookupCtrl.signal }).then((r) => r.json());
       state.selectedCall = state.callRows[0] || null;
       render();
     }
 
-    function setTab(t) {
-      state.tab = t;
-      document.querySelectorAll('.tab').forEach((el) => el.setAttribute('aria-selected', el.id === 'tab-' + t ? 'true' : 'false'));
+    function syncShellChrome() {
+      const p = state.product;
+      document.getElementById('telecom-navbar').classList.toggle('hidden', p !== 'telecom');
+      document.getElementById('btn-portal').classList.toggle('hidden', p === 'home');
+      document.getElementById('brand-title').textContent =
+        p === 'telecom' ? 'TelecomOps AI' : (p === 'devsecops' ? 'DevSecOps Agent' : 'Operations AI Suite');
+      document.getElementById('brand-sub').textContent =
+        p === 'telecom'
+          ? 'Call RCA & Network Anomaly Console'
+          : (p === 'devsecops' ? 'Autonomous Security & CI Workbench' : 'Choose Product Workbench');
+      document.querySelectorAll('.tab').forEach((el) => el.setAttribute('aria-selected', el.id === 'tab-' + state.tab ? 'true' : 'false'));
+      const desiredHash = p === 'telecom' ? `#telecom/${state.tab}` : `#${p}`;
+      if (window.location.hash !== desiredHash) history.replaceState(null, '', desiredHash);
+    }
+
+    function setProduct(p) {
+      state.product = ['home', 'telecom', 'devsecops'].includes(p) ? p : 'home';
+      syncShellChrome();
       render();
     }
 
-    function setFilter(nodeId) {
-      state.nodeFilter = nodeId || '';
-      state.zoom = null;
-      refresh();
+    function setTab(t) {
+      state.product = 'telecom';
+      state.tab = ['overview', 'calls', 'network', 'reports'].includes(t) ? t : 'overview';
+      syncShellChrome();
+      render();
+    }
+
+    window.addEventListener('hashchange', () => {
+      const { prod, tab } = _parseHash();
+      state.product = prod;
+      state.tab = tab;
+      syncShellChrome();
+      render();
+    });
+
+    function setFilter(kind, nodeId) {
+      if (kind === 'call') {
+        state.callNodeFilter = nodeId || '';
+      } else {
+        state.netNodeFilter = nodeId || '';
+        state.zoom = null;
+      }
+      refresh().catch(() => {});
+    }
+
+    function jumpToCitation(source, scope) {
+      const sc = String(scope || '');
+      const knownSites = [...new Set([...(state.calls?.nodes || []).map((n) => n.node_id), ...Object.keys(SITE_LABELS)])];
+      const site = knownSites.find((s) => s && sc.includes(s));
+      if (site) {
+        state.callNodeFilter = site;
+        setTab('calls');
+        return refresh().catch(() => {});
+      }
+      const knownNet = [...new Set((state.network?.node_summary || []).map((n) => n.node_id))];
+      const netNode = knownNet.find((n) => n && new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(sc))
+        || (sc.match(/\b(r\d{1,2})\b/i) || [])[1];
+      if (netNode) {
+        state.netNodeFilter = netNode;
+        state.zoom = null;
+        setTab('network');
+        return refresh().catch(() => {});
+      }
+      setTab(String(source || '').toLowerCase().includes('network') ? 'network' : 'calls');
     }
 
     async function inspectWindow(nodeId, startStep, endStep, switchTab = false, silent = false) {
@@ -394,7 +512,7 @@
       const feed = document.getElementById('noc-chat-feed');
       if (feed) feed.scrollTop = feed.scrollHeight;
       try {
-        const res = await fetch('/api/v1/ask', {
+        const res = await apiFetch('/api/v1/ask', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ question: q, history, use_ai: true }),
         });
@@ -415,6 +533,7 @@
         showBanner(e.message || 'Could not answer question', true);
       } finally {
         state.busy = false;
+        _saveSession();
         render();
         const feed2 = document.getElementById('noc-chat-feed');
         if (feed2) feed2.scrollTop = feed2.scrollHeight;
@@ -424,6 +543,7 @@
     function clearNocChat() {
       if (state.busy) return;
       state.askMessages = [];
+      _saveSession();
       render();
     }
 
@@ -431,9 +551,9 @@
       state.busy = true; render();
       showBanner('Investigating call failures and voice quality patterns…');
       try {
-        const res = await fetch('/api/v1/calls/investigate', {
+        const res = await apiFetch('/api/v1/calls/investigate', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ai: true }),
+          body: JSON.stringify({ node_id: nodeId || state.callNodeFilter || null, use_ai: true }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Investigation failed');
@@ -450,9 +570,9 @@
       state.busy = true; render();
       showBanner('Generating network health and anomaly briefing…');
       try {
-        const res = await fetch('/api/v1/network/report', {
+        const res = await apiFetch('/api/v1/network/report', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ node_id: nodeId || state.nodeFilter || null, use_ai: true }),
+          body: JSON.stringify({ node_id: nodeId || state.netNodeFilter || null, use_ai: true }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Report generation failed');
@@ -470,7 +590,7 @@
       state.busy = true; render();
       showBanner('Compiling combined executive digest…');
       try {
-        const res = await fetch('/api/v1/reports/digest', {
+        const res = await apiFetch('/api/v1/reports/digest', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ node_id: null, use_ai: true }),
         });
@@ -487,7 +607,7 @@
       const keyEl = document.getElementById('gemini-key-input');
       const modelEl = document.getElementById('gemini-model-select');
       try {
-        const res = await fetch('/api/v1/settings/gemini', {
+        const res = await apiFetch('/api/v1/settings/gemini', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             api_key: clear ? null : (keyEl?.value || null),
@@ -496,6 +616,7 @@
           }),
         });
         const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Failed to update Gemini settings');
         if (keyEl) keyEl.value = '';
         showBanner(data.configured ? `Gemini session key active (${data.model}).` : 'Gemini session key cleared.');
         await refresh();
@@ -506,7 +627,7 @@
       const statusEl = document.getElementById('drawer-gemini-status');
       if (statusEl) statusEl.textContent = 'Testing live connection to Gemini…';
       try {
-        const res = await fetch('/api/v1/settings/gemini/test', { method: 'POST' });
+        const res = await apiFetch('/api/v1/settings/gemini/test', { method: 'POST' });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Gemini connection test failed');
         const msg = `Connected to ${data.provider} in ${data.latency_ms} ms.`;
@@ -562,12 +683,15 @@
       state.agentStreaming = true;
       renderAgentLive();
       try {
-        const res = await fetch(url, {
+        const res = await apiFetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload || {}),
         });
-        if (!res.ok || !res.body) throw new Error('Stream failed');
+        if (!res.ok || !res.body) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(errText || `Stream failed (HTTP ${res.status})`);
+        }
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let buf = '';
@@ -593,6 +717,7 @@
       } finally {
         agentMsg.done = true;
         state.agentStreaming = false;
+        _saveSession();
         await refresh();
       }
     }
@@ -621,6 +746,7 @@
     function newAgentChat() {
       if (state.agentStreaming) return;
       state.agentMessages = [];
+      _saveSession();
       renderAgentLive();
     }
 
@@ -640,7 +766,8 @@
     async function dismissAgentAction(id) {
       state.busy = true; render();
       try {
-        await fetch(`/api/v1/agent/actions/${id}/dismiss`, { method: 'POST' });
+        const res = await apiFetch(`/api/v1/agent/actions/${id}/dismiss`, { method: 'POST' });
+        if (!res.ok) throw new Error(`Dismiss failed (HTTP ${res.status})`);
         state.busy = false;
         await refresh();
       } catch (e) { state.busy = false; showBanner(e.message || 'Dismiss failed', true); render(); }
@@ -652,7 +779,7 @@
       showBanner(`Loading ${file.name}…`);
       try {
         const fd = new FormData(); fd.append('file', file);
-        const res = await fetch(`/api/v1/upload/${kind}`, { method: 'POST', body: fd });
+        const res = await apiFetch(`/api/v1/upload/${kind}`, { method: 'POST', body: fd });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Upload failed');
         toggleDrawer(false);
@@ -715,9 +842,26 @@
       const lines = String(md || '').split('\n');
       let html = '';
       let inList = false;
+      let inCode = false;
+      let codeBuf = [];
       const closeList = () => { if (inList) { html += '</ul>'; inList = false; } };
       for (const raw of lines) {
         const line = raw.trim();
+        if (line.startsWith('```')) {
+          closeList();
+          if (inCode) {
+            html += `<pre class="mono" style="margin:8px 0;padding:10px;background:#0b152a;color:#e2e8f0;font-size:12px;overflow-x:auto;white-space:pre;">${esc(codeBuf.join('\n'))}</pre>`;
+            codeBuf = [];
+            inCode = false;
+          } else {
+            inCode = true;
+          }
+          continue;
+        }
+        if (inCode) {
+          codeBuf.push(raw);
+          continue;
+        }
         if (!line || line.startsWith('# ')) continue;
         if (line.startsWith('## ')) {
           closeList();
@@ -733,20 +877,90 @@
           html += `<p style="margin:6px 0;">${formatInlineMd(line)}</p>`;
         }
       }
+      if (inCode && codeBuf.length) {
+        html += `<pre class="mono" style="margin:8px 0;padding:10px;background:#0b152a;color:#e2e8f0;font-size:12px;overflow-x:auto;white-space:pre;">${esc(codeBuf.join('\n'))}</pre>`;
+      }
       closeList();
       return html;
     }
 
-    function filterChip() {
-      if (!state.nodeFilter) return '';
-      return `<span class="tag tag-info" style="margin-left:8px;">Location: ${esc(siteName(state.nodeFilter))}</span>
-              <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="setFilter('')">Show All</button>`;
+    function filterChip(kind) {
+      const val = kind === 'call' ? state.callNodeFilter : state.netNodeFilter;
+      if (!val) return '';
+      return `<span class="tag tag-info" style="margin-left:8px;">Filter: ${esc(kind === 'call' ? siteName(val) : val)}</span>
+              <button class="btn btn-secondary btn-sm" style="margin-left:6px;" onclick="setFilter('${kind}', '')">Show All</button>`;
     }
 
     function render() {
       const view = document.getElementById('view');
       const { status, calls, network, reports, busy, zoom } = state;
       if (!status) return;
+      syncShellChrome();
+
+      if (state.product === 'home') {
+        const ck = calls?.kpis || {}, nk = network?.kpis || {};
+        const pending = (state.agentActions || []).filter((a) => a.status === 'pending_approval').length;
+        view.innerHTML = `
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Select Operations Workbench</h1>
+              <p class="page-sub">Two dedicated AI platforms sharing Gemini diagnostics &amp; configuration.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="align-items:stretch;">
+            <section class="tile" style="border-top:3px solid var(--brand-orange);display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                  <span class="tag tag-info">Track A · Statements 1 &amp; 2</span>
+                  <span class="kpi-sub mono">${Number(ck.total_calls ?? status.cdr_rows ?? 0).toLocaleString()} CDRs · ${Number(nk.total_samples ?? status.network_rows ?? 0).toLocaleString()} KPIs</span>
+                </div>
+                <h2 class="tile-title" style="font-size:20px;margin-bottom:8px;">TelecomOps AI — Call Log &amp; Network Console</h2>
+                <p style="margin:0 0 12px;color:var(--ink-secondary);">
+                  Native C99 call-log analyzer for SIP/Q.850 failure &amp; voice-clarity root cause analysis, paired with 150k-row network KPI anomaly detection, multi-turn XAI Q&amp;A, and executive reporting.
+                </p>
+                <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:13px;">
+                  <li><strong>Call Investigator:</strong> C99 3-bucket triage (${ck.success_rate ?? 0}% clean ASR, ${calls?.c_elapsed_ms ?? 0} ms) &amp; trunk routes</li>
+                  <li><strong>Network Health:</strong> Multi-node outage correlation (${(network?.co_incidents || []).length} outages) &amp; baseline timelines</li>
+                  <li><strong>Command Center &amp; Report Studio:</strong> Grounded XAI chat &amp; ${reports.length} saved report(s)</li>
+                </ul>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border-subtle);">
+                <button class="btn btn-primary" onclick="setProduct('telecom')">Open Telecom Console (A)</button>
+                <button class="btn btn-secondary" onclick="setTab('calls')">Go to Call Investigator</button>
+              </div>
+            </section>
+
+            <section class="tile" style="border-top:3px solid var(--brand-navy);display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                  <span class="tag tag-high">Track B · Statement 3</span>
+                  <span class="kpi-sub mono">${pending} pending · ${esc(status.gemini_model)}</span>
+                </div>
+                <h2 class="tile-title" style="font-size:20px;margin-bottom:8px;">Autonomous DevSecOps Agent</h2>
+                <p style="margin:0 0 12px;color:var(--ink-secondary);">
+                  Independent security, build &amp; CI/CD automation agent for auditing local repositories, scanning for leaked credentials, running builds/tests, and staging unified-diff patches with approval.
+                </p>
+                <ul style="margin:0;padding-left:18px;color:var(--ink-secondary);font-size:13px;">
+                  <li><strong>Security Audits:</strong> Secret-pattern scanning, Dockerfile non-root checks, C/C++ build hardening &amp; dependency hygiene</li>
+                  <li><strong>Live ReAct Console:</strong> Real-time SSE tool execution across any target repository path</li>
+                  <li><strong>Gated Remediation:</strong> Inspectable unified diffs with human-in-the-loop Apply &amp; re-test</li>
+                </ul>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--border-subtle);">
+                <button class="btn btn-primary" style="background:var(--brand-navy);" onclick="setProduct('devsecops')">Open DevSecOps Workbench (B)</button>
+              </div>
+            </section>
+          </div>`;
+        return;
+      }
+
+      if (state.product === 'devsecops') {
+        view.innerHTML = renderDevSecOpsHtml();
+        const feed = document.getElementById('agent-chat-feed');
+        if (feed) feed.scrollTop = feed.scrollHeight;
+        return;
+      }
 
       if (state.tab === 'overview') {
         const ck = calls?.kpis || {}, tr = calls?.triage || {};
@@ -759,27 +973,27 @@
           actions.push(`
             <div class="action-row">
               <div><strong>${actions.length + 1}. Call Connections Failing at ${esc(siteName(topFinding.node_id))}</strong><div class="kpi-sub">${esc(codeName(topFinding.top_code))} — ${esc(topFinding.probable_cause)}</div></div>
-              <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runRca('${esc(topFinding.node_id)}', true);setTab('calls')">Investigate Calls</button>
+              <button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} data-action="rca-calls" data-node="${esc(topFinding.node_id)}">Investigate Calls</button>
             </div>`);
         }
         if ((tr.media_degraded_answered || 0) > 0) {
           actions.push(`
             <div class="action-row">
               <div><strong>${actions.length + 1}. Poor Audio Quality on ${Number(tr.media_degraded_answered).toLocaleString()} Connected Calls</strong><div class="kpi-sub">Audio packets dropped or voice clarity below comfortable threshold (&lt; 3.6).</div></div>
-              <button class="btn btn-secondary btn-sm" onclick="state.outcomeFilter='Poor Audio';setTab('calls');refreshCallLookup()">Inspect Calls</button>
+              <button class="btn btn-secondary btn-sm" data-action="poor-audio">Inspect Calls</button>
             </div>`);
         }
         if (coInc[0]) {
           actions.push(`
             <div class="action-row">
               <div><strong>${actions.length + 1}. Shared ${esc(coInc[0].kpi_name)} Drop (${esc(coInc[0].start_time)}, ${coInc[0].duration_mins} mins)</strong><div class="kpi-sub">${coInc[0].nodes.length} nodes dropped together (${esc(coInc[0].nodes.slice(0, 5).join(', '))}${coInc[0].nodes.length > 5 ? '…' : ''}) — points to a shared upstream issue.</div></div>
-              <button class="btn btn-secondary btn-sm" onclick="inspectWindow('${esc(coInc[0].nodes[0])}', ${coInc[0].start_step}, ${coInc[0].end_step}, true)">Open Timeline</button>
+              <button class="btn btn-secondary btn-sm" data-action="inspect-win" data-node="${esc(coInc[0].nodes[0])}" data-start="${coInc[0].start_step}" data-end="${coInc[0].end_step}" data-switch="1">Open Timeline</button>
             </div>`);
         }
 
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">Service Operations Command Center ${filterChip()}</h1><p class="page-sub">Live call reliability and network stability overview in plain language.</p></div>
+            <div><h1 class="page-title">Service Operations Command Center ${filterChip('call')}</h1><p class="page-sub">Live call reliability and network stability overview in plain language.</p></div>
             <div style="display:flex;gap:8px;">
               <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca()">${busy ? 'Investigating…' : 'Auto-Investigate Calls'}</button>
               <button class="btn btn-secondary" ${busy ? 'disabled' : ''} onclick="runNetReport()">Create Network Briefing</button>
@@ -799,8 +1013,10 @@
                 if (m.role === 'user') {
                   return `<div class="chat-msg user"><div class="kpi-label" style="margin-bottom:2px;">Operator</div><div>${esc(m.text)}</div></div>`;
                 }
-                const tabBtn = m.suggested_tab && m.suggested_tab !== 'overview'
-                  ? `<button class="btn btn-secondary btn-sm" onclick="setTab('${esc(m.suggested_tab)}')">Open ${esc(m.suggested_tab === 'calls' ? 'Call Investigator' : (m.suggested_tab === 'network' ? 'Network Health' : 'Report Studio'))}</button>`
+                const allowedTabs = new Set(['overview', 'calls', 'network', 'reports']);
+                const sugTab = allowedTabs.has(m.suggested_tab) ? m.suggested_tab : 'overview';
+                const tabBtn = sugTab !== 'overview'
+                  ? `<button class="btn btn-secondary btn-sm" data-action="set-tab" data-tab="${esc(sugTab)}">Open ${esc(sugTab === 'calls' ? 'Call Investigator' : (sugTab === 'network' ? 'Network Health' : 'Report Studio'))}</button>`
                   : '';
                 return `
                   <div class="chat-msg agent" style="${m.isError ? 'border-left-color:var(--red-60);background:#fef2f2;' : ''}">
@@ -820,13 +1036,13 @@
                         ${m.citations?.length ? `
                           <div class="xai-grid">
                             ${m.citations.map((c) => `
-                              <div class="xai-ref">
+                              <button class="xai-ref" style="text-align:left;cursor:pointer;font-family:inherit;" data-action="cite" data-source="${esc(c.source)}" data-scope="${esc(c.scope)}">
                                 <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
                                   <span class="tag tag-info">${esc(c.source)}</span>
-                                  <span class="mono" style="color:var(--ink-secondary);">${esc(c.scope)}</span>
+                                  <span class="mono" style="color:var(--ink-secondary);">${esc(c.scope)} &rarr;</span>
                                 </div>
                                 <div style="margin-top:5px;"><strong>${esc(c.metric)}:</strong> <span class="mono">${esc(c.value)}</span></div>
-                              </div>`).join('')}
+                              </button>`).join('')}
                           </div>` : ''}
                         ${m.provenance ? `
                           <div class="mono" style="margin-top:8px;color:var(--ink-secondary);font-size:11px;">
@@ -869,7 +1085,7 @@
               <div class="tile-head"><h2 class="tile-title">Call Health by Location</h2><button class="btn btn-secondary btn-sm" onclick="setTab('calls')">Open Call Investigator</button></div>
               <table>
                 <thead><tr><th>Location</th><th>Calls</th><th>Failed / Dropped</th><th>Typical Setup</th><th>Main Issue</th></tr></thead>
-                <tbody>${(calls?.nodes || []).map((n) => `<tr class="clickable" onclick="setFilter('${esc(n.node_id)}');setTab('calls')"><td><strong>${esc(siteName(n.node_id))}</strong></td><td class="mono">${n.total_calls.toLocaleString()}</td><td class="mono">${n.problem_rate}%</td><td class="mono">${Math.round(n.avg_pdd_ms)} ms</td><td>${esc(codeName(n.top_code))}</td></tr>`).join('')}</tbody>
+                <tbody>${(calls?.nodes || []).map((n) => `<tr class="clickable" data-action="call-site" data-node="${esc(n.node_id)}"><td><strong>${esc(siteName(n.node_id))}</strong></td><td class="mono">${n.total_calls.toLocaleString()}</td><td class="mono">${n.problem_rate}%</td><td class="mono">${Math.round(n.avg_pdd_ms)} ms</td><td>${esc(codeName(n.top_code))}</td></tr>`).join('')}</tbody>
               </table>
             </section>
             <section class="tile">
@@ -885,9 +1101,9 @@
         const rca = state.inlineRca;
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">Call Health &amp; Root Cause Investigator ${filterChip()}</h1><p class="page-sub">Separate connection bugs from voice quality issues and inspect individual problem calls.</p></div>
+            <div><h1 class="page-title">Call Health &amp; Root Cause Investigator ${filterChip('call')}</h1><p class="page-sub">Separate connection bugs from voice quality issues and inspect individual problem calls.</p></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="btn btn-secondary" href="/api/v1/calls/export-problems${state.nodeFilter ? `?node_id=${encodeURIComponent(state.nodeFilter)}` : ''}">Export Problem Calls (.csv)</a>
+              <a class="btn btn-secondary" href="/api/v1/calls/export-problems${state.callNodeFilter ? `?node_id=${encodeURIComponent(state.callNodeFilter)}` : ''}">Export Problem Calls (.csv)</a>
               <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runRca(null, true)">${busy ? 'Investigating…' : 'Auto-Investigate Root Cause'}</button>
             </div>
           </div>
@@ -900,7 +1116,7 @@
           </div>
 
           ${rca ? `
-          <section class="tile" style="border-left:3px solid var(--blue-60);">
+          <section class="tile" style="border-left:3px solid var(--brand-orange);">
             <div class="tile-head">
               <div><h2 class="tile-title">Root Cause Investigation Result</h2><span class="kpi-sub">Saved as Report #${rca.id}</span></div>
               <div style="display:flex;gap:8px;">
@@ -927,7 +1143,7 @@
                 <thead><tr><th>Call ID</th><th>Route</th><th>Trunk Path</th><th>Outcome</th><th>Setup Time</th><th>Clarity</th><th>Dropped Packets</th><th>Plain Diagnosis</th></tr></thead>
                 <tbody>
                   ${(state.callRows || []).slice(0, 15).map((r) => `
-                    <tr class="clickable ${state.selectedCall?.call_id === r.call_id ? 'selected' : ''}" onclick="state.selectedCall=state.callRows.find(x=>x.call_id==='${esc(r.call_id)}');render()">
+                    <tr class="clickable ${state.selectedCall?.call_id === r.call_id ? 'selected' : ''}" data-action="select-call" data-call-id="${esc(r.call_id)}">
                       <td class="mono">${esc(r.call_id)}</td>
                       <td>${esc(r.route)}</td>
                       <td class="mono">${esc(r.trunk)}</td>
@@ -949,7 +1165,7 @@
                 <thead><tr><th>Origin Site</th><th>Destination Site</th><th>Trunk Path</th><th>Calls</th><th>Failed %</th><th>Typical Setup</th><th>Voice Clarity</th><th>Dropped Packets</th></tr></thead>
                 <tbody>
                   ${(calls.routes || []).map((r) => `
-                    <tr class="clickable" onclick="setFilter('${esc(r['Ingress-SBC'])}')">
+                    <tr class="clickable" data-action="filter-call" data-node="${esc(r['Ingress-SBC'])}">
                       <td><strong>${esc(siteName(r['Ingress-SBC']))}</strong></td><td>${esc(siteName(r['Egress-SBC']))}</td>
                       <td class="mono">${esc(r.orig_trunk)} → ${esc(r.term_trunk)}</td>
                       <td class="mono">${r.calls.toLocaleString()}</td><td class="mono">${r.routing_fail_pct}%</td><td class="mono">${Math.round(r.p50_pdd_ms)} ms</td><td class="mono">${r.avg_mos}</td><td class="mono">${r.rtp_lost.toLocaleString()}</td>
@@ -975,19 +1191,23 @@
         const anoms = network?.anomalies || [];
         const corrPairs = network?.correlated_pairs || [];
         const trends = network?.trends || [];
+        const gt = network?.ground_truth_eval || {};
         const activeKpis = network?.kpis?.kpi_types || [];
         const primaryKpi = activeKpis.includes('internet') ? 'internet' : (activeKpis[0] || 'sessions');
         const secondaryKpi = activeKpis.includes('downstream') ? 'downstream' : (activeKpis[1] || primaryKpi);
 
         view.innerHTML = `
           <div class="page-head">
-            <div><h1 class="page-title">Network Health &amp; Anomaly Explorer ${filterChip()}</h1><p class="page-sub">Track each metric category separately and inspect exact incident timelines.</p></div>
-            <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runNetReport()">${busy ? 'Generating…' : 'Generate Network Briefing'}</button>
+            <div><h1 class="page-title">Network Health &amp; Anomaly Explorer ${filterChip('network')}</h1><p class="page-sub">Track each metric category separately and inspect exact incident timelines.</p></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              ${gt.labeled_incidents ? `<span class="tag ${gt.recall_pct >= 80 ? 'tag-ok' : 'tag-high'}">Recall: ${gt.detected_incidents}/${gt.labeled_incidents} (${gt.recall_pct}%) · Precision: ${gt.precision_pct ?? 0}%</span>` : ''}
+              <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runNetReport()">${busy ? 'Generating…' : 'Generate Network Briefing'}</button>
+            </div>
           </div>
 
           <div class="${secondaryKpi !== primaryKpi ? 'grid-2' : ''}">
-            ${lineChart(`${primaryKpi.toUpperCase()} Traffic Trend${state.nodeFilter ? ' · ' + state.nodeFilter : ''}`, trends.slice(-48), 'timestamp', primaryKpi)}
-            ${secondaryKpi !== primaryKpi ? lineChart(`${secondaryKpi.toUpperCase()} Traffic Trend${state.nodeFilter ? ' · ' + state.nodeFilter : ''}`, trends.slice(-48), 'timestamp', secondaryKpi) : ''}
+            ${lineChart(`${primaryKpi.toUpperCase()} Traffic Trend${state.netNodeFilter ? ' · ' + state.netNodeFilter : ''}`, trends.slice(-48), 'timestamp', primaryKpi)}
+            ${secondaryKpi !== primaryKpi ? lineChart(`${secondaryKpi.toUpperCase()} Traffic Trend${state.netNodeFilter ? ' · ' + state.netNodeFilter : ''}`, trends.slice(-48), 'timestamp', secondaryKpi) : ''}
           </div>
 
           ${sess.length ? `
@@ -995,7 +1215,7 @@
             <div class="tile-head"><h2 class="tile-title">User Session Collectors (Click a Node to Filter)</h2></div>
             <div class="strip mono">
               ${sess.map((s) => `
-                <div class="strip-cell ${s.status === 'DOWN' ? 'down' : (s.status === 'DEGRADED' ? 'deg' : 'ok')}" onclick="setFilter('${esc(s.node_id)}')">
+                <div class="strip-cell ${s.status === 'DOWN' ? 'down' : (s.status === 'DEGRADED' ? 'deg' : 'ok')}" data-action="filter-net" data-node="${esc(s.node_id)}">
                   <div style="display:flex;justify-content:space-between;font-weight:600;"><span>${esc(s.node_id)}</span><span>${s.latest_val}</span></div>
                   <div style="font-size:11px;color:#525252;">${s.zero_steps ? `${s.zero_steps} zero drops` : 'No dropouts'}</div>
                 </div>`).join('')}
@@ -1010,14 +1230,14 @@
                   <thead><tr><th>Time Window</th><th>Category</th><th>Affected Nodes</th><th>Impact</th></tr></thead>
                   <tbody>
                     ${coInc.slice(0, 7).map((c) => `
-                      <tr class="clickable" onclick="inspectWindow('${esc(c.nodes[0])}', ${c.start_step}, ${c.end_step})">
+                      <tr class="clickable" data-action="inspect-win" data-node="${esc(c.nodes[0])}" data-start="${c.start_step}" data-end="${c.end_step}">
                         <td>${esc(c.start_time)} (${c.duration_mins}m)</td>
                         <td><strong>${esc(c.kpi_name)}</strong></td>
                         <td class="mono">${c.nodes.length} nodes (${esc(c.nodes.slice(0, 3).join(', '))}${c.nodes.length > 3 ? '…' : ''})</td>
                         <td>${c.has_blackout ? badge('CRITICAL') : badge('HIGH')}</td>
                       </tr>`).join('')}
                     ${anoms.slice(0, 6).map((a) => `
-                      <tr class="clickable" onclick="inspectWindow('${esc(a.node_id)}', ${a.start_step}, ${a.end_step})">
+                      <tr class="clickable" data-action="inspect-win" data-node="${esc(a.node_id)}" data-start="${a.start_step}" data-end="${a.end_step}">
                         <td>${esc(a.start_time)} (${a.duration_mins}m)</td>
                         <td><strong>${esc(a.node_id)}</strong> (${esc(a.kpi_name)})</td>
                         <td class="mono">${a.min_val}–${a.max_val} (normal ${a.baseline_val})</td>
@@ -1031,7 +1251,7 @@
             <section class="tile">
               <div class="tile-head">
                 <h2 class="tile-title">${zoom ? `Incident Timeline: ${esc(zoom.node_id)} (${esc(zoom.start_time)} – ${esc(zoom.end_time)})` : 'Incident Timeline Inspector'}</h2>
-                ${zoom ? `<button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} onclick="runNetReport('${esc(zoom.node_id)}')">Briefing for ${esc(zoom.node_id)}</button>` : ''}
+                ${zoom ? `<button class="btn btn-primary btn-sm" ${busy ? 'disabled' : ''} data-action="net-report" data-node="${esc(zoom.node_id)}">Briefing for ${esc(zoom.node_id)}</button>` : ''}
               </div>
               ${zoom ? `
                 ${lineChart(`Normal Baseline (${zoom.baseline}) vs. Shaded Incident`, zoom.points, 'time', 'value', [zoom.start_step, zoom.end_step], zoom.baseline)}
@@ -1045,7 +1265,19 @@
                   </div>
                 </div>` : ''}
             </section>
-          </div>`;
+          </div>
+
+          ${gt.details?.length ? `
+          <details class="audit">
+            <summary>Ground-Truth Benchmark: ${gt.detected_incidents}/${gt.labeled_incidents} Labeled Incidents Caught (${gt.recall_pct}% Recall · ${gt.matched_windows}/${gt.total_flagged_windows} Flagged Windows Matched, ${gt.blackout_windows} Recurring Zero-Drop Blackouts)</summary>
+            <div class="strip mono" style="margin-top:12px;">
+              ${gt.details.map((d) => `
+                <div class="strip-cell ${d.detected ? 'ok' : 'down'}">
+                  <div style="display:flex;justify-content:space-between;font-weight:600;"><span>${esc(d.node_id)} (${esc(d.kpi_name)})</span><span>${d.detected ? 'CAUGHT' : 'MISSED'}</span></div>
+                  <div style="font-size:11px;color:#525252;">Steps ${esc(d.gt_steps)}${d.matched_window ? ` · Hit ${esc(d.matched_window)}` : ''}</div>
+                </div>`).join('')}
+            </div>
+          </details>` : ''}`;
       } else {
         const rq = state.reportQuery.trim().toLowerCase();
         const filtered = reports.filter((r) => !rq || (r.title + ' ' + r.markdown).toLowerCase().includes(rq));
@@ -1108,15 +1340,10 @@
           </div>`;
       }
 
-      if (state.tab === 'devsecops') {
-        view.innerHTML = renderDevSecOpsHtml();
-        const feed = document.getElementById('agent-chat-feed');
-        if (feed) feed.scrollTop = feed.scrollHeight;
-      }
     }
 
     function renderAgentLive() {
-      if (state.tab !== 'devsecops') return;
+      if (state.product !== 'devsecops') return;
       const feed = document.getElementById('agent-chat-feed');
       const side = document.getElementById('agent-side-panel');
       if (!feed || !side) return render();
@@ -1280,6 +1507,28 @@
         </div>`;
     }
 
+    document.getElementById('view').addEventListener('click', (ev) => {
+      const el = ev.target.closest('[data-action]');
+      if (!el) return;
+      const act = el.dataset.action;
+      if (act === 'cite') return jumpToCitation(el.dataset.source, el.dataset.scope);
+      if (act === 'set-tab') return setTab(el.dataset.tab);
+      if (act === 'call-site') { setFilter('call', el.dataset.node); return setTab('calls'); }
+      if (act === 'filter-call') return setFilter('call', el.dataset.node);
+      if (act === 'filter-net') return setFilter('network', el.dataset.node);
+      if (act === 'select-call') {
+        state.selectedCall = state.callRows.find((x) => x.call_id === el.dataset.callId) || null;
+        return render();
+      }
+      if (act === 'inspect-win') {
+        return inspectWindow(el.dataset.node, Number(el.dataset.start), Number(el.dataset.end), el.dataset.switch === '1');
+      }
+      if (act === 'rca-calls') { runRca(el.dataset.node, true); return setTab('calls'); }
+      if (act === 'poor-audio') { state.outcomeFilter = 'Poor Audio'; setTab('calls'); return refreshCallLookup(); }
+      if (act === 'net-report') return runNetReport(el.dataset.node);
+    });
+
+    syncShellChrome();
     refresh().catch((e) => showBanner(e.message || 'Failed to connect to backend.', true));
   </script>
 </body>

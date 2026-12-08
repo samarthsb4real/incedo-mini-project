@@ -11,19 +11,31 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 PUBLIC_DIR = ROOT_DIR / "data" / "public"
 C_LIB_PATH = Path(os.getenv("C_LIB_PATH", str(ROOT_DIR / "c_lib" / "libcalllog.so")))
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{ROOT_DIR / 'data' / 'telecomops.db'}")
+AGENT_DATABASE_URL = os.getenv("AGENT_DATABASE_URL", f"sqlite:///{ROOT_DIR / 'data' / 'devsecops.db'}")
 
-if DATABASE_URL.startswith("sqlite:///"):
-    Path(DATABASE_URL.replace("sqlite:///", "", 1)).parent.mkdir(parents=True, exist_ok=True)
+for _url in (DATABASE_URL, AGENT_DATABASE_URL):
+    if _url.startswith("sqlite:///"):
+        Path(_url.replace("sqlite:///", "", 1)).parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
     future=True,
 )
+agent_engine = create_engine(
+    AGENT_DATABASE_URL,
+    connect_args={"check_same_thread": False} if AGENT_DATABASE_URL.startswith("sqlite") else {},
+    future=True,
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
+AgentSessionLocal = sessionmaker(bind=agent_engine, autoflush=False, autocommit=False, future=True)
 
 
 class Base(DeclarativeBase):
+    pass
+
+
+class AgentBase(DeclarativeBase):
     pass
 
 
@@ -66,8 +78,8 @@ class Report(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 
-class AgentAction(Base):
-    """Stores Autonomous DevSecOps scan findings and incident-triggered remediation proposals."""
+class AgentAction(AgentBase):
+    """Stores Autonomous DevSecOps audit findings and patch proposals in an isolated DB."""
 
     __tablename__ = "agent_actions"
 
@@ -87,10 +99,19 @@ class AgentAction(Base):
 
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
+    AgentBase.metadata.create_all(bind=agent_engine)
 
 
 def get_db():
     db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def get_agent_db():
+    db = AgentSessionLocal()
     try:
         yield db
     finally:

@@ -3,6 +3,7 @@ from __future__ import annotations
 import ctypes
 import io
 import json
+import re
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,7 +16,7 @@ from sklearn.ensemble import IsolationForest
 from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
-from .db import C_LIB_PATH, CallSourceFile, NetworkKpi
+from .db import C_LIB_PATH, PUBLIC_DIR, CallSourceFile, NetworkKpi
 
 _call_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
 _net_cache: dict[tuple[Any, ...], dict[str, Any]] = {}
@@ -72,6 +73,76 @@ def register_cdr_file(db: Session, path: Path, filename: str | None = None) -> C
     db.refresh(rec)
     invalidate_caches()
     return rec
+
+
+_CDR_ALIASES = {
+    "record_id": "Record_Id", "call_id": "Record_Id",
+    "date": "Date", "time": "Time",
+    "ingress_sbc": "Ingress-SBC", "src_sbc": "Ingress-SBC", "origin_sbc": "Ingress-SBC", "sbc": "Ingress-SBC", "site": "Ingress-SBC",
+    "egress_sbc": "Egress-SBC", "dst_sbc": "Egress-SBC", "dest_sbc": "Egress-SBC",
+    "originating_trunk_group": "Originating-Trunk-Group", "orig_trunk": "Originating-Trunk-Group",
+    "terminating_trunk_group": "Terminating-Trunk-Group", "term_trunk": "Terminating-Trunk-Group",
+    "session_disposition": "Session-Disposition", "disposition": "Session-Disposition", "status": "Session-Disposition",
+    "sip_status": "Sip-Status", "sip_code": "Sip-Status",
+    "disconnect_cause": "Disconnect-Cause", "q850": "Disconnect-Cause", "cause_code": "Disconnect-Cause",
+    "postdialdelay": "PostDialDelay", "post_dial_delay": "PostDialDelay", "pdd_ms": "PostDialDelay", "pdd": "PostDialDelay",
+    "calling_mos": "Calling-MOS", "mos": "Calling-MOS", "called_mos": "Called-MOS",
+    "calling_r_factor": "Calling-R-Factor", "r_factor": "Calling-R-Factor", "called_r_factor": "Called-R-Factor",
+    "calling_rtp_packets_lost": "Calling-RTP-Packets-Lost", "rtp_lost": "Calling-RTP-Packets-Lost",
+    "called_rtp_packets_lost": "Called-RTP-Packets-Lost",
+    "calling_rtp_avg_jitter": "Calling-RTP-Avg-Jitter", "jitter": "Calling-RTP-Avg-Jitter",
+    "called_rtp_avg_jitter": "Called-RTP-Avg-Jitter",
+}
+_CANONICAL_CDR_COLS = [
+    "Record_Id", "Date", "Time", "Ingress-SBC", "Egress-SBC", "Originating-Trunk-Group",
+    "Terminating-Trunk-Group", "Session-Disposition", "Sip-Status", "Disconnect-Cause",
+    "PostDialDelay", "Calling-MOS", "Called-MOS", "Calling-R-Factor", "Called-R-Factor",
+    "Calling-RTP-Packets-Lost", "Called-RTP-Packets-Lost", "Calling-RTP-Avg-Jitter", "Called-RTP-Avg-Jitter",
+]
+
+
+def normalize_cdr_csv(content: bytes) -> bytes:
+    """Normalizes common CDR column aliases into the C99 SBC schema and validates required fields."""
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ValueError("Uploaded CDR CSV must be UTF-8 encoded.") from e
+    df = pl.read_csv(io.BytesIO(content), ignore_errors=True)
+    if df.is_empty():
+        raise ValueError("Uploaded CDR CSV contains no rows.")
+    if set(_CANONICAL_CDR_COLS).issubset(set(df.columns)):
+        return content
+
+    rename_map: dict[str, str] = {}
+    used_targets = set(df.columns)
+    for col in df.columns:
+        canon = _CDR_ALIASES.get(re.sub(r"[^a-z0-9]+", "_", col.strip().lower()).strip("_"))
+        if canon and canon not in used_targets:
+            rename_map[col] = canon
+            used_targets.add(canon)
+    if rename_map:
+        df = df.rename(rename_map)
+
+    if "Ingress-SBC" not in df.columns or "Session-Disposition" not in df.columns:
+        raise ValueError("CDR CSV requires Ingress-SBC (or src_sbc/site) and Session-Disposition (or disposition/status).")
+
+    if "Called-MOS" not in df.columns and "Calling-MOS" in df.columns:
+        df = df.with_columns(pl.col("Calling-MOS").alias("Called-MOS"))
+    if "Called-R-Factor" not in df.columns and "Calling-R-Factor" in df.columns:
+        df = df.with_columns(pl.col("Calling-R-Factor").alias("Called-R-Factor"))
+
+    missing_exprs = []
+    for idx, col in enumerate(_CANONICAL_CDR_COLS):
+        if col not in df.columns:
+            if col == "Record_Id":
+                missing_exprs.append(pl.Series("Record_Id", [f"CDR-{i:05d}" for i in range(df.height)]))
+            elif col in ("Date", "Time", "Egress-SBC", "Originating-Trunk-Group", "Terminating-Trunk-Group"):
+                missing_exprs.append(pl.lit("Unknown" if "SBC" in col or "Trunk" in col else "").alias(col))
+            else:
+                missing_exprs.append(pl.lit(0).alias(col))
+    if missing_exprs:
+        df = df.with_columns(missing_exprs)
+    return df.select(_CANONICAL_CDR_COLS).write_csv().encode("utf-8")
 
 
 def _cdr_drilldown(csv_path: str | Path, node_filter: str | None = None) -> dict[str, Any]:
@@ -234,7 +305,13 @@ def _parse_ts(val: Any) -> datetime | None:
 
 
 def ingest_network_csv(db: Session, content: bytes) -> dict[str, int]:
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise ValueError("Uploaded Network CSV must be UTF-8 encoded.") from e
     df = pl.read_csv(io.BytesIO(content), ignore_errors=True)
+    if df.is_empty():
+        raise ValueError("Uploaded Network CSV contains no rows.")
     cols = set(df.columns)
     if {"timestamp", "node_id", "kpi_name", "kpi_value"}.issubset(cols):
         pass
@@ -278,6 +355,8 @@ def ingest_network_csv(db: Session, content: bytes) -> dict[str, int]:
 
     for i in range(0, len(rows), 10000):
         db.execute(insert(NetworkKpi), rows[i : i + 10000])
+    if not rows and df.height == 0:
+        raise ValueError("Network CSV contains no valid timestamped KPI measurements.")
     db.commit()
     invalidate_caches()
     return {"ingested_rows": len(rows), "skipped_duplicates": max(0, df.height - len(rows))}
@@ -291,22 +370,22 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
     if cache_key in _net_cache:
         return dict(_net_cache[cache_key])
 
-    stmt = select(NetworkKpi)
+    stmt = select(NetworkKpi.timestamp, NetworkKpi.step_index, NetworkKpi.node_id, NetworkKpi.kpi_name, NetworkKpi.kpi_value)
     if node_filter:
         stmt = stmt.where(NetworkKpi.node_id == node_filter)
-    recs = db.scalars(stmt).all()
+    recs = db.execute(stmt).all()
     if not recs:
         return {"empty": True}
 
     raw = [
         {
-            "timestamp": r.timestamp.replace(tzinfo=timezone.utc) if r.timestamp.tzinfo is None else r.timestamp,
-            "step_index": r.step_index,
-            "node_id": r.node_id,
-            "kpi_name": r.kpi_name,
-            "kpi_value": float(r.kpi_value),
+            "timestamp": ts.replace(tzinfo=timezone.utc) if ts.tzinfo is None else ts,
+            "step_index": step_idx,
+            "node_id": nid,
+            "kpi_name": kname,
+            "kpi_value": float(kval),
         }
-        for r in recs
+        for ts, step_idx, nid, kname, kval in recs
     ]
     df = pl.DataFrame(raw).sort(["node_id", "kpi_name", "timestamp"])
 
@@ -344,6 +423,7 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
 
     pdf = pd.DataFrame(raw).sort_values(["node_id", "kpi_name", "timestamp"]).reset_index(drop=True)
     anomalies: list[dict[str, Any]] = []
+    all_windows: list[dict[str, Any]] = []
 
     for (node_id, kpi_name), grp in pdf.groupby(["node_id", "kpi_name"]):
         g = grp.sort_values("step_index").copy()
@@ -397,12 +477,14 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
         node_wins: list[dict[str, Any]] = []
         for _, row in flagged.iterrows():
             if cur and int(row["step_index"]) - int(cur[-1]["step_index"]) > 12:
-                node_wins.append(_make_win(cur))
+                if len(cur) >= 2 or max(float(r["abs_z"]) for r in cur) >= 8.0:
+                    node_wins.append(_make_win(cur))
                 cur = []
             cur.append(row)
-        if cur:
+        if cur and (len(cur) >= 2 or max(float(r["abs_z"]) for r in cur) >= 8.0):
             node_wins.append(_make_win(cur))
 
+        all_windows.extend(node_wins)
         nonzero = sorted([w for w in node_wins if w["min_val"] > 0], key=lambda x: x["peak_z"], reverse=True)
         zeros = sorted([w for w in node_wins if w["min_val"] <= 0], key=lambda x: x["points"], reverse=True)
         anomalies.extend(nonzero[:8] + zeros[:4])
@@ -445,9 +527,9 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
             key=lambda r: (0, int(r["node_id"][1:])) if r["node_id"][1:].isdigit() else (1, r["node_id"])
         )
 
-    # Co-incident grouping: merge anomalies from >= 2 nodes whose step windows overlap
+    # Co-incident grouping across ALL detected incident windows (before UI top-80 cap)
     co_incidents: list[dict[str, Any]] = []
-    for a in sorted(anomalies, key=lambda x: x["start_step"]):
+    for a in sorted(all_windows, key=lambda x: x["start_step"]):
         matched = next(
             (
                 c
@@ -495,6 +577,70 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
                 correlated_pairs.append({"node_a": node_cols[i], "node_b": node_cols[j], "correlation": round(r_val, 2)})
     correlated_pairs.sort(key=lambda x: x["correlation"], reverse=True)
 
+    # Validate detected anomalies against documented ground-truth incidents (Zenodo 8147768)
+    ground_truth_eval: dict[str, Any] = {"labeled_incidents": 0, "detected_incidents": 0, "recall_pct": 0.0, "details": []}
+    gt_path = PUBLIC_DIR / "network_operator_incidents.json"
+    if gt_path.exists():
+        max_step = int(df["step_index"].max() or 0)
+        gt_all = json.loads(gt_path.read_text(encoding="utf-8"))
+        gt_items = [g for g in gt_all if not node_filter or g["node_id"] == node_filter]
+        matched_count = 0
+        details = []
+        for g in gt_items:
+            gt_end = g["end_step"] if g["end_step"] >= g["start_step"] else max_step
+            hit = next(
+                (
+                    a
+                    for a in all_windows
+                    if a["node_id"] == g["node_id"]
+                    and a["kpi_name"] == g["kpi_name"]
+                    and a["end_step"] >= (g["start_step"] - 3)
+                    and a["start_step"] <= (gt_end + 3)
+                ),
+                None,
+            )
+            if hit:
+                matched_count += 1
+            details.append({
+                "node_id": g["node_id"],
+                "kpi_name": g["kpi_name"],
+                "gt_steps": f"{g['start_step']}..{g['end_step']}",
+                "detected": bool(hit),
+                "matched_window": f"{hit['start_step']}..{hit['end_step']}" if hit else None,
+            })
+        if gt_items:
+            matched_wins = sum(
+                1
+                for w in all_windows
+                if any(
+                    w["node_id"] == g["node_id"]
+                    and w["kpi_name"] == g["kpi_name"]
+                    and w["end_step"] >= (g["start_step"] - 3)
+                    and w["start_step"] <= ((g["end_step"] if g["end_step"] >= g["start_step"] else max_step) + 3)
+                    for g in gt_items
+                )
+            )
+            blackouts = sum(1 for w in all_windows if w["min_val"] <= 0 and w["kpi_name"] == "sessions")
+            non_blackout_wins = sum(1 for w in all_windows if not (w["min_val"] <= 0 and w["kpi_name"] == "sessions"))
+            rec = round((matched_count / len(gt_items)) * 100.0, 1)
+            # Precision measured across detected incident windows vs total flagged windows
+            prec = round((matched_wins / max(1, len(all_windows))) * 100.0, 1)
+            nb_prec = round((matched_wins / max(1, non_blackout_wins)) * 100.0, 1)
+            f1 = round((2 * rec * prec) / max(1e-6, rec + prec), 1)
+            ground_truth_eval = {
+                "labeled_incidents": len(gt_items),
+                "detected_incidents": matched_count,
+                "recall_pct": rec,
+                "total_flagged_windows": len(all_windows),
+                "blackout_windows": blackouts,
+                "non_blackout_flagged_windows": non_blackout_wins,
+                "matched_windows": matched_wins,
+                "precision_pct": prec,
+                "non_blackout_precision_pct": nb_prec,
+                "f1_pct": f1,
+                "details": details,
+            }
+
     res = {
         "empty": False,
         "kpis": kpis,
@@ -505,6 +651,7 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
         "trends": list(trends.values()),
         "node_summary": node_summary,
         "anomalies": anomalies,
+        "ground_truth_eval": ground_truth_eval,
     }
     _net_cache[cache_key] = res
     return dict(res)

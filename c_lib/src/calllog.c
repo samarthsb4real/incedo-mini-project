@@ -2,18 +2,20 @@
 #include "calllog.h"
 
 #include <ctype.h>
+#include <fcntl.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
-#define MAX_NODES 64
-#define MAX_CODES 64
-#define MAX_HOURS 128
-#define MAX_ROUTES 256
+#define MAX_NODES 256
+#define MAX_CODES 128
+#define MAX_HOURS 512
+#define MAX_ROUTES 1024
 
 typedef struct {
     char name[64];
@@ -233,11 +235,12 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
     FILE *fp = fopen(csv_path, "r");
     if (!fp) return NULL;
 
-    char line[8192];
-    if (!fgets(line, sizeof(line), fp)) { fclose(fp); return NULL; }
+    char *line = NULL;
+    size_t line_cap = 0;
+    if (getline(&line, &line_cap, fp) <= 0) { free(line); fclose(fp); return NULL; }
 
-    char *hdr[48];
-    int nh = split_csv(line, hdr, 48);
+    char *hdr[64];
+    int nh = split_csv(line, hdr, 64);
     int i_node = -1, i_egr = -1, i_otg = -1, i_ttg = -1;
     int i_ts = -1, i_date = -1, i_time = -1, i_pdd = -1, i_dc = -1, i_sip = -1;
     int i_disp = -1, i_status = -1, i_code = -1, i_rtp1 = -1, i_rtp2 = -1, i_j1 = -1, i_j2 = -1, i_m1 = -1, i_m2 = -1, i_rf1 = -1, i_rf2 = -1;
@@ -267,14 +270,18 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         else if (!strcmp(c, "Called-R-Factor")) i_rf2 = i;
     }
 
-    if (i_node < 0 || (i_disp < 0 && i_status < 0)) { fclose(fp); return NULL; }
+    if (i_node < 0 || (i_disp < 0 && i_status < 0)) { free(line); fclose(fp); return NULL; }
 
-    NodeStat nodes[MAX_NODES];
-    RouteStat routes[MAX_ROUTES];
-    CodeStat codes[MAX_CODES];
-    CodeStat node_codes[MAX_NODES][16];
-    size_t node_code_cnt[MAX_NODES] = {0};
-    HourStat hours[MAX_HOURS];
+    NodeStat *nodes = calloc(MAX_NODES, sizeof(NodeStat));
+    RouteStat *routes = calloc(MAX_ROUTES, sizeof(RouteStat));
+    CodeStat *codes = calloc(MAX_CODES, sizeof(CodeStat));
+    CodeStat (*node_codes)[16] = calloc(MAX_NODES, sizeof(*node_codes));
+    size_t *node_code_cnt = calloc(MAX_NODES, sizeof(size_t));
+    HourStat *hours = calloc(MAX_HOURS, sizeof(HourStat));
+    if (!nodes || !routes || !codes || !node_codes || !node_code_cnt || !hours) {
+        free(nodes); free(routes); free(codes); free(node_codes); free(node_code_cnt); free(hours);
+        free(line); fclose(fp); return NULL;
+    }
     size_t n_nodes = 0, n_routes = 0, n_codes = 0, n_hours = 0;
 
     size_t total = 0, answered = 0, dropped = 0, failed = 0, busy = 0, no_ans = 0, med_deg = 0, mos_cnt = 0;
@@ -282,11 +289,11 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
     size_t triage_routing = 0, triage_media_deg = 0, triage_sub_unans = 0, triage_healthy = 0, notg_orig = 0;
     double sum_pdd = 0, sum_mos = 0, sum_rf = 0, sum_rtp = 0, sum_jit = 0;
 
-    while (fgets(line, sizeof(line), fp)) {
+    while (getline(&line, &line_cap, fp) > 0) {
         char *t = trim(line);
         if (!*t) continue;
-        char *f[48];
-        int nf = split_csv(t, f, 48);
+        char *f[64];
+        int nf = split_csv(t, f, 64);
         if (i_node >= nf || !*f[i_node]) continue;
         const char *node = f[i_node];
         if (node_filter && *node_filter && strcmp(node, node_filter) != 0) continue;
@@ -416,6 +423,7 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         inc_code(codes, &n_codes, code);
         if (has_valid_time) inc_hour(hours, &n_hours, ts, is_prob);
     }
+    free(line);
     fclose(fp);
 
     double mean_prob = 0.0;
@@ -542,27 +550,50 @@ char *calllog_analyze_csv_json(const char *csv_path, const char *node_filter) {
         sb_appendf(&sb, "}");
     }
     sb_appendf(&sb, "]}");
+    free(nodes);
+    free(routes);
+    free(codes);
+    free(node_codes);
+    free(node_code_cnt);
+    free(hours);
     return sb.buf;
 }
 
 static void extract_gemini_text(const char *resp, StrBuf *out) {
-    const char *k = strstr(resp, "\"text\":");
-    if (!k) return;
-    k += 7;
-    while (*k && (*k == ' ' || *k == '\n' || *k == '\r' || *k == '\t')) k++;
-    if (*k != '"') return;
-    k++;
-    for (; *k; k++) {
-        if (*k == '\\' && *(k + 1)) {
-            k++;
-            if (*k == 'n') sb_appendf(out, "\n");
-            else if (*k == 't') sb_appendf(out, " ");
-            else sb_appendf(out, "%c", *k);
-        } else if (*k == '"') {
-            break;
-        } else {
-            sb_appendf(out, "%c", *k);
+    const char *p = resp;
+    while ((p = strstr(p, "\"text\":")) != NULL) {
+        const char *k = p + 7;
+        while (*k && (*k == ' ' || *k == '\n' || *k == '\r' || *k == '\t')) k++;
+        if (*k != '"') { p = k; continue; }
+        k++;
+        StrBuf cand = {0};
+        for (; *k; k++) {
+            if (*k == '\\' && *(k + 1)) {
+                k++;
+                if (*k == 'n') sb_appendf(&cand, "\n");
+                else if (*k == 't') sb_appendf(&cand, " ");
+                else sb_appendf(&cand, "%c", *k);
+            } else if (*k == '"') {
+                break;
+            } else {
+                sb_appendf(&cand, "%c", *k);
+            }
         }
+        /* Skip Gemini thinking part if annotated right after closing quote */
+        const char *after = (*k == '"') ? k + 1 : k;
+        while (*after && (*after == ' ' || *after == '\n' || *after == '\r' || *after == '\t' || *after == ',')) after++;
+        if (strncmp(after, "\"thought\":true", 14) == 0 || strncmp(after, "\"thought\": true", 15) == 0) {
+            free(cand.buf);
+            p = after;
+            continue;
+        }
+        if (cand.len > 0 && cand.buf) {
+            sb_append_raw(out, cand.buf, cand.len);
+            free(cand.buf);
+            return;
+        }
+        free(cand.buf);
+        p = after;
     }
 }
 
@@ -603,25 +634,48 @@ char *calllog_investigate_csv_json(
                 fprintf(tf, "\"}]}]}");
                 fclose(tf);
 
-                char cmd[1024];
-                snprintf(
-                    cmd, sizeof(cmd),
-                    "curl -sf --max-time 20 -X POST "
-                    "'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent' "
-                    "-H 'Content-Type: application/json' -H 'x-goog-api-key: %s' --data-binary '@%s' 2>/dev/null",
-                    mdl, key, tmp_path
-                );
-                FILE *cp = popen(cmd, "r");
-                if (cp) {
-                    char rbuf[4096];
-                    StrBuf raw = {0};
-                    while (fgets(rbuf, sizeof(rbuf), cp)) sb_appendf(&raw, "%s", rbuf);
-                    int status = pclose(cp);
-                    if (status == 0 && raw.buf) {
-                        extract_gemini_text(raw.buf, &ai_text);
-                        if (ai_text.len > 0) used_ai = 1;
+                char url[256], key_hdr[256], data_arg[128];
+                snprintf(url, sizeof(url), "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent", mdl);
+                snprintf(key_hdr, sizeof(key_hdr), "x-goog-api-key: %s", key);
+                snprintf(data_arg, sizeof(data_arg), "@%s", tmp_path);
+
+                int pipefd[2];
+                if (pipe(pipefd) == 0) {
+                    pid_t pid = fork();
+                    if (pid == 0) {
+                        int devnull = open("/dev/null", O_RDWR);
+                        if (devnull >= 0) {
+                            dup2(devnull, STDIN_FILENO);
+                            dup2(devnull, STDERR_FILENO);
+                            if (devnull > STDERR_FILENO) close(devnull);
+                        }
+                        close(pipefd[0]);
+                        dup2(pipefd[1], STDOUT_FILENO);
+                        close(pipefd[1]);
+                        execlp("curl", "curl", "-sf", "--max-time", "20", "-X", "POST", url,
+                               "-H", "Content-Type: application/json", "-H", key_hdr,
+                               "--data-binary", data_arg, (char *)NULL);
+                        _exit(127);
+                    } else if (pid > 0) {
+                        close(pipefd[1]);
+                        char rbuf[4096];
+                        StrBuf raw = {0};
+                        ssize_t nread;
+                        while ((nread = read(pipefd[0], rbuf, sizeof(rbuf))) > 0) {
+                            sb_append_raw(&raw, rbuf, (size_t)nread);
+                        }
+                        close(pipefd[0]);
+                        int wstatus = 0;
+                        waitpid(pid, &wstatus, 0);
+                        if (WIFEXITED(wstatus) && WEXITSTATUS(wstatus) == 0 && raw.buf) {
+                            extract_gemini_text(raw.buf, &ai_text);
+                            if (ai_text.len > 0) used_ai = 1;
+                        }
+                        free(raw.buf);
+                    } else {
+                        close(pipefd[0]);
+                        close(pipefd[1]);
                     }
-                    free(raw.buf);
                 }
             }
             remove(tmp_path);

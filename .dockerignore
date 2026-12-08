@@ -1,0 +1,15 @@
+.git
+.gitignore
+.venv
+.env
+*.db
+*.pyc
+*.pyo
+__pycache__
+.pytest_cache
+data/uploads
+frontend
+c_lib/*.o
+c_lib/*.so
+c_lib/calllog_cli
+c_lib/test_calllog

@@ -30,19 +30,42 @@ from .ai import (
     set_gemini_config,
     test_gemini_connection,
 )
-from .db import PUBLIC_DIR, AgentAction, CallSourceFile, NetworkKpi, Report, SessionLocal, get_db, init_db
+from .db import (
+    PUBLIC_DIR,
+    AgentAction,
+    CallSourceFile,
+    NetworkKpi,
+    Report,
+    SessionLocal,
+    get_agent_db,
+    get_db,
+    init_db,
+)
 from .engine import (
     c_engine_available,
     get_call_analytics,
     get_network_analytics,
     get_network_window,
     ingest_network_csv,
+    normalize_cdr_csv,
     register_cdr_file,
     search_calls,
 )
 
 UPLOAD_DIR = PUBLIC_DIR.parent / "uploads"
 STATIC_INDEX = Path(__file__).resolve().parents[1] / "static" / "index.html"
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+
+
+def _require_api_token(request: Request) -> None:
+    """Enforces Bearer or X-API-Token auth on mutating routes when TELECOMOPS_API_TOKEN is configured."""
+    expected = os.getenv("TELECOMOPS_API_TOKEN", "").strip()
+    if not expected:
+        return
+    auth = request.headers.get("Authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else request.headers.get("X-API-Token", "").strip()
+    if token != expected:
+        raise HTTPException(status_code=401, detail="Invalid or missing API token.")
 
 
 def _seed_public_if_empty(db: Session) -> dict[str, Any]:
@@ -67,6 +90,20 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="TelecomOps AI", version="2.0.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+        "connect-src 'self'; frame-ancestors 'none'"
+    )
+    return response
 
 
 @app.exception_handler(GeminiError)
@@ -110,18 +147,21 @@ def favicon():
 
 
 @app.get("/api/v1/status")
-def status(db: Session = Depends(get_db)) -> dict[str, Any]:
+def status(db: Session = Depends(get_db), agent_db: Session = Depends(get_agent_db)) -> dict[str, Any]:
     g = gemini_status()
-    cdr_rows = db.scalar(select(func.sum(CallSourceFile.row_count))) or 0
+    active_cdr = db.scalars(select(CallSourceFile).order_by(CallSourceFile.id.desc())).first()
+    cdr_rows = active_cdr.row_count if active_cdr else 0
     net_rows = db.scalar(select(func.count(NetworkKpi.id))) or 0
     rep_count = db.scalar(select(func.count(Report.id))) or 0
-    pending_actions = db.scalar(select(func.count(AgentAction.id)).where(AgentAction.status == "pending_approval")) or 0
+    pending_actions = agent_db.scalar(select(func.count(AgentAction.id)).where(AgentAction.status == "pending_approval")) or 0
     return {
         "c_library_available": c_engine_available(),
         "gemini_configured": g["configured"],
         "gemini_model": g["model"],
         "gemini_masked_key": g["masked_key"],
         "ai_provider": g["provider"],
+        "auth_required": bool(os.getenv("TELECOMOPS_API_TOKEN", "").strip()),
+        "cdr_source_file": active_cdr.filename if active_cdr else None,
         "cdr_rows": int(cdr_rows),
         "network_rows": int(net_rows),
         "report_count": int(rep_count),
@@ -129,38 +169,49 @@ def status(db: Session = Depends(get_db)) -> dict[str, Any]:
     }
 
 
-@app.post("/api/v1/settings/gemini")
+@app.post("/api/v1/settings/gemini", dependencies=[Depends(_require_api_token)])
 def update_gemini_settings(req: GeminiConfigReq) -> dict[str, Any]:
-    return set_gemini_config(api_key=req.api_key, model=req.model, clear_key=req.clear_key)
+    try:
+        return set_gemini_config(api_key=req.api_key, model=req.model, clear_key=req.clear_key)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
 
 
-@app.post("/api/v1/settings/gemini/test")
+@app.post("/api/v1/settings/gemini/test", dependencies=[Depends(_require_api_token)])
 def test_gemini_settings() -> dict[str, Any]:
     return test_gemini_connection()
 
 
-@app.post("/api/v1/load-public")
+@app.post("/api/v1/load-public", dependencies=[Depends(_require_api_token)])
 def load_public(db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"loaded": _seed_public_if_empty(db)}
 
 
-@app.post("/api/v1/upload/cdrs")
+@app.post("/api/v1/upload/cdrs", dependencies=[Depends(_require_api_token)])
 async def upload_cdrs(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="Empty file")
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="CSV exceeds 50 MB upload limit")
+    try:
+        normalized = normalize_cdr_csv(content)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     dest = UPLOAD_DIR / Path(file.filename or "cdrs.csv").name
-    dest.write_bytes(content)
+    dest.write_bytes(normalized)
     src = register_cdr_file(db, dest, dest.name)
     return {"filename": src.filename, "rows": src.row_count}
 
 
-@app.post("/api/v1/upload/network")
+@app.post("/api/v1/upload/network", dependencies=[Depends(_require_api_token)])
 async def upload_network(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="Empty file")
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="CSV exceeds 50 MB upload limit")
     try:
         return ingest_network_csv(db, content)
     except ValueError as e:
@@ -182,18 +233,18 @@ def calls_search(
     return search_calls(db, node_id=node_id, outcome=outcome, query=q)
 
 
-@app.post("/api/v1/ask")
+@app.post("/api/v1/ask", dependencies=[Depends(_require_api_token)])
 def ask_assistant(req: AskReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     return answer_operator_question(db, req.question, req.use_ai, req.history)
 
 
-@app.post("/api/v1/reports/digest")
+@app.post("/api/v1/reports/digest", dependencies=[Depends(_require_api_token)])
 def combined_digest(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     rep = run_combined_digest(db, req.use_ai)
     return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
-@app.post("/api/v1/calls/investigate")
+@app.post("/api/v1/calls/investigate", dependencies=[Depends(_require_api_token)])
 def investigate(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     rep = run_call_rca(db, req.node_id, req.use_ai)
     return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
@@ -214,54 +265,54 @@ def network_window(
     return get_network_window(db, node_id, start_step, end_step)
 
 
-@app.post("/api/v1/network/report")
+@app.post("/api/v1/network/report", dependencies=[Depends(_require_api_token)])
 def network_report(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
     rep = run_network_report(db, req.node_id, req.use_ai)
     return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.get("/api/v1/agent/actions")
-def agent_actions(db: Session = Depends(get_db)) -> dict[str, Any]:
-    return {"actions": list_agent_actions(db)}
+def agent_actions(agent_db: Session = Depends(get_agent_db)) -> dict[str, Any]:
+    return {"actions": list_agent_actions(agent_db)}
 
 
-@app.post("/api/v1/agent/scan")
-def agent_scan(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
+@app.post("/api/v1/agent/scan", dependencies=[Depends(_require_api_token)])
+def agent_scan(req: ActionReq, agent_db: Session = Depends(get_agent_db)) -> dict[str, Any]:
     try:
-        return run_devsecops_posture_scan(db, req.use_ai, req.repo_path)
+        return run_devsecops_posture_scan(agent_db, req.use_ai, req.repo_path)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 
 
-@app.post("/api/v1/agent/chat/stream")
-def agent_chat_stream(req: AgentChatReq, db: Session = Depends(get_db)) -> StreamingResponse:
+@app.post("/api/v1/agent/chat/stream", dependencies=[Depends(_require_api_token)])
+def agent_chat_stream(req: AgentChatReq, agent_db: Session = Depends(get_agent_db)) -> StreamingResponse:
     return StreamingResponse(
-        stream_devsecops_chat(db, req.message, req.history, req.use_ai, req.repo_path),
+        stream_devsecops_chat(agent_db, req.message, req.history, req.use_ai, req.repo_path),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
-@app.post("/api/v1/agent/actions/{action_id}/run")
-def agent_run_action(action_id: int, repo_path: str | None = Query(default=None), db: Session = Depends(get_db)) -> dict[str, Any]:
-    res = execute_agent_action(db, action_id, repo_path)
+@app.post("/api/v1/agent/actions/{action_id}/run", dependencies=[Depends(_require_api_token)])
+def agent_run_action(action_id: int, repo_path: str | None = Query(default=None), agent_db: Session = Depends(get_agent_db)) -> dict[str, Any]:
+    res = execute_agent_action(agent_db, action_id, repo_path)
     if not res:
         raise HTTPException(status_code=404, detail="Agent action not found")
     return res
 
 
-@app.post("/api/v1/agent/actions/{action_id}/run/stream")
-def agent_run_action_stream(action_id: int, repo_path: str | None = Query(default=None), db: Session = Depends(get_db)) -> StreamingResponse:
+@app.post("/api/v1/agent/actions/{action_id}/run/stream", dependencies=[Depends(_require_api_token)])
+def agent_run_action_stream(action_id: int, repo_path: str | None = Query(default=None), agent_db: Session = Depends(get_agent_db)) -> StreamingResponse:
     return StreamingResponse(
-        stream_execute_agent_action(db, action_id, repo_path),
+        stream_execute_agent_action(agent_db, action_id, repo_path),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
-@app.post("/api/v1/agent/actions/{action_id}/dismiss")
-def agent_dismiss_action(action_id: int, db: Session = Depends(get_db)) -> dict[str, Any]:
-    res = dismiss_agent_action(db, action_id)
+@app.post("/api/v1/agent/actions/{action_id}/dismiss", dependencies=[Depends(_require_api_token)])
+def agent_dismiss_action(action_id: int, agent_db: Session = Depends(get_agent_db)) -> dict[str, Any]:
+    res = dismiss_agent_action(agent_db, action_id)
     if not res:
         raise HTTPException(status_code=404, detail="Agent action not found")
     return res
@@ -277,13 +328,25 @@ def export_problem_cdrs(node_id: str | None = Query(default=None), db: Session =
     if node_id and "Ingress-SBC" in df.columns:
         df = df.filter(pl.col("Ingress-SBC") == node_id)
     if "Sip-Status" in df.columns:
-        df = df.filter(
-            pl.col("Sip-Status").cast(pl.Int64, strict=False).fill_null(0).is_in([404, 484, 487, 500, 503])
-            | (pl.col("Calling-RTP-Packets-Lost").cast(pl.Float64, strict=False).fill_null(0) >= 10)
-            | (pl.col("PostDialDelay").cast(pl.Float64, strict=False).fill_null(0) >= 800)
-        )
+        cond = pl.col("Sip-Status").cast(pl.Int64, strict=False).fill_null(0).is_in([404, 484, 487, 500, 503])
+        if "Calling-RTP-Packets-Lost" in df.columns:
+            cond = cond | (pl.col("Calling-RTP-Packets-Lost").cast(pl.Float64, strict=False).fill_null(0) >= 10)
+        if "PostDialDelay" in df.columns:
+            cond = cond | (pl.col("PostDialDelay").cast(pl.Float64, strict=False).fill_null(0) >= 800)
+        df = df.filter(cond)
+    df = df.head(1000)
+    # Neutralize spreadsheet formula injection (=, +, -, @, tab, cr) in string cells
+    str_cols = [c for c, dt in zip(df.columns, df.dtypes) if dt == pl.Utf8]
+    if str_cols:
+        df = df.with_columns([
+            pl.when(pl.col(c).str.contains(r"^[=+\-@\t\r]"))
+            .then(pl.concat_str([pl.lit("'"), pl.col(c)]))
+            .otherwise(pl.col(c))
+            .alias(c)
+            for c in str_cols
+        ])
     return PlainTextResponse(
-        df.head(1000).write_csv(),
+        df.write_csv(),
         media_type="text/csv",
         headers={"Content-Disposition": 'attachment; filename="problem_cdrs.csv"'},
     )

@@ -32,10 +32,18 @@ _load_dotenv_if_present()
 
 GEMINI_DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+_MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{2,80}$")
 
 # Runtime-only in-memory overrides so operators can test/clear keys in the UI session without modifying .env.
 _RUNTIME_API_KEY: str | None = None
 _RUNTIME_MODEL: str | None = None
+
+
+def _validate_model_name(model: str) -> str:
+    cleaned = model.strip()
+    if not _MODEL_NAME_RE.fullmatch(cleaned) or ".." in cleaned:
+        raise ValueError("Invalid Gemini model name format.")
+    return cleaned
 
 
 def _resolve_gemini_config() -> tuple[str, str]:
@@ -44,6 +52,7 @@ def _resolve_gemini_config() -> tuple[str, str]:
     else:
         key = os.getenv("GEMINI_API_KEY", "") or os.getenv("GOOGLE_API_KEY", "")
     model = (_RUNTIME_MODEL or os.getenv("GEMINI_MODEL", "") or GEMINI_DEFAULT_MODEL).strip() or GEMINI_DEFAULT_MODEL
+    model = _validate_model_name(model)
     return key.strip(), model
 
 
@@ -52,9 +61,12 @@ def set_gemini_config(api_key: str | None = None, model: str | None = None, clea
     if clear_key:
         _RUNTIME_API_KEY = ""
     elif api_key is not None and api_key.strip():
-        _RUNTIME_API_KEY = api_key.strip()
+        clean_key = api_key.strip()
+        if any(ch in clean_key for ch in ("\r", "\n", "\x00")):
+            raise ValueError("Invalid characters in API key.")
+        _RUNTIME_API_KEY = clean_key
     if model is not None and model.strip():
-        _RUNTIME_MODEL = model.strip()
+        _RUNTIME_MODEL = _validate_model_name(model)
     return gemini_status()
 
 
@@ -410,16 +422,18 @@ def answer_operator_question(
             "kpis": ck,
             "triage": tr,
         },
-        "call_sites": calls.get("nodes", [])[:6],
-        "top_routes": calls.get("routes", [])[:5],
+        "call_sites": calls.get("nodes", []),
+        "top_routes": calls.get("routes", [])[:10],
         "network_source": {
             "total_samples": nk.get("total_samples"),
             "node_count": nk.get("node_count"),
             "kpi_families": net.get("kpi_families", []),
-            "multi_node_outages": co[:5],
-            "correlated_pairs": net.get("correlated_pairs", [])[:4],
+            "node_summary": net.get("node_summary", []),
+            "multi_node_outages": co[:10],
+            "correlated_pairs": net.get("correlated_pairs", [])[:8],
             "sessions_health": net.get("sessions_health", []),
-            "top_anomalies": net.get("anomalies", [])[:5],
+            "top_anomalies": net.get("anomalies", [])[:12],
+            "ground_truth_eval": {k: v for k, v in (net.get("ground_truth_eval") or {}).items() if k != "details"},
         },
     }
     recent_turns = [

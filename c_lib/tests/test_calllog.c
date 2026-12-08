@@ -19,6 +19,19 @@ int main(void) {
     assert(strstr(filtered, "\"total_calls\":70") != NULL);
     calllog_free_str(filtered);
 
+    assert(calllog_analyze_csv_json("/tmp/nonexistent_cdr_xyz.csv", NULL) == NULL);
+
+    FILE *tf = fopen("/tmp/test_escape_cdr.csv", "w");
+    assert(tf != NULL);
+    fprintf(tf, "Ingress-SBC,Session-Disposition,Sip-Status,PostDialDelay,Originating-Trunk-Group\n");
+    fprintf(tf, "Site\\\"A,call-attempt,404,900,tg\\\\1\n");
+    fclose(tf);
+    char *esc_json = calllog_analyze_csv_json("/tmp/test_escape_cdr.csv", NULL);
+    assert(esc_json != NULL);
+    assert(strstr(esc_json, "\"total_calls\":1") != NULL);
+    calllog_free_str(esc_json);
+    remove("/tmp/test_escape_cdr.csv");
+
     printf("All C calllog tests passed!\n");
     return 0;
 }
