@@ -16,9 +16,9 @@ COPY --from=c-builder /build/c_lib/libcalllog.so /app/c_lib/libcalllog.so
 COPY data/public /app/data/public
 COPY backend /app/backend
 
-RUN useradd -m -u 10001 appuser && mkdir -p /app/data/uploads && chown -R appuser:appuser /app
+RUN useradd -m -u 1000 appuser && mkdir -p /app/data/uploads && chown -R appuser:appuser /app
 USER appuser
 
 ENV PYTHONPATH=/app/backend
 EXPOSE 8000
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
