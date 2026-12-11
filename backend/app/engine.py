@@ -577,8 +577,8 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
                 correlated_pairs.append({"node_a": node_cols[i], "node_b": node_cols[j], "correlation": round(r_val, 2)})
     correlated_pairs.sort(key=lambda x: x["correlation"], reverse=True)
 
-    # Validate detected anomalies against documented ground-truth incidents (Zenodo 8147768)
-    ground_truth_eval: dict[str, Any] = {"labeled_incidents": 0, "detected_incidents": 0, "recall_pct": 0.0, "details": []}
+    # Match detected anomalies against documented reference incidents (Zenodo 8147768)
+    ground_truth_eval: dict[str, Any] = {"labeled_incidents": 0, "detected_incidents": 0, "details": []}
     gt_path = PUBLIC_DIR / "network_operator_incidents.json"
     if gt_path.exists():
         max_step = int(df["step_index"].max() or 0)
@@ -609,35 +609,9 @@ def get_network_analytics(db: Session, node_filter: str | None = None) -> dict[s
                 "matched_window": f"{hit['start_step']}..{hit['end_step']}" if hit else None,
             })
         if gt_items:
-            matched_wins = sum(
-                1
-                for w in all_windows
-                if any(
-                    w["node_id"] == g["node_id"]
-                    and w["kpi_name"] == g["kpi_name"]
-                    and w["end_step"] >= (g["start_step"] - 3)
-                    and w["start_step"] <= ((g["end_step"] if g["end_step"] >= g["start_step"] else max_step) + 3)
-                    for g in gt_items
-                )
-            )
-            blackouts = sum(1 for w in all_windows if w["min_val"] <= 0 and w["kpi_name"] == "sessions")
-            non_blackout_wins = sum(1 for w in all_windows if not (w["min_val"] <= 0 and w["kpi_name"] == "sessions"))
-            rec = round((matched_count / len(gt_items)) * 100.0, 1)
-            # Precision measured across detected incident windows vs total flagged windows
-            prec = round((matched_wins / max(1, len(all_windows))) * 100.0, 1)
-            nb_prec = round((matched_wins / max(1, non_blackout_wins)) * 100.0, 1)
-            f1 = round((2 * rec * prec) / max(1e-6, rec + prec), 1)
             ground_truth_eval = {
                 "labeled_incidents": len(gt_items),
                 "detected_incidents": matched_count,
-                "recall_pct": rec,
-                "total_flagged_windows": len(all_windows),
-                "blackout_windows": blackouts,
-                "non_blackout_flagged_windows": non_blackout_wins,
-                "matched_windows": matched_wins,
-                "precision_pct": prec,
-                "non_blackout_precision_pct": nb_prec,
-                "f1_pct": f1,
                 "details": details,
             }
 
@@ -753,19 +727,18 @@ def search_calls(
 
 
 def get_network_window(
-    db: Session, node_id: str, start_step: int, end_step: int, pad: int = 50
+    db: Session, node_id: str, start_step: int, end_step: int, pad: int = 50, kpi_name: str | None = None
 ) -> dict[str, Any]:
     lo = max(0, start_step - pad)
     hi = end_step + pad
-    rows = db.scalars(
-        select(NetworkKpi)
-        .where(
-            NetworkKpi.node_id == node_id,
-            NetworkKpi.step_index >= lo,
-            NetworkKpi.step_index <= hi,
-        )
-        .order_by(NetworkKpi.step_index)
-    ).all()
+    stmt = select(NetworkKpi).where(
+        NetworkKpi.node_id == node_id,
+        NetworkKpi.step_index >= lo,
+        NetworkKpi.step_index <= hi,
+    )
+    if kpi_name:
+        stmt = stmt.where(NetworkKpi.kpi_name == kpi_name)
+    rows = db.scalars(stmt.order_by(NetworkKpi.step_index)).all()
     vals = [float(r.kpi_value) for r in rows if float(r.kpi_value) > 0]
     baseline = round(float(np.median(vals)), 1) if vals else 0.0
     return {

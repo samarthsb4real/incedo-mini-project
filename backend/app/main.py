@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import json
 import os
 from contextlib import asynccontextmanager
@@ -8,7 +9,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
@@ -64,7 +65,7 @@ def _require_api_token(request: Request) -> None:
         return
     auth = request.headers.get("Authorization", "")
     token = auth[7:].strip() if auth.lower().startswith("bearer ") else request.headers.get("X-API-Token", "").strip()
-    if token != expected:
+    if not token or not hmac.compare_digest(token, expected):
         raise HTTPException(status_code=401, detail="Invalid or missing API token.")
 
 
@@ -115,6 +116,7 @@ class ActionReq(BaseModel):
     node_id: str | None = None
     repo_path: str | None = None
     use_ai: bool = True
+    force_refresh: bool = False
 
 
 class AskReq(BaseModel):
@@ -122,12 +124,32 @@ class AskReq(BaseModel):
     history: list[dict[str, str]] = []
     use_ai: bool = True
 
+    @field_validator("question")
+    @classmethod
+    def _non_empty_question(cls, v: str) -> str:
+        s = v.strip()
+        if not s:
+            raise ValueError("Question must not be empty.")
+        if len(s) > 4000:
+            raise ValueError("Question exceeds 4,000 character limit.")
+        return s
+
 
 class AgentChatReq(BaseModel):
     message: str
     history: list[dict[str, str]] = []
     repo_path: str | None = None
     use_ai: bool = True
+
+    @field_validator("message")
+    @classmethod
+    def _non_empty_message(cls, v: str) -> str:
+        s = v.strip()
+        if not s:
+            raise ValueError("Message must not be empty.")
+        if len(s) > 4000:
+            raise ValueError("Message exceeds 4,000 character limit.")
+        return s
 
 
 class GeminiConfigReq(BaseModel):
@@ -187,13 +209,23 @@ def load_public(db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"loaded": _seed_public_if_empty(db)}
 
 
+async def _read_bounded_upload(file: UploadFile) -> bytes:
+    buf = bytearray()
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        buf.extend(chunk)
+        if len(buf) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="CSV exceeds 50 MB upload limit")
+    if not buf:
+        raise HTTPException(status_code=400, detail="Empty file")
+    return bytes(buf)
+
+
 @app.post("/api/v1/upload/cdrs", dependencies=[Depends(_require_api_token)])
 async def upload_cdrs(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
-    content = await file.read()
-    if not content:
-        raise HTTPException(status_code=400, detail="Empty file")
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="CSV exceeds 50 MB upload limit")
+    content = await _read_bounded_upload(file)
     try:
         normalized = normalize_cdr_csv(content)
     except ValueError as e:
@@ -207,11 +239,7 @@ async def upload_cdrs(file: UploadFile = File(...), db: Session = Depends(get_db
 
 @app.post("/api/v1/upload/network", dependencies=[Depends(_require_api_token)])
 async def upload_network(file: UploadFile = File(...), db: Session = Depends(get_db)) -> dict[str, Any]:
-    content = await file.read()
-    if not content:
-        raise HTTPException(status_code=400, detail="Empty file")
-    if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="CSV exceeds 50 MB upload limit")
+    content = await _read_bounded_upload(file)
     try:
         return ingest_network_csv(db, content)
     except ValueError as e:
@@ -240,14 +268,14 @@ def ask_assistant(req: AskReq, db: Session = Depends(get_db)) -> dict[str, Any]:
 
 @app.post("/api/v1/reports/digest", dependencies=[Depends(_require_api_token)])
 def combined_digest(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    rep = run_combined_digest(db, req.use_ai)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
+    rep = run_combined_digest(db, req.use_ai, req.force_refresh)
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "cached": bool(getattr(rep, "cached", False)), "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.post("/api/v1/calls/investigate", dependencies=[Depends(_require_api_token)])
 def investigate(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    rep = run_call_rca(db, req.node_id, req.use_ai)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
+    rep = run_call_rca(db, req.node_id, req.use_ai, req.force_refresh)
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "cached": bool(getattr(rep, "cached", False)), "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.get("/api/v1/network")
@@ -260,15 +288,16 @@ def network_window(
     node_id: str = Query(...),
     start_step: int = Query(...),
     end_step: int = Query(...),
+    kpi_name: str | None = Query(default=None),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    return get_network_window(db, node_id, start_step, end_step)
+    return get_network_window(db, node_id, start_step, end_step, kpi_name=kpi_name)
 
 
 @app.post("/api/v1/network/report", dependencies=[Depends(_require_api_token)])
 def network_report(req: ActionReq, db: Session = Depends(get_db)) -> dict[str, Any]:
-    rep = run_network_report(db, req.node_id, req.use_ai)
-    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
+    rep = run_network_report(db, req.node_id, req.use_ai, req.force_refresh)
+    return {"id": rep.id, "title": rep.title, "severity": rep.severity, "ai_provider": rep.ai_provider, "cached": bool(getattr(rep, "cached", False)), "markdown": rep.markdown, "payload": json.loads(rep.payload_json)}
 
 
 @app.get("/api/v1/agent/actions")

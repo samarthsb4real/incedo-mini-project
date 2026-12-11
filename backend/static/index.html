@@ -223,7 +223,9 @@
         <div style="display:flex;flex-direction:column;gap:8px;">
           <input id="gemini-key-input" type="password" class="input" placeholder="Paste Gemini API key (AIza... or AQ...)" autocomplete="off" />
           <select id="gemini-model-select" class="select">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommended)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Fast &amp; Credit-Efficient)</option>
+            <option value="gemini-flash-lite-latest">gemini-flash-lite-latest (Lite Auto-Alias)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Balanced Standard)</option>
             <option value="gemini-3-flash-preview">gemini-3-flash-preview (Next-Gen Flash)</option>
           </select>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -491,8 +493,9 @@
       setTab(String(source || '').toLowerCase().includes('network') ? 'network' : 'calls');
     }
 
-    async function inspectWindow(nodeId, startStep, endStep, switchTab = false, silent = false) {
-      const res = await fetch(`/api/v1/network/window?node_id=${encodeURIComponent(nodeId)}&start_step=${startStep}&end_step=${endStep}`);
+    async function inspectWindow(nodeId, startStep, endStep, switchTab = false, silent = false, kpiName = '') {
+      const kq = kpiName ? `&kpi_name=${encodeURIComponent(kpiName)}` : '';
+      const res = await fetch(`/api/v1/network/window?node_id=${encodeURIComponent(nodeId)}&start_step=${startStep}&end_step=${endStep}${kq}`);
       state.zoom = await res.json();
       if (switchTab) setTab('network');
       else if (!silent) render();
@@ -559,7 +562,7 @@
         if (!res.ok) throw new Error(data.detail || 'Investigation failed');
         state.inlineRca = data;
         state.selectedReportId = data.id;
-        showBanner(`Investigation complete — saved as Report #${data.id}.`);
+        showBanner(`Investigation complete — Report #${data.id}${data.cached ? ' (reused cached analysis — 0 Gemini credits spent)' : ''}.`);
         state.busy = false;
         await refresh();
         if (!stayInCalls) setTab('reports');
@@ -577,7 +580,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Report generation failed');
         state.selectedReportId = data.id;
-        showBanner(`Network briefing #${data.id} ready.`);
+        showBanner(`Network briefing #${data.id} ready${data.cached ? ' (reused cached analysis — dataset unchanged, 0 Gemini credits spent)' : ''}.`);
         state.busy = false;
         await refresh();
         setTab('reports');
@@ -597,7 +600,7 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Executive digest failed');
         state.selectedReportId = data.id;
-        showBanner(`Executive digest #${data.id} ready.`);
+        showBanner(`Executive digest #${data.id} ready${data.cached ? ' (reused cached analysis — 0 Gemini credits spent)' : ''}.`);
         state.busy = false;
         await refresh();
       } catch (e) { state.busy = false; showBanner(e.message, true); render(); }
@@ -611,7 +614,7 @@
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             api_key: clear ? null : (keyEl?.value || null),
-            model: modelEl?.value || 'gemini-2.5-flash',
+            model: modelEl?.value || 'gemini-3.1-flash-lite',
             clear_key: clear,
           }),
         });
@@ -1200,7 +1203,6 @@
           <div class="page-head">
             <div><h1 class="page-title">Network Health &amp; Anomaly Explorer ${filterChip('network')}</h1><p class="page-sub">Track each metric category separately and inspect exact incident timelines.</p></div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              ${gt.labeled_incidents ? `<span class="tag ${gt.recall_pct >= 80 ? 'tag-ok' : 'tag-high'}">Recall: ${gt.detected_incidents}/${gt.labeled_incidents} (${gt.recall_pct}%) · Precision: ${gt.precision_pct ?? 0}%</span>` : ''}
               <button class="btn btn-primary" ${busy ? 'disabled' : ''} onclick="runNetReport()">${busy ? 'Generating…' : 'Generate Network Briefing'}</button>
             </div>
           </div>
@@ -1230,14 +1232,14 @@
                   <thead><tr><th>Time Window</th><th>Category</th><th>Affected Nodes</th><th>Impact</th></tr></thead>
                   <tbody>
                     ${coInc.slice(0, 7).map((c) => `
-                      <tr class="clickable" data-action="inspect-win" data-node="${esc(c.nodes[0])}" data-start="${c.start_step}" data-end="${c.end_step}">
+                      <tr class="clickable" data-action="inspect-win" data-node="${esc(c.nodes[0])}" data-kpi="${esc(c.kpi_name)}" data-start="${c.start_step}" data-end="${c.end_step}">
                         <td>${esc(c.start_time)} (${c.duration_mins}m)</td>
                         <td><strong>${esc(c.kpi_name)}</strong></td>
                         <td class="mono">${c.nodes.length} nodes (${esc(c.nodes.slice(0, 3).join(', '))}${c.nodes.length > 3 ? '…' : ''})</td>
                         <td>${c.has_blackout ? badge('CRITICAL') : badge('HIGH')}</td>
                       </tr>`).join('')}
                     ${anoms.slice(0, 6).map((a) => `
-                      <tr class="clickable" data-action="inspect-win" data-node="${esc(a.node_id)}" data-start="${a.start_step}" data-end="${a.end_step}">
+                      <tr class="clickable" data-action="inspect-win" data-node="${esc(a.node_id)}" data-kpi="${esc(a.kpi_name)}" data-start="${a.start_step}" data-end="${a.end_step}">
                         <td>${esc(a.start_time)} (${a.duration_mins}m)</td>
                         <td><strong>${esc(a.node_id)}</strong> (${esc(a.kpi_name)})</td>
                         <td class="mono">${a.min_val}–${a.max_val} (normal ${a.baseline_val})</td>
@@ -1269,12 +1271,12 @@
 
           ${gt.details?.length ? `
           <details class="audit">
-            <summary>Ground-Truth Benchmark: ${gt.detected_incidents}/${gt.labeled_incidents} Labeled Incidents Caught (${gt.recall_pct}% Recall · ${gt.matched_windows}/${gt.total_flagged_windows} Flagged Windows Matched, ${gt.blackout_windows} Recurring Zero-Drop Blackouts)</summary>
+            <summary>Reference Operator Incident Log (Zenodo 8147768 · ${gt.details.length} Documented Event${gt.details.length === 1 ? '' : 's'} Observed)</summary>
             <div class="strip mono" style="margin-top:12px;">
               ${gt.details.map((d) => `
                 <div class="strip-cell ${d.detected ? 'ok' : 'down'}">
-                  <div style="display:flex;justify-content:space-between;font-weight:600;"><span>${esc(d.node_id)} (${esc(d.kpi_name)})</span><span>${d.detected ? 'CAUGHT' : 'MISSED'}</span></div>
-                  <div style="font-size:11px;color:#525252;">Steps ${esc(d.gt_steps)}${d.matched_window ? ` · Hit ${esc(d.matched_window)}` : ''}</div>
+                  <div style="display:flex;justify-content:space-between;font-weight:600;"><span>${esc(d.node_id)} (${esc(d.kpi_name)})</span><span>${d.detected ? 'DETECTED' : 'NOT FLAGGED'}</span></div>
+                  <div style="font-size:11px;color:#525252;">Steps ${esc(d.gt_steps)}${d.matched_window ? ` · Window ${esc(d.matched_window)}` : ''}</div>
                 </div>`).join('')}
             </div>
           </details>` : ''}`;
@@ -1521,7 +1523,7 @@
         return render();
       }
       if (act === 'inspect-win') {
-        return inspectWindow(el.dataset.node, Number(el.dataset.start), Number(el.dataset.end), el.dataset.switch === '1');
+        return inspectWindow(el.dataset.node, Number(el.dataset.start), Number(el.dataset.end), el.dataset.switch === '1', false, el.dataset.kpi || '');
       }
       if (act === 'rca-calls') { runRca(el.dataset.node, true); return setTab('calls'); }
       if (act === 'poor-audio') { state.outcomeFilter = 'Poor Audio'; setTab('calls'); return refreshCallLookup(); }

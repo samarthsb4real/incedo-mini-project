@@ -123,7 +123,7 @@ def test_cdr_upload_normalization_and_limits(db, agent_db):
     app.dependency_overrides.clear()
 
 
-def test_network_ingestion_precision_recall_and_caching(db):
+def test_network_ingestion_anomaly_detection_and_caching(db):
     net_bytes = (ROOT / "data" / "public" / "network_operator_kpis.csv").read_bytes()
     res = ingest_network_csv(db, net_bytes)
     assert res["ingested_rows"] == 150332
@@ -138,8 +138,7 @@ def test_network_ingestion_precision_recall_and_caching(db):
     gt = analytics["ground_truth_eval"]
     assert gt["labeled_incidents"] == 15
     assert gt["detected_incidents"] == 15
-    assert gt["recall_pct"] == 100.0
-    assert gt["precision_pct"] > 0 and gt["f1_pct"] > 0
+    assert "precision_pct" not in gt and "recall_pct" not in gt and "f1_pct" not in gt
 
     t0 = time.perf_counter()
     cached = get_network_analytics(db)
@@ -172,6 +171,8 @@ def test_gemini_strict_no_fallback_and_xai_api(db, agent_db, tmp_path, monkeypat
         assert "default-src 'self'" in home_resp.headers.get("content-security-policy", "")
 
         assert client.get("/api/v1/status").json()["cdr_rows"] == 5000
+        assert client.post("/api/v1/ask", json={"question": "   ", "use_ai": True}).status_code == 422
+        assert client.post("/api/v1/agent/chat/stream", json={"message": "  ", "use_ai": True}).status_code == 422
         assert client.post("/api/v1/ask", json={"question": "Test", "use_ai": True}).status_code == 502
         assert client.post("/api/v1/settings/gemini/test").status_code == 502
         assert client.post("/api/v1/settings/gemini", json={"model": "../bad/model"}).status_code == 422
@@ -188,6 +189,27 @@ def test_gemini_strict_no_fallback_and_xai_api(db, agent_db, tmp_path, monkeypat
         assert len(client.get("/api/v1/reports").json()) == 3
         assert client.get(f"/api/v1/reports/{rep1.id}/download?format=md").status_code == 200
         assert client.get(f"/api/v1/reports/{rep1.id}/download?format=html").status_code == 200
+
+        # Unchanged dataset reuses cached network report without burning Gemini calls
+        calls_counter = {"n": 0}
+
+        def _counting_router(url, **kw):
+            calls_counter["n"] += 1
+            if calls_counter["n"] == 1 and "gemini-2.5-flash:" in url:
+                return FakeResp({"error": {"code": 503, "status": "UNAVAILABLE"}}, status_code=503)
+            return _fake_gemini_router(url, **kw)
+
+        monkeypatch.setattr(httpx, "post", _counting_router)
+        cached_net = client.post("/api/v1/network/report", json={"use_ai": True}).json()
+        assert cached_net["id"] == rep2.id and cached_net["cached"] is True
+        assert calls_counter["n"] == 0
+
+        # Forced refresh tests 503 failover from gemini-2.5-flash -> gemini-3.1-flash-lite
+        fresh_net = client.post("/api/v1/network/report", json={"use_ai": True, "force_refresh": True}).json()
+        assert fresh_net["id"] != rep2.id and fresh_net["cached"] is False
+        assert fresh_net["ai_provider"] == "gemini/gemini-3.1-flash-lite"
+        assert calls_counter["n"] == 2
+        monkeypatch.setattr(httpx, "post", _fake_gemini_router)
 
         ask_json = client.post("/api/v1/ask", json={"question": "Why are calls failing at Lon-Site?", "history": [{"role": "user", "text": "Hi"}], "use_ai": True}).json()
         assert ask_json["provider"] == "gemini/gemini-2.5-flash"

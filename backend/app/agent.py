@@ -437,14 +437,15 @@ def _dispatch_tool(
         if not act:
             return {"ok": False, "error": f"Action #{action_id} not found"}, "WARN", f"Action #{action_id} not found"
         steps = _execute_action_steps(db, act, repo_root)
-        act.status = "executed"
+        failed = any(st == "WARN" for st, _ in steps)
+        act.status = "failed" if (act.action_type == "file_patch" and failed) else "executed"
         act.output_log = "\n".join(m for _, m in steps)
         db.commit()
         db.refresh(act)
         ser = _serialize_action(act)
         updated_out.append(ser)
         last_posture[:] = [_scan_workspace_posture(repo_root)]
-        return {"ok": True, "action": ser, "steps": [m for _, m in steps]}, "PASS", steps[-1][1]
+        return {"ok": not failed, "action": ser, "steps": [m for _, m in steps]}, ("WARN" if failed else "PASS"), steps[-1][1]
 
     return {"error": f"Unknown tool: {name}"}, "WARN", f"Unknown tool {name}"
 
@@ -535,7 +536,8 @@ def execute_agent_action(db: Session, action_id: int, repo_path: str | None = No
         return None
     root = _resolve_repo_root(repo_path)
     steps = _execute_action_steps(db, act, root)
-    act.status = "executed"
+    failed = any(st == "WARN" for st, _ in steps)
+    act.status = "failed" if (act.action_type == "file_patch" and failed) else "executed"
     act.output_log = "\n".join(msg for _, msg in steps)
     db.commit()
     db.refresh(act)
@@ -575,7 +577,8 @@ def stream_execute_agent_action(db: Session, action_id: int, repo_path: str | No
     for st, line in steps:
         yield _sse({"type": "tool_result", "tool": act.action_type, "status": st, "output": line})
 
-    act.status = "executed"
+    failed = any(st == "WARN" for st, _ in steps)
+    act.status = "failed" if (act.action_type == "file_patch" and failed) else "executed"
     act.output_log = "\n".join(msg for _, msg in steps)
     db.commit()
     db.refresh(act)

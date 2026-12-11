@@ -7,9 +7,10 @@ from typing import Any, TypedDict
 
 import httpx
 from langgraph.graph import END, StateGraph
+from sqlalchemy import desc, func, select
 from sqlalchemy.orm import Session
 
-from .db import ROOT_DIR, Report
+from .db import ROOT_DIR, CallSourceFile, NetworkKpi, Report
 from .engine import get_call_analytics, get_network_analytics
 
 
@@ -30,13 +31,20 @@ def _load_dotenv_if_present() -> None:
 
 _load_dotenv_if_present()
 
-GEMINI_DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_DEFAULT_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+GEMINI_FAILOVER_CHAIN = (
+    "gemini-3.1-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-2.5-flash",
+    "gemini-3-flash-preview",
+)
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]{2,80}$")
 
 # Runtime-only in-memory overrides so operators can test/clear keys in the UI session without modifying .env.
 _RUNTIME_API_KEY: str | None = None
 _RUNTIME_MODEL: str | None = None
+_QA_CACHE: dict[tuple[str, str, str, str], dict[str, Any]] = {}
 
 
 def _validate_model_name(model: str) -> str:
@@ -92,19 +100,21 @@ def _post_gemini(body: dict[str, Any], timeout: float = 25.0) -> tuple[dict[str,
     key, model = _resolve_gemini_config()
     if not key:
         raise GeminiError("GEMINI_API_KEY is not configured. Add it in .env or Data Sources.")
-    url = f"{GEMINI_API_BASE}/{model}:generateContent"
+    candidates = list(dict.fromkeys([model, *GEMINI_FAILOVER_CHAIN]))
     headers = {"x-goog-api-key": key, "Content-Type": "application/json"}
     last_err: str | None = None
-    for attempt in range(2):
+    for idx, cand in enumerate(candidates):
+        url = f"{GEMINI_API_BASE}/{cand}:generateContent"
         try:
             r = httpx.post(url, headers=headers, json=body, timeout=timeout)
         except Exception as e:
-            raise GeminiError(f"Gemini request failed: {e}") from e
+            last_err = f"Gemini request failed ({cand}): {e}"
+            continue
         if r.status_code == 200:
-            return r.json(), model
-        last_err = f"Gemini HTTP {r.status_code}: {getattr(r, 'text', '')[:240]}"
-        if r.status_code in (429, 503) and attempt == 0:
-            time.sleep(0.8)
+            return r.json(), cand
+        last_err = f"Gemini HTTP {r.status_code} ({cand}): {getattr(r, 'text', '')[:200]}"
+        if r.status_code in (404, 429, 503) and idx < len(candidates) - 1:
+            time.sleep(0.25)
             continue
         break
     raise GeminiError(last_err or "Gemini request failed.")
@@ -192,6 +202,52 @@ def call_gemini_tools(
     raise GeminiError("Gemini returned an empty candidate response.")
 
 
+def _dataset_fingerprint(db: Session, module: str, node_filter: str | None = None) -> str:
+    active_cdr = db.execute(select(CallSourceFile.id, CallSourceFile.row_count).order_by(CallSourceFile.id.desc())).first()
+    net_count, net_max_id = db.execute(select(func.count(NetworkKpi.id), func.max(NetworkKpi.id))).one()
+    cdr_sig = f"{active_cdr[0]}:{active_cdr[1]}" if active_cdr else "none"
+    net_sig = f"{int(net_count or 0)}:{int(net_max_id or 0)}"
+    scope = (node_filter or "*").strip() or "*"
+    if module == "call_rca":
+        return f"call_rca|{scope}|{cdr_sig}"
+    if module == "network_report":
+        return f"network_report|{scope}|{net_sig}"
+    return f"{module}|{scope}|{cdr_sig}|{net_sig}"
+
+
+def _find_cached_report(db: Session, module: str, fingerprint: str) -> Report | None:
+    rows = db.scalars(select(Report).where(Report.module == module).order_by(desc(Report.id)).limit(25)).all()
+    for r in rows:
+        try:
+            payload = json.loads(r.payload_json or "{}")
+        except Exception:
+            continue
+        if payload.get("dataset_fingerprint") == fingerprint:
+            setattr(r, "cached", True)
+            return r
+    return None
+
+
+def _as_str_list(val: Any) -> list[str]:
+    if not val:
+        return []
+    if isinstance(val, str):
+        return [val.strip()] if val.strip() else []
+    if not isinstance(val, list):
+        return [str(val)]
+    out: list[str] = []
+    for item in val:
+        if isinstance(item, dict):
+            parts = [f"{k}: {v}" for k, v in item.items() if v not in (None, "", [])]
+            if parts:
+                out.append(" | ".join(parts))
+        elif item is not None:
+            s = str(item).strip()
+            if s:
+                out.append(s)
+    return out
+
+
 class WorkflowState(TypedDict, total=False):
     node_filter: str | None
     use_ai: bool
@@ -201,7 +257,13 @@ class WorkflowState(TypedDict, total=False):
     markdown: str
 
 
-def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = True) -> Report:
+def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = True, force_refresh: bool = False) -> Report:
+    fp = _dataset_fingerprint(db, "call_rca", node_filter)
+    if use_ai and not force_refresh:
+        cached = _find_cached_report(db, "call_rca", fp)
+        if cached:
+            return cached
+
     def collect(s: WorkflowState) -> WorkflowState:
         return {"evidence": get_call_analytics(db, s.get("node_filter"))}
 
@@ -214,15 +276,15 @@ def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = Tru
                 "markdown": "# Call Log RCA\n\nNo CDR data loaded.",
             }
         prompt = (
-            "You are a VoIP Telecom Root Cause Analyst. Analyze this C99 CDR analysis JSON and return JSON with keys "
-            '"summary" (string), "causes" (list of strings), "actions" (list of strings):\n'
+            "You are a VoIP Telecom Root Cause Analyst. Write a crisp report from this pre-computed C99 summary. "
+            'Return JSON with string "summary", and lists of plain strings "causes" and "actions":\n'
             + json.dumps({
                 "kpis": ev["kpis"],
                 "triage": ev.get("triage", {}),
-                "nodes": ev["nodes"][:8],
-                "routes": ev.get("routes", [])[:6],
-                "findings": ev["findings"],
-                "failure_codes": ev["failure_codes"][:8],
+                "nodes": ev["nodes"][:6],
+                "routes": ev.get("routes", [])[:5],
+                "findings": ev["findings"][:5],
+                "failure_codes": ev["failure_codes"][:6],
             })
         )
         ai_json, provider = ask_gemini_json(prompt, s.get("use_ai", True))
@@ -231,8 +293,8 @@ def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = Tru
         if "summary" not in ai_json:
             raise GeminiError("Gemini Call RCA response missing required 'summary' field.")
         summary = str(ai_json["summary"])
-        causes = [str(x) for x in ai_json.get("causes", [])]
-        actions = [str(x) for x in ai_json.get("actions", [])]
+        causes = _as_str_list(ai_json.get("causes", []))
+        actions = _as_str_list(ai_json.get("actions", []))
 
         md = "\n".join([
             "# Call Log Root Cause Analysis",
@@ -247,7 +309,7 @@ def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = Tru
             "## Recommended Actions",
             *[f"{i}. {a}" for i, a in enumerate(actions, 1)],
         ])
-        return {"ai_provider": provider, "payload": {"severity": sev, "summary": summary, "causes": causes, "actions": actions, "findings": findings}, "markdown": md}
+        return {"ai_provider": provider, "payload": {"severity": sev, "summary": summary, "causes": causes, "actions": actions, "findings": findings, "dataset_fingerprint": fp}, "markdown": md}
 
     g = StateGraph(WorkflowState)
     g.add_node("collect", collect)
@@ -269,10 +331,17 @@ def run_call_rca(db: Session, node_filter: str | None = None, use_ai: bool = Tru
     db.add(rep)
     db.commit()
     db.refresh(rep)
+    setattr(rep, "cached", False)
     return rep
 
 
-def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool = True) -> Report:
+def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool = True, force_refresh: bool = False) -> Report:
+    fp = _dataset_fingerprint(db, "network_report", node_filter)
+    if use_ai and not force_refresh:
+        cached = _find_cached_report(db, "network_report", fp)
+        if cached:
+            return cached
+
     def collect(s: WorkflowState) -> WorkflowState:
         return {"evidence": get_network_analytics(db, s.get("node_filter"))}
 
@@ -287,16 +356,14 @@ def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool
         anoms = ev.get("anomalies", [])
         co = ev.get("co_incidents", [])
         prompt = (
-            "You are a Telecom Network Performance Analyst. Using this telemetry summary (KPI families, co-incident "
-            "multi-node outages, correlated node pairs, and top anomalies), return JSON with keys "
-            '"summary" (plain executive overview), "anomalies" (list of key outage/shift highlights), and '
-            '"recommendations" (list of concrete operator actions):\n'
+            "You are a Telecom Network Performance Analyst. Summarize these pre-computed network telemetry findings. "
+            'Return JSON with string "summary", and lists of plain strings "anomalies" and "recommendations":\n'
             + json.dumps({
                 "kpis": ev["kpis"],
                 "kpi_families": ev.get("kpi_families", []),
-                "co_incidents": co[:8],
-                "correlated_pairs": ev.get("correlated_pairs", [])[:6],
-                "top_anomalies": anoms[:12],
+                "co_incidents": co[:5],
+                "correlated_pairs": ev.get("correlated_pairs", [])[:4],
+                "top_anomalies": anoms[:6],
             })
         )
         ai_json, provider = ask_gemini_json(prompt, s.get("use_ai", True))
@@ -304,8 +371,8 @@ def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool
         if "summary" not in ai_json:
             raise GeminiError("Gemini Network Report response missing required 'summary' field.")
         summary = str(ai_json["summary"])
-        anom_lines = [str(x) for x in ai_json.get("anomalies", [])]
-        recs = [str(x) for x in ai_json.get("recommendations", [])]
+        anom_lines = _as_str_list(ai_json.get("anomalies", []))
+        recs = _as_str_list(ai_json.get("recommendations", []))
 
         md = "\n".join([
             "# Network Health & Anomaly Report",
@@ -320,7 +387,7 @@ def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool
             "## Recommended Next Steps",
             *[f"{i}. {r}" for i, r in enumerate(recs, 1)],
         ])
-        return {"ai_provider": provider, "payload": {"severity": sev, "summary": summary, "anomalies": anom_lines, "recommendations": recs}, "markdown": md}
+        return {"ai_provider": provider, "payload": {"severity": sev, "summary": summary, "anomalies": anom_lines, "recommendations": recs, "dataset_fingerprint": fp}, "markdown": md}
 
     g = StateGraph(WorkflowState)
     g.add_node("collect", collect)
@@ -342,10 +409,17 @@ def run_network_report(db: Session, node_filter: str | None = None, use_ai: bool
     db.add(rep)
     db.commit()
     db.refresh(rep)
+    setattr(rep, "cached", False)
     return rep
 
 
-def run_combined_digest(db: Session, use_ai: bool = True) -> Report:
+def run_combined_digest(db: Session, use_ai: bool = True, force_refresh: bool = False) -> Report:
+    fp = _dataset_fingerprint(db, "combined_digest")
+    if use_ai and not force_refresh:
+        cached = _find_cached_report(db, "combined_digest", fp)
+        if cached:
+            return cached
+
     calls = get_call_analytics(db)
     net = get_network_analytics(db)
     ck = calls.get("kpis", {})
@@ -354,22 +428,22 @@ def run_combined_digest(db: Session, use_ai: bool = True) -> Report:
     findings = calls.get("findings", [])
 
     prompt = (
-        "You are a Principal Telecom SRE. Correlate VoIP SBC call logs with network telemetry and return JSON "
-        'with keys "summary" (executive briefing), "causes" (list of strings), "actions" (list of prioritized fixes):\n'
+        "You are a Principal Telecom SRE. Write an executive digest from these pre-computed C99 call and network stats. "
+        'Return JSON with string "summary", and lists of plain strings "causes" and "actions":\n'
         + json.dumps({
             "call_kpis": ck,
             "call_triage": tr,
-            "call_findings": findings[:5],
+            "call_findings": findings[:4],
             "network_kpis": net.get("kpis", {}),
-            "co_incidents": co[:5],
+            "co_incidents": co[:4],
         })
     )
     ai_json, provider = ask_gemini_json(prompt, use_ai)
     if "summary" not in ai_json:
         raise GeminiError("Gemini Combined Digest response missing required 'summary' field.")
     summary = str(ai_json["summary"])
-    causes = [str(x) for x in ai_json.get("causes", [])]
-    actions = [str(x) for x in ai_json.get("actions", [])]
+    causes = _as_str_list(ai_json.get("causes", []))
+    actions = _as_str_list(ai_json.get("actions", []))
 
     sev = "CRITICAL" if (findings or any(c.get("has_blackout") for c in co)) else "HIGH"
     md = "\n".join([
@@ -392,11 +466,12 @@ def run_combined_digest(db: Session, use_ai: bool = True) -> Report:
         ai_provider=provider,
         summary=summary,
         markdown=md,
-        payload_json=json.dumps({"severity": sev, "summary": summary, "causes": causes, "actions": actions}),
+        payload_json=json.dumps({"severity": sev, "summary": summary, "causes": causes, "actions": actions, "dataset_fingerprint": fp}),
     )
     db.add(rep)
     db.commit()
     db.refresh(rep)
+    setattr(rep, "cached", False)
     return rep
 
 
@@ -407,6 +482,22 @@ def answer_operator_question(
     history: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     q = question.strip()
+    if not q:
+        raise ValueError("Question must not be empty.")
+    fp = _dataset_fingerprint(db, "ask")
+    recent_turns = [
+        {"role": t.get("role", "user"), "text": str(t.get("text", ""))[:300]}
+        for t in (history or [])[-6:]
+        if t.get("text")
+    ]
+    _, active_model = _resolve_gemini_config()
+    db_key = str(getattr(db.get_bind(), "url", "default"))
+    qa_key = (db_key, fp, q.lower(), active_model)
+    if use_ai and not recent_turns and qa_key in _QA_CACHE:
+        cached_ans = dict(_QA_CACHE[qa_key])
+        cached_ans["cached"] = True
+        return cached_ans
+
     calls = get_call_analytics(db)
     net = get_network_analytics(db)
 
@@ -423,24 +514,18 @@ def answer_operator_question(
             "triage": tr,
         },
         "call_sites": calls.get("nodes", []),
-        "top_routes": calls.get("routes", [])[:10],
+        "top_routes": calls.get("routes", [])[:8],
         "network_source": {
             "total_samples": nk.get("total_samples"),
             "node_count": nk.get("node_count"),
             "kpi_families": net.get("kpi_families", []),
             "node_summary": net.get("node_summary", []),
-            "multi_node_outages": co[:10],
-            "correlated_pairs": net.get("correlated_pairs", [])[:8],
+            "multi_node_outages": co[:8],
+            "correlated_pairs": net.get("correlated_pairs", [])[:6],
             "sessions_health": net.get("sessions_health", []),
-            "top_anomalies": net.get("anomalies", [])[:12],
-            "ground_truth_eval": {k: v for k, v in (net.get("ground_truth_eval") or {}).items() if k != "details"},
+            "top_anomalies": net.get("anomalies", [])[:8],
         },
     }
-    recent_turns = [
-        {"role": t.get("role", "user"), "text": str(t.get("text", ""))[:300]}
-        for t in (history or [])[-6:]
-        if t.get("text")
-    ]
     prompt = (
         "You are a helpful Telecom Operations Assistant. Answer the user's question in plain, non-jargon English "
         "using ONLY the telemetry JSON provided. Return JSON with keys:\n"
@@ -476,12 +561,18 @@ def answer_operator_question(
         "co_incident_count": len(co),
     }
 
-    return {
+    result = {
         "answer": str(ai_json["answer"]),
         "reasoning": str(ai_json.get("reasoning", "")),
-        "highlights": [str(x) for x in ai_json.get("highlights", [])],
+        "highlights": _as_str_list(ai_json.get("highlights", [])),
         "citations": citations,
         "provenance": provenance,
         "suggested_tab": str(ai_json.get("suggested_tab", "overview")),
         "provider": provider,
+        "cached": False,
     }
+    if use_ai and not recent_turns:
+        if len(_QA_CACHE) >= 128:
+            _QA_CACHE.clear()
+        _QA_CACHE[qa_key] = result
+    return result
